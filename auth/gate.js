@@ -36,7 +36,25 @@
   function store(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
   function save(s){ try{ localStorage.setItem(KEY,JSON.stringify(s)); }catch(e){} }
   function clear(){ try{ localStorage.removeItem(KEY); }catch(e){} }
-  function unlock(){ html.classList.remove('cl-locked'); }
+  function unlock(){ html.classList.remove('cl-locked'); startTracking(); }
+  /* usage log: page opened, creative opened, download, share — signed-in people only */
+  var tracking=false, lastItem='', lastAt=0;
+  function send(ev,item,detail){ var st=store(); if(!st||!st.token) return;
+    var page=location.pathname.replace(/^\/decks\/?/,'').replace(/index\.html$/,'')||'home';
+    var body=JSON.stringify({action:'track',token:st.token,event:ev,page:page,item:item||'',detail:(detail||'').slice(0,200),device:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'desktop'});
+    try{ if(navigator.sendBeacon && navigator.sendBeacon(URL_,new Blob([body],{type:'text/plain'}))) return; }catch(e){}
+    try{ fetch(URL_,{method:'POST',body:body,keepalive:true,mode:'no-cors'}); }catch(e){} }
+  function itemFromHash(){ var m=(location.hash||'').match(/^#([A-Z]{2,5}-\d{1,3})\b/); return m?m[1]:''; }
+  function startTracking(){ if(tracking) return; tracking=true;
+    send('page','',document.title);
+    var first=itemFromHash(); if(first){ lastItem=first; lastAt=Date.now(); send('item',first,''); }
+    var onHash=function(){ var id=itemFromHash(); if(!id||id===lastItem) return; lastItem=id; lastAt=Date.now(); send('item',id,''); };
+    window.addEventListener('hashchange',onHash); setInterval(onHash,1500);
+    document.addEventListener('click',function(e){ if(!e.isTrusted) return; var el=e.target.closest&&e.target.closest('a,button'); if(!el) return;
+      var txt=(el.textContent||'').trim().slice(0,60), id=itemFromHash()||((el.closest('[data-go]')||{}).dataset||{}).go||'';
+      if(el.matches('.sf-share,.ig-wa,.fb-share')||/^share/i.test(txt)) send('share',id,txt);
+      else if(el.hasAttribute('download')||el.matches('.sf-save,.ig-dlsel,.ig-zip,.ed-zip')||/download/i.test(txt)) send('download',id,txt||(el.getAttribute('download')||''));
+    },true); }
   function api(body){ return fetch(URL_,{method:'POST',body:JSON.stringify(body)}).then(function(r){ return r.json(); }); }
   window.capstoneSignOut=function(){ clear(); location.reload(); };
 
@@ -66,7 +84,7 @@
         '<button class="cl-go cl-verify" type="submit">Verify</button><br>'+
         '<button class="cl-link cl-resend" type="button" disabled>Resend code</button> &nbsp; <button class="cl-link cl-change" type="button">Change number</button></div>'+
       '<div class="cl-msg" role="status" aria-live="polite"></div>'+
-      '<div class="cl-foot">For Capstone Property team members only.</div></form>';
+      '<div class="cl-foot">For Capstone Property team members only. Visits are recorded.</div></form>';
     document.body.appendChild(g);
     var f=g.querySelector('form'), cc=g.querySelector('select'), ph=g.querySelector('.cl-phone'), code=g.querySelector('.cl-code');
     var s1=g.querySelector('.cl-step1'), s2=g.querySelector('.cl-step2'), msg=g.querySelector('.cl-msg');
