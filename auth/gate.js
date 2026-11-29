@@ -99,7 +99,9 @@
       sendBtn.disabled=true; resend.disabled=true; say('Sending…');
       api({action:'request',phone:phone}).then(function(r){
         sendBtn.disabled=false;
-        if(r&&r.ok){ s1.hidden=true; s2.hidden=false; g.querySelector('.cl-sentto').textContent='If +'+phone+' is registered, a code is on its way to WhatsApp. Enter it below.'; say(''); code.value=''; code.focus(); countdown(); }
+        if(r&&r.ok){ s1.hidden=true; s2.hidden=false; g.querySelector('.cl-sentto').textContent='A code is on its way to +'+phone+' on WhatsApp. Enter it below.'; say(''); code.value=''; code.focus(); countdown(); }
+        else if(r&&r.error==='not_registered'){ var wa='https://wa.me/97470567823?text='+encodeURIComponent('Hi Raniel, please register my number for Capstone Creatives: +'+phone);
+          msg.innerHTML='Your number is not a registered Capstone number. Please WhatsApp <a href="'+wa+'" target="_blank" rel="noopener" style="color:#9CCBD2;font-weight:600">Raniel on +974 7056 7823</a> to register your number.'; }
         else say(r&&r.error==='too_many_requests'?'Too many codes requested. Please try again in an hour.':r&&r.error==='invalid_number'?'Please check the number.':'The code could not be sent. Please try again.');
       }).catch(function(){ sendBtn.disabled=false; say('No connection. Please try again.'); }); }
     function verify(){ var c=code.value.replace(/\D/g,''); if(c.length!==6){ say('Enter the 6-digit code.'); return; }
