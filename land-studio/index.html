@@ -56,6 +56,13 @@ input[type=range]{width:100%;accent-color:var(--teal)}
 .drop.on{border-color:var(--teal)}
 .drop b{font-weight:600}
 .drop span{font-size:12.5px;color:var(--muted)}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:12px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+select{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:42px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;margin:4px 0 10px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--teal)}
+.hint a{color:var(--teal);font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px;font-weight:600;font-size:13.5px;cursor:pointer;min-height:40px}
 .btn:hover{border-color:var(--teal)}
 .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
@@ -86,8 +93,8 @@ canvas#cv.dragging{cursor:grabbing}
   <fieldset>
     <legend>Template</legend>
     <div class="seg" id="tplSeg" role="group" aria-label="Template">
-      <button type="button" data-v="sat" aria-pressed="true">Plot on map<small>Satellite + marked plot</small></button>
-      <button type="button" data-v="photo" aria-pressed="false">Project photo<small>Render + sky</small></button>
+      <button type="button" data-v="sat" aria-pressed="true">Plot on map<small>Aerial + marked plot</small></button>
+      <button type="button" data-v="photo" aria-pressed="false">Project photo<small>Render + site plan</small></button>
     </div>
   </fieldset>
   <fieldset>
@@ -98,32 +105,61 @@ canvas#cv.dragging{cursor:grabbing}
     </div>
   </fieldset>
   <fieldset>
-    <legend id="imgLegend">Satellite image</legend>
+    <legend id="imgLegend">Aerial view</legend>
+    <div id="coordBox">
+      <div class="f">
+        <label class="l" for="coords">Coordinates or Google Maps link</label>
+        <input type="text" id="coords" placeholder="25.352676, 51.510598" autocomplete="off">
+      </div>
+      <div class="row2">
+        <div class="f">
+          <label class="l" for="mz">Map zoom</label>
+          <select id="mz"><option value="18">18 · wide</option><option value="19" selected>19 · close</option><option value="20">20 · closest</option></select>
+        </div>
+        <div class="f" style="display:flex;align-items:flex-end">
+          <button type="button" class="btn primary" id="grab" style="width:100%">Grab satellite view</button>
+        </div>
+      </div>
+      <p class="hint" id="gmLink" hidden></p>
+      <div class="or">or</div>
+    </div>
     <label class="drop" id="drop" for="file">
-      <b id="dropTitle">Upload a satellite screenshot</b>
-      <span id="dropSub">Google Earth or QMAPE, labels off · or drop it here</span>
+      <b id="dropTitle">Upload a Google Maps screenshot</b>
+      <span id="dropSub">Satellite view, labels off · or drop it here</span>
     </label>
     <input type="file" id="file" accept="image/*" hidden>
     <div class="f" style="margin-top:12px">
-      <label class="l" for="zoom">Zoom</label>
-      <input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+      <label class="l" for="zoom">Image zoom</label>
+      <input type="range" id="zoom" min="1" max="4" step="0.01" value="1">
+    </div>
+    <div class="f" id="rotBox">
+      <label class="l" for="rot">Rotate plot</label>
+      <input type="range" id="rot" min="-90" max="90" step="0.5" value="0">
     </div>
     <div class="btns">
       <button type="button" class="btn" id="resetImg">Reset image</button>
       <button type="button" class="btn" id="resetPlot">Reset plot outline</button>
     </div>
-    <p class="hint" id="dragHint">Drag the picture to move it. Drag the four white dots to match the plot's corners, or drag inside the outline to move it.</p>
+    <p class="hint" id="dragHint"></p>
+  </fieldset>
+  <fieldset>
+    <legend>Plot</legend>
+    <div class="row3">
+      <div class="f"><label class="l" for="pF">Frontage (m)</label><input type="number" id="pF" value="16" min="1" step="0.1" inputmode="decimal"></div>
+      <div class="f"><label class="l" for="pD">Depth (m)</label><input type="number" id="pD" value="30" min="1" step="0.1" inputmode="decimal"></div>
+      <div class="f"><label class="l" for="pA">Area (m²)</label><input type="number" id="pA" value="480" min="1" inputmode="numeric"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="sbOn" checked> Show setbacks</label>
+    <div class="row2" id="sbBox">
+      <div class="f"><label class="l" for="sbFB">Front &amp; back (m)</label><input type="number" id="sbFB" value="5" min="0" step="0.1" inputmode="decimal"></div>
+      <div class="f"><label class="l" for="sbS">Sides (m)</label><input type="number" id="sbS" value="1.5" min="0" step="0.1" inputmode="decimal"></div>
+    </div>
+    <label class="chk" id="cardChk" hidden><input type="checkbox" id="cardOn" checked> Show site plan card</label>
   </fieldset>
   <fieldset>
     <legend>Details</legend>
-    <div class="f">
-      <label class="l" for="loc">Location</label>
-      <input type="text" id="loc" value="Huzoom Lusail" autocomplete="off">
-    </div>
-    <div class="f">
-      <label class="l" for="area">Area (sqm)</label>
-      <input type="number" id="area" value="400" min="1" inputmode="numeric">
-    </div>
+    <div class="f"><label class="l" for="loc">Location</label><input type="text" id="loc" value="Huzoom Lusail" autocomplete="off"></div>
+    <div class="f"><label class="l" for="wa">WhatsApp number</label><input type="text" id="wa" value="7444 8503" autocomplete="off" inputmode="tel"></div>
   </fieldset>
   <fieldset>
     <legend>Download</legend>
@@ -143,243 +179,336 @@ canvas#cv.dragging{cursor:grabbing}
 <script>
 (function(){
 "use strict";
-const AR_SALE = "للبي" + "ـ".repeat(19) + "ع";
-const AR_LAND = "أرض";
-const FONT_EN = "LSPoppins, Poppins, Arial, sans-serif";
-const FONT_AR = "LSTajawal, Tajawal, sans-serif";
-const LOGO_SRC = "../brand/assets/logos/01%20Capstone%20Property/PNG/Capstone-Property_Horizontal_EN_White_Transparent.png";
-const PIN = new Path2D("M12 0C5.4 0 0 5.2 0 11.7 0 20 12 32 12 32s12-12 12-20.3C24 5.2 18.6 0 12 0Zm0 16a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z");
-const L = {
+const AR_SALE="للبي"+"ـ".repeat(19)+"ع", AR_LAND="أرض", AR_AREA="مساحة الأرض";
+const FONT_EN="LSPoppins, Poppins, Arial, sans-serif", FONT_AR="LSTajawal, Tajawal, sans-serif";
+const LOGO_SRC="../brand/assets/logos/01%20Capstone%20Property/PNG/Capstone-Property_Horizontal_EN_White_Transparent.png";
+const PIN=new Path2D("M12 0C5.4 0 0 5.2 0 11.7 0 20 12 32 12 32s12-12 12-20.3C24 5.2 18.6 0 12 0Zm0 16a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z");
+const WA_RING=new Path2D("M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.3 21.7l4.8-1.3A9.8 9.8 0 1 0 12 2.2Z");
+const WA_PHONE=new Path2D("M8.7 7.3c.3-.3.8-.3 1 .1l1.1 1.6c.2.3.2.7-.1 1l-.6.6c.5 1.2 1.5 2.2 2.7 2.7l.6-.6c.3-.3.7-.3 1-.1l1.6 1.1c.4.2.4.7.1 1l-.8.8c-.6.6-1.5.8-2.3.5-2.2-.9-4-2.7-4.9-4.9-.3-.8-.1-1.7.5-2.3Z");
+const L={
   sat:{
-    social:{W:1080,H:1350,s:1,top:192,locTop:872,locPx:52,logoTop:980,logoW:300,plot:190},
-    pf:{W:1440,H:1080,s:0.82,top:92,locTop:722,locPx:43,logoTop:812,logoW:246,plot:160}
+    social:{W:1080,H:1350,s:1,top:192,plotC:[530,748],plotDepth:410,locTop:996,locPx:52,waTop:1072,waIcon:44,waPx:46,logoTop:1150,logoW:300},
+    pf:{W:1440,H:1080,s:0.82,top:92,plotC:[712,560],plotDepth:336,locTop:770,locPx:43,waTop:834,waIcon:36,waPx:38,logoTop:902,logoW:246}
   },
   photo:{
-    social:{W:1080,H:1350,s:1,top:165,ptop:700},
-    pf:{W:1440,H:1080,s:0.82,top:64,ptop:330}
+    social:{W:1080,H:1350,s:1,top:165,ptop:700,card:[726,850]},
+    pf:{W:1440,H:1080,s:0.82,top:64,ptop:330,card:[1110,64]}
   }
 };
-const st = {
-  tpl:"sat", fmt:"social",
-  img:{sat:null, photo:null}, gray:null, sky:null,
-  views:{}, corners:null,
-  loc:"Huzoom Lusail", area:"400"
-};
-const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
-let logo = null, ready = false;
-
-function view(t,f){ const k=t+"-"+f; return st.views[k] || (st.views[k]={zoom:1,px:0,py:0}); }
+const st={tpl:"sat",fmt:"social",img:{sat:null,photo:null},gray:null,sky:null,src:"placeholder",mpp:null,views:{},corners:null,rot:0,
+  loc:"Huzoom Lusail",wa:"7444 8503",F:16,D:30,area:"480",areaAuto:true,sbFB:5,sbS:1.5,showSB:true,showCard:true};
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+let logo=null, ready=false, lastPath=null;
+const $=id=>document.getElementById(id);
+function view(t,f){ const k=t+"-"+f; return st.views[k]||(st.views[k]={zoom:1,px:0,py:0}); }
 
 /* ---------- placeholders ---------- */
 function placeholder(kind){
-  const c=document.createElement("canvas"); c.width=1600; c.height=1200; const g=c.getContext("2d");
+  const c=document.createElement("canvas"); c.width=1600; c.height=1600; const g=c.getContext("2d");
   if(kind==="sat"){
-    g.fillStyle="#b39a7a"; g.fillRect(0,0,1600,1200);
-    g.fillStyle="#5d5c59";
-    [[0,330,1600,46],[0,830,1600,46]].forEach(r=>g.fillRect(...r));
-    [[250,0,40,1200],[720,0,40,1200],[1210,0,40,1200]].forEach(r=>g.fillRect(...r));
-    g.fillStyle="#c9b597";
-    for(let y=20;y<1200;y+=250) for(let x=20;x<1600;x+=245){ if(Math.abs(x-800)<200&&Math.abs(y-600)<220) continue; g.fillRect(x+8,y+8,190,170); }
+    g.fillStyle="#b39a7a"; g.fillRect(0,0,1600,1600);
+    g.fillStyle="#5d5c59"; g.fillRect(0,1060,1600,90); g.fillRect(0,300,1600,60);
+    g.fillStyle="#c9b597"; g.fillRect(1000,420,520,560); g.fillRect(80,1200,600,360);
+    g.fillStyle="rgba(255,255,255,.5)"; g.font="600 40px Figtree, Arial"; g.textAlign="center"; g.fillText("Grab a satellite view or upload a screenshot",800,1360);
   } else {
-    const gr=g.createLinearGradient(0,0,0,1200); gr.addColorStop(0,"#7fb0de"); gr.addColorStop(.38,"#cfd8df"); gr.addColorStop(.4,"#c8b89c"); gr.addColorStop(1,"#a9906c");
-    g.fillStyle=gr; g.fillRect(0,0,1600,1200);
-    g.fillStyle="rgba(255,255,255,.55)"; g.font="600 46px Figtree, Arial"; g.textAlign="center"; g.fillText("Upload the project photo",800,820);
+    const gr=g.createLinearGradient(0,0,0,1600); gr.addColorStop(0,"#7fb0de"); gr.addColorStop(.38,"#cfd8df"); gr.addColorStop(.4,"#c8b89c"); gr.addColorStop(1,"#a9906c");
+    g.fillStyle=gr; g.fillRect(0,0,1600,1600);
+    g.fillStyle="rgba(255,255,255,.6)"; g.font="600 46px Figtree, Arial"; g.textAlign="center"; g.fillText("Upload the project photo",800,1000);
   }
   return c;
 }
-
 /* ---------- image helpers ---------- */
+function dims(img){ return [img.naturalWidth||img.width, img.naturalHeight||img.height]; }
 function grayCopy(img){
-  const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
-  const c=document.createElement("canvas"); c.width=w; c.height=h; const g=c.getContext("2d"); g.drawImage(img,0,0);
-  try{
-    const d=g.getImageData(0,0,w,h), p=d.data;
-    for(let i=0;i<p.length;i+=4){ const y=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2]; p[i]+= (y-p[i])*.35; p[i+1]+=(y-p[i+1])*.35; p[i+2]+=(y-p[i+2])*.35; }
+  const [w,h]=dims(img); const c=document.createElement("canvas"); c.width=w; c.height=h; const g=c.getContext("2d"); g.drawImage(img,0,0);
+  try{ const d=g.getImageData(0,0,w,h), p=d.data;
+    for(let i=0;i<p.length;i+=4){ const y=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2]; p[i]+=(y-p[i])*.35; p[i+1]+=(y-p[i+1])*.35; p[i+2]+=(y-p[i+2])*.35; }
     g.putImageData(d,0,0);
   }catch(e){}
   return c;
 }
 function skyColour(img){
-  const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
-  const c=document.createElement("canvas"); c.width=40; c.height=4; const g=c.getContext("2d");
+  const [w,h]=dims(img); const c=document.createElement("canvas"); c.width=40; c.height=4; const g=c.getContext("2d");
   try{ g.drawImage(img,0,0,w,Math.max(2,h*.04),0,0,40,4); const p=g.getImageData(0,0,40,4).data; let r=0,gg=0,b=0,n=0;
     for(let i=0;i<p.length;i+=4){ r+=p[i]; gg+=p[i+1]; b+=p[i+2]; n++; } return [Math.round(r/n),Math.round(gg/n),Math.round(b/n)];
   }catch(e){ return [119,170,220]; }
 }
-function dims(img){ return [img.naturalWidth||img.width, img.naturalHeight||img.height]; }
-function region(t,f){ const l=L[t][f]; return t==="sat" ? [0,0,l.W,l.H] : [0,l.ptop,l.W,l.H-l.ptop]; }
+function region(t,f){ const l=L[t][f]; return t==="sat"?[0,0,l.W,l.H]:[0,l.ptop,l.W,l.H-l.ptop]; }
 function transform(t,f){
   const img=st.img[t]; const [iw,ih]=dims(img); const [rx,ry,rw,rh]=region(t,f); const v=view(t,f);
-  const sc=Math.max(rw/iw, rh/ih)*v.zoom, dw=iw*sc, dh=ih*sc;
+  const sc=Math.max(rw/iw,rh/ih)*v.zoom, dw=iw*sc, dh=ih*sc;
   let x=rx+(rw-dw)/2+v.px, y=ry+(rh-dh)/2+v.py;
-  const minX=rx+rw-dw, minY=ry+rh-dh;
-  x=Math.min(rx,Math.max(minX,x)); y=Math.min(ry,Math.max(minY,y));
+  x=Math.min(rx,Math.max(rx+rw-dw,x)); y=Math.min(ry,Math.max(ry+rh-dh,y));
   v.px=x-(rx+(rw-dw)/2); v.py=y-(ry+(rh-dh)/2);
   return {x,y,sc,dw,dh};
 }
-function toCanvas(p,tf){ return [tf.x+p[0]*tf.sc, tf.y+p[1]*tf.sc]; }
-function toImage(p,tf){ return [(p[0]-tf.x)/tf.sc, (p[1]-tf.y)/tf.sc]; }
+const toCanvas=(p,tf)=>[tf.x+p[0]*tf.sc, tf.y+p[1]*tf.sc];
+const toImage=(p,tf)=>[(p[0]-tf.x)/tf.sc, (p[1]-tf.y)/tf.sc];
+function num(v,d){ const n=parseFloat(String(v).replace(/[^0-9.]/g,"")); return isFinite(n)&&n>0?n:d; }
+
+/* plot corners in image px, order: back-left, back-right, front-right, front-left */
+function centerOn(f){
+  // pan so the plot's centre sits where the layout wants it
+  const l=L.sat[f], v=view("sat",f); if(!st.corners) return;
+  const c=st.corners.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]);
+  for(let i=0;i<2;i++){ const tf=transform("sat",f); const cc=toCanvas(c,tf); v.px+=l.plotC[0]-cc[0]; v.py+=l.plotC[1]-cc[1]; }
+}
+function baseScale(f){ const v=view("sat",f), keep={...v}; v.zoom=1; v.px=0; v.py=0; const sc=transform("sat",f).sc; Object.assign(v,keep); return sc; }
+function plotDepthImg(){ // plot depth in image px: true scale when known, otherwise sized to suit both layouts
+  if(st.mpp) return st.D/st.mpp;
+  return Math.min(...["social","pf"].map(f=>L.sat[f].plotDepth*0.8/baseScale(f)));
+}
 function defaultCorners(){
-  const f="social", l=L.sat[f]; const v=view("sat",f), keep={...v}; v.zoom=1; v.px=0; v.py=0;
-  const tf=transform("sat",f); Object.assign(v,keep);
-  const half=l.plot/2/tf.sc; const [iw,ih]=dims(st.img.sat); const cx=iw/2, cy=ih/2; const a=17*Math.PI/180;
-  return [[-half,-half],[half,-half],[half,half],[-half,half]].map(([x,y])=>[cx+x*Math.cos(a)-y*Math.sin(a), cy+x*Math.sin(a)+y*Math.cos(a)]);
+  const [iw,ih]=dims(st.img.sat); const cx=iw/2, cy=ih/2; const hD=plotDepthImg()/2, hF=hD*st.F/st.D;
+  st.rot=0; $("rot").value=0;
+  return [[cx-hF,cy-hD],[cx+hF,cy-hD],[cx+hF,cy+hD],[cx-hF,cy+hD]];
+}
+function rotateCorners(deg){
+  const c=st.corners.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]); const a=deg*Math.PI/180, co=Math.cos(a), si=Math.sin(a);
+  st.corners=st.corners.map(([x,y])=>[c[0]+(x-c[0])*co-(y-c[1])*si, c[1]+(x-c[0])*si+(y-c[1])*co]);
+}
+function freshPlot(){
+  st.corners=defaultCorners(); const d=plotDepthImg();
+  ["social","pf"].forEach(f=>{ const v=view("sat",f); v.px=0; v.py=0;
+    v.zoom=Math.max(1,Math.min(4,L.sat[f].plotDepth*0.8/(d*baseScale(f)))); centerOn(f); });
 }
 
 /* ---------- text ---------- */
-function fmtArea(){ const n=Number(String(st.area).replace(/[^0-9.]/g,"")); return isFinite(n)&&n>0 ? n.toLocaleString("en-US") : "0"; }
-function arSize(g, target){
-  g.save(); g.font="700 100px "+FONT_AR; g.direction="rtl"; const w=g.measureText(AR_SALE).width; g.restore();
-  return 100*target/w;
-}
-/* draws أرض / للبيـــع / Land For Sale; returns {left,right,bottom,A} */
-function headline(g, cx, top, s, row1Logo){
+function fmtN(n){ return Number(n).toLocaleString("en-US",{maximumFractionDigits:1}); }
+function areaTxt(){ return fmtN(num(st.area, st.F*st.D)); }
+function arSize(g,target){ g.save(); g.font="700 100px "+FONT_AR; g.direction="rtl"; const w=g.measureText(AR_SALE).width; g.restore(); return 100*target/w; }
+function headline(g,cx,top,s,row1Logo){
   const enPx=84*s; g.font="600 "+enPx+"px "+FONT_EN; const eW=g.measureText("Land For Sale").width;
-  const A=arSize(g,eW), left=cx-eW/2, right=cx+eW/2;
-  let y=top;
-  const h1=A*.95, h2=A*1.0, h3=enPx*1.1;
+  const A=arSize(g,eW), left=cx-eW/2, right=cx+eW/2; let y=top; const h1=A*.95, h2=A, h3=enPx*1.1;
   g.fillStyle="#FFFFFF"; g.textBaseline="middle";
-  // row 1
   g.font="700 "+A+"px "+FONT_AR; g.direction="rtl"; g.textAlign="right";
-  g.fillText(AR_LAND, right, y+h1*.5+A*.02);
-  if(row1Logo && logo){ const lw=280*s, lh=lw*logo.height/logo.width; g.drawImage(logo, left-13*s, y+h1/2-lh/2, lw, lh); }
-  y+=h1;
-  g.fillText(AR_SALE, right, y+h2*.5+A*.02);
-  y+=h2;
-  g.direction="ltr"; g.textAlign="center"; g.font="600 "+enPx+"px "+FONT_EN;
-  g.fillText("Land For Sale", cx, y+h3*.5+enPx*.04);
-  y+=h3;
+  g.fillText(AR_LAND,right,y+h1*.5+A*.02);
+  if(row1Logo&&logo){ const lw=280*s, lh=lw*logo.height/logo.width; g.drawImage(logo,left-13*s,y+h1/2-lh/2,lw,lh); }
+  y+=h1; g.fillText(AR_SALE,right,y+h2*.5+A*.02); y+=h2;
+  g.direction="ltr"; g.textAlign="center"; g.font="600 "+enPx+"px "+FONT_EN; g.fillText("Land For Sale",cx,y+h3*.5+enPx*.04); y+=h3;
   return {left,right,bottom:y,A,eW};
 }
-function pin(g,x,y,w,h){ g.save(); g.translate(x,y); g.scale(w/24,h/32); g.fillStyle="#FFFFFF"; g.fill(PIN,"evenodd"); g.restore(); }
+function icon(g,path,x,y,w,h,vw,vh){ g.save(); g.translate(x,y); g.scale(w/vw,h/vh); g.fillStyle="#FFFFFF"; g.fill(path,"evenodd"); g.restore(); }
+function waIcon(g,x,y,w){ g.save(); g.translate(x,y); g.scale(w/24,w/24); g.strokeStyle="#FFFFFF"; g.lineWidth=1.9; g.lineJoin="round"; g.stroke(WA_RING); g.fillStyle="#FFFFFF"; g.fill(WA_PHONE); g.restore(); }
+function centredRow(g,cx,top,iconFn,iw,ih,gap,text,font,px){
+  g.font=font; const tw=g.measureText(text).width; const rowH=Math.max(ih,px); const x0=cx-(iw+gap+tw)/2, yc=top+rowH/2;
+  iconFn(x0,yc-ih/2); g.fillStyle="#FFFFFF"; g.textAlign="left"; g.textBaseline="middle"; g.direction="ltr"; g.fillText(text,x0+iw+gap,yc+px*.04);
+}
+function pill(g,x,y,ang,text,s){
+  const fs=22*s; g.save(); g.translate(x,y); g.rotate(ang); g.font="600 "+fs+"px "+FONT_EN;
+  const bw=Math.max(fs*2.9,g.measureText(text).width+fs*1.1), bh=fs*1.45;
+  g.fillStyle="#151A1D"; g.beginPath(); if(g.roundRect) g.roundRect(-bw/2,-bh/2,bw,bh,bh/2); else g.rect(-bw/2,-bh/2,bw,bh); g.fill();
+  g.fillStyle="#FFFFFF"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(text,0,fs*.04); g.restore();
+}
+const readable=a=>{ if(a>Math.PI/2) a-=Math.PI; if(a<-Math.PI/2) a+=Math.PI; return a; };
+const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+const unit=(a,b)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1; return [dx/d,dy/d]; };
 
-/* ---------- renderers ---------- */
-function drawSat(g, f, handles){
+/* ---------- template 1: plot on aerial ---------- */
+function drawSat(g,f,handles){
   const l=L.sat[f], s=l.s, W=l.W, H=l.H, cx=W/2;
   g.save(); g.fillStyle="#1C2124"; g.fillRect(0,0,W,H);
-  const tf=transform("sat",f);
-  g.drawImage(st.gray||st.img.sat, tf.x, tf.y, tf.dw, tf.dh);
+  const tf=transform("sat",f); g.drawImage(st.gray||st.img.sat,tf.x,tf.y,tf.dw,tf.dh);
   g.fillStyle="rgba(18,22,25,0.66)"; g.fillRect(0,0,W,H);
-  const pts=st.corners.map(p=>toCanvas(p,tf));
-  const c=pts.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]);
-  const rg=g.createRadialGradient(c[0],c[1],0,c[0],c[1],230*s); rg.addColorStop(0,"rgba(255,255,255,0.42)"); rg.addColorStop(1,"rgba(255,255,255,0)");
-  g.fillStyle=rg; g.beginPath(); g.arc(c[0],c[1],230*s,0,Math.PI*2); g.fill();
-  const path=new Path2D(); pts.forEach((p,i)=> i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1])); path.closePath();
-  g.fillStyle="rgba(31,90,112,0.92)"; g.fill(path);
-  g.setLineDash([9*s,7*s]); g.lineWidth=2.5*s; g.lineJoin="round"; g.strokeStyle="#FFFFFF"; g.stroke(path); g.setLineDash([]);
-  // label along the longest edge
-  let best=0, ang=0; for(let i=0;i<4;i++){ const a=pts[i], b=pts[(i+1)%4], d=Math.hypot(b[0]-a[0],b[1]-a[1]); if(d>best){best=d; ang=Math.atan2(b[1]-a[1],b[0]-a[0]);} }
-  if(ang>Math.PI/2) ang-=Math.PI; if(ang<-Math.PI/2) ang+=Math.PI;
-  let lp=40*s; g.font="600 "+lp+"px "+FONT_EN; const label=fmtArea()+" SQM"; const lw=g.measureText(label).width;
-  if(lw>best*.82){ lp=lp*best*.82/lw; g.font="600 "+lp+"px "+FONT_EN; }
-  g.save(); g.translate(c[0],c[1]); g.rotate(ang); g.fillStyle="#FFFFFF"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(label,0,lp*.04); g.restore();
-  // headline
-  headline(g, cx, l.top, s, false);
-  // location
-  const pw=42*s, ph=56*s, gap=16*s; g.font="600 "+l.locPx+"px "+FONT_EN; const lt=st.loc.trim()||" "; const tw=g.measureText(lt).width;
-  const rowH=Math.max(ph,l.locPx); const x0=cx-(pw+gap+tw)/2, yc=l.locTop+rowH/2;
-  pin(g,x0,yc-ph/2,pw,ph);
-  g.fillStyle="#FFFFFF"; g.textAlign="left"; g.textBaseline="middle"; g.fillText(lt, x0+pw+gap, yc+l.locPx*.04);
-  if(logo){ const w=l.logoW, h=w*logo.height/logo.width; g.drawImage(logo, cx-w/2, l.logoTop, w, h); }
-  if(handles){
-    pts.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],13*s+3,0,Math.PI*2); g.fillStyle="#FFFFFF"; g.fill(); g.lineWidth=4; g.strokeStyle="#45828C"; g.stroke(); });
+  const P=st.corners.map(p=>toCanvas(p,tf)); const [BL,BR,FR,FL]=P;
+  const bil=(u,v)=>{ const top=[BL[0]+(BR[0]-BL[0])*u, BL[1]+(BR[1]-BL[1])*u], bot=[FL[0]+(FR[0]-FL[0])*u, FL[1]+(FR[1]-FL[1])*u]; return [top[0]+(bot[0]-top[0])*v, top[1]+(bot[1]-top[1])*v]; };
+  const C=bil(.5,.5);
+  const rg=g.createRadialGradient(C[0],C[1],0,C[0],C[1],270*s); rg.addColorStop(0,"rgba(255,255,255,0.42)"); rg.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle=rg; g.beginPath(); g.arc(C[0],C[1],270*s,0,Math.PI*2); g.fill();
+  const outer=new Path2D(); P.forEach((p,i)=>i?outer.lineTo(p[0],p[1]):outer.moveTo(p[0],p[1])); outer.closePath();
+  g.fillStyle="rgba(31,90,112,0.95)"; g.fill(outer);
+  const fAng=Math.atan2(FR[1]-FL[1],FR[0]-FL[0]);
+  if(st.showSB){
+    const su=Math.min(.45,st.sbS/st.F), sv=Math.min(.45,st.sbFB/st.D);
+    const I=[bil(su,sv),bil(1-su,sv),bil(1-su,1-sv),bil(su,1-sv)];
+    const band=new Path2D(); P.forEach((p,i)=>i?band.lineTo(p[0],p[1]):band.moveTo(p[0],p[1])); band.closePath(); I.slice().reverse().forEach((p,i)=>i?band.lineTo(p[0],p[1]):band.moveTo(p[0],p[1])); band.closePath();
+    g.save(); g.clip(band,"evenodd"); g.translate(C[0],C[1]); g.rotate(fAng+Math.PI/4); g.strokeStyle="rgba(255,255,255,0.32)"; g.lineWidth=1.6*s; const R=900*s, step=9*s;
+    g.beginPath(); for(let x=-R;x<=R;x+=step){ g.moveTo(x,-R); g.lineTo(x,R); } g.stroke(); g.restore();
+    const inner=new Path2D(); I.forEach((p,i)=>i?inner.lineTo(p[0],p[1]):inner.moveTo(p[0],p[1])); inner.closePath();
+    g.strokeStyle="rgba(255,255,255,0.55)"; g.lineWidth=1.3*s; g.stroke(inner);
   }
-  g.restore();
-  return path;
+  g.setLineDash([9*s,7*s]); g.lineWidth=2.5*s; g.lineJoin="round"; g.strokeStyle="#FFFFFF"; g.stroke(outer); g.setLineDash([]);
+  // dimension lines: frontage along the front edge, depth along the right edge
+  const dimLine=(a,b,n,label)=>{ const off=30*s, t=8*s; const q1=[a[0]+n[0]*off,a[1]+n[1]*off], q2=[b[0]+n[0]*off,b[1]+n[1]*off];
+    g.strokeStyle="rgba(255,255,255,0.85)"; g.lineWidth=1.6*s; g.beginPath(); g.moveTo(...q1); g.lineTo(...q2);
+    [q1,q2].forEach(q=>{ g.moveTo(q[0]-n[0]*t,q[1]-n[1]*t); g.lineTo(q[0]+n[0]*t,q[1]+n[1]*t); }); g.stroke();
+    pill(g,(q1[0]+q2[0])/2,(q1[1]+q2[1])/2,readable(Math.atan2(q2[1]-q1[1],q2[0]-q1[0])),label,s); };
+  dimLine(FL,FR,unit(mid(BL,BR),mid(FL,FR)),fmtN(st.F)+" m");
+  dimLine(FR,BR,unit(mid(BL,FL),mid(BR,FR)),fmtN(st.D)+" m");
+  P.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],7*s,0,Math.PI*2); g.fillStyle="#FFFFFF"; g.fill(); g.lineWidth=3*s; g.strokeStyle="#1F5A70"; g.stroke(); });
+  g.save(); g.translate(C[0],C[1]); g.rotate(readable(fAng)); g.fillStyle="#FFFFFF"; g.textAlign="center"; g.textBaseline="alphabetic";
+  const fw=Math.hypot(FR[0]-FL[0],FR[1]-FL[1])*.9; let k=1; g.font="600 "+46*s+"px "+FONT_EN; const at=areaTxt()+" m²"; k=Math.min(1,fw/g.measureText(at).width);
+  g.font="600 "+46*s*k+"px "+FONT_EN; g.fillText(at,0,-2*s*k);
+  g.direction="rtl"; g.globalAlpha=.85; g.font="700 "+27*s*k+"px "+FONT_AR; g.fillText(AR_AREA,0,36*s*k); g.restore();
+  headline(g,cx,l.top,s,false);
+  centredRow(g,cx,l.locTop,(x,y)=>icon(g,PIN,x,y,42*s,56*s,24,32),42*s,56*s,16*s,(st.loc.trim()||" "),"600 "+l.locPx+"px "+FONT_EN,l.locPx);
+  if(st.wa.trim()) centredRow(g,cx,l.waTop,(x,y)=>waIcon(g,x,y,l.waIcon),l.waIcon,l.waIcon,14*s,st.wa.trim(),"500 "+l.waPx+"px "+FONT_EN,l.waPx);
+  if(logo){ const w=l.logoW, h=w*logo.height/logo.width; g.drawImage(logo,cx-w/2,l.logoTop,w,h); }
+  if(st.src==="esri"){ g.font="500 "+Math.round(15*s)+"px "+FONT_EN; g.fillStyle="rgba(255,255,255,0.55)"; g.textAlign="right"; g.textBaseline="alphabetic"; g.fillText("Imagery © Esri, Maxar",W-14*s,H-12*s); }
+  if(handles){ P.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],13*s+3,0,Math.PI*2); g.fillStyle="rgba(255,255,255,.95)"; g.fill(); g.lineWidth=4; g.strokeStyle="#45828C"; g.stroke(); }); }
+  g.restore(); return outer;
 }
-function drawPhoto(g, f){
+
+/* ---------- template 2: project photo + site plan card ---------- */
+function planCard(g,X,Y,s){
+  const w=330*s, h=470*s, R=18*s, roadH=44*s, ry=h-roadH;
+  g.save(); g.translate(X,Y);
+  const clip=new Path2D(); if(clip.roundRect) clip.roundRect(0,0,w,h,R); else clip.rect(0,0,w,h);
+  g.save(); g.clip(clip); g.fillStyle="rgba(0,56,80,0.94)"; g.fillRect(0,0,w,h);
+  g.fillStyle="rgba(255,255,255,0.08)"; g.fillRect(0,ry,w,roadH);
+  g.setLineDash([10*s,8*s]); g.strokeStyle="rgba(255,255,255,0.45)"; g.lineWidth=1.5*s; g.beginPath(); g.moveTo(14*s,ry+roadH*.42); g.lineTo(w-14*s,ry+roadH*.42); g.stroke(); g.setLineDash([]);
+  g.font="600 "+11*s+"px "+FONT_EN; g.fillStyle="#C0C2CB"; g.textAlign="right"; g.textBaseline="alphabetic"; spaced(g,"ROAD",w-16*s,ry+roadH*.82,1.6*s,"right");
+  g.restore();
+  g.strokeStyle="rgba(255,255,255,0.22)"; g.lineWidth=1; g.stroke(clip);
+  // plot rectangle, scaled to fit
+  const maxW=168*s, maxH=300*s; let pw=maxW, ph=pw*st.D/st.F; if(ph>maxH){ ph=maxH; pw=ph*st.F/st.D; }
+  const cx=w/2+12*s, px=cx-pw/2, py=78*s, my=py+ph/2;
+  if(st.showSB){
+    const sx=pw*Math.min(.45,st.sbS/st.F), sy=ph*Math.min(.45,st.sbFB/st.D);
+    hatchRect(g,16*s,16*s,14*s,14*s,s,null);
+    g.strokeStyle="rgba(255,255,255,0.6)"; g.lineWidth=1.2*s; g.strokeRect(16*s,16*s,14*s,14*s);
+    g.fillStyle="#FFFFFF"; g.textAlign="left"; g.font="600 "+11*s+"px "+FONT_EN; spaced(g,"SETBACK",36*s,27.5*s,1.2*s,"left");
+    hatchRect(g,px,py,pw,ph,s,[px+sx,py+sy,pw-2*sx,ph-2*sy]);
+    g.strokeStyle="rgba(255,255,255,0.6)"; g.lineWidth=1.2*s; g.strokeRect(px+sx,py+sy,pw-2*sx,ph-2*sy);
+    g.fillStyle="#FFFFFF"; g.textAlign="center"; g.font="600 "+11*s+"px "+FONT_EN;
+    if(sy>14*s){ g.fillText(fmtN(st.sbFB)+" m",cx,py+sy/2+4*s); g.fillText(fmtN(st.sbFB)+" m",cx,py+ph-sy/2+4*s); }
+    if(sx>9*s){ g.font="600 "+9.5*s+"px "+FONT_EN; [px+sx/2,px+pw-sx/2].forEach(qx=>{ g.save(); g.translate(qx,py+ph*.72); g.rotate(-Math.PI/2); g.fillText(fmtN(st.sbS)+" m",0,3.5*s); g.restore(); }); }
+  }
+  g.strokeStyle="#FFFFFF"; g.lineWidth=2.5*s; g.strokeRect(px,py,pw,ph);
+  [[px,py],[px+pw,py],[px,py+ph],[px+pw,py+ph]].forEach(([qx,qy])=>{ g.beginPath(); g.arc(qx,qy,5.5*s,0,Math.PI*2); g.fillStyle="#FFFFFF"; g.fill(); });
+  const t=7*s; g.strokeStyle="rgba(255,255,255,0.85)"; g.lineWidth=1.4*s;
+  const dy=py-26*s; g.beginPath(); g.moveTo(px,dy); g.lineTo(px+pw,dy); g.moveTo(px,dy-t); g.lineTo(px,dy+t); g.moveTo(px+pw,dy-t); g.lineTo(px+pw,dy+t); g.stroke();
+  const dx=px-28*s; g.beginPath(); g.moveTo(dx,py); g.lineTo(dx,py+ph); g.moveTo(dx-t,py); g.lineTo(dx+t,py); g.moveTo(dx-t,py+ph); g.lineTo(dx+t,py+ph); g.stroke();
+  g.font="600 "+16*s+"px "+FONT_EN; g.textAlign="center"; g.textBaseline="middle";
+  const lab=(x,y,txt,rot)=>{ g.save(); g.translate(x,y); g.rotate(rot); const bw=g.measureText(txt).width+14*s; g.fillStyle="#003850"; g.fillRect(-bw/2,-11*s,bw,22*s); g.fillStyle="#FFFFFF"; g.fillText(txt,0,s); g.restore(); };
+  lab(cx,dy,fmtN(st.F)+" m",0); lab(dx,my,fmtN(st.D)+" m",-Math.PI/2);
+  g.textBaseline="alphabetic"; g.fillStyle="#FFFFFF"; let ap=38*s; g.font="600 "+ap+"px "+FONT_EN; const at=areaTxt()+" m²"; const aw=g.measureText(at).width; if(aw>pw*.92){ ap*=pw*.92/aw; g.font="600 "+ap+"px "+FONT_EN; }
+  g.fillText(at,cx,my+4*s); g.direction="rtl"; g.globalAlpha=.85; g.font="500 "+20*s+"px "+FONT_AR; g.fillText(AR_AREA,cx,my+32*s); g.globalAlpha=1; g.direction="ltr";
+  g.restore();
+}
+function spaced(g,text,x,y,ls,align){ // letter-spaced text
+  const ws=[...text].map(ch=>g.measureText(ch).width), tot=ws.reduce((a,b)=>a+b,0)+ls*(text.length-1); let cx=align==="right"?x-tot:x;
+  const a=g.textAlign; g.textAlign="left"; [...text].forEach((ch,i)=>{ g.fillText(ch,cx,y); cx+=ws[i]+ls; }); g.textAlign=a;
+}
+function hatchRect(g,x,y,w,h,s,hole){
+  g.save(); const p=new Path2D(); p.rect(x,y,w,h); if(hole){ p.rect(hole[0]+hole[2],hole[1],-hole[2],hole[3]); }
+  g.clip(p,"evenodd"); g.strokeStyle="rgba(255,255,255,0.35)"; g.lineWidth=1.4*s; const step=8*s; g.beginPath();
+  for(let k=-h;k<w+h;k+=step){ g.moveTo(x+k,y+h); g.lineTo(x+k+h,y); } g.stroke(); g.restore();
+}
+function drawPhoto(g,f){
   const l=L.photo[f], s=l.s, W=l.W, H=l.H, cx=W/2, ptop=l.ptop;
   const sky=st.sky||[119,170,220], skyC="rgb("+sky.join(",")+")", skyT="rgba("+sky.join(",")+",0)";
-  g.save();
-  const stop=ptop/H; const bg=g.createLinearGradient(0,0,0,H);
+  g.save(); const stop=ptop/H, bg=g.createLinearGradient(0,0,0,H);
   bg.addColorStop(0,"#003850"); bg.addColorStop(stop*.55,"#1A5A82"); bg.addColorStop(stop,skyC); bg.addColorStop(1,skyC);
   g.fillStyle=bg; g.fillRect(0,0,W,H);
-  const tf=transform("photo",f);
-  g.save(); g.beginPath(); g.rect(0,ptop,W,H-ptop); g.clip(); g.drawImage(st.img.photo, tf.x, tf.y, tf.dw, tf.dh); g.restore();
-  const band=g.createLinearGradient(0,ptop-2,0,ptop-2+150*s); band.addColorStop(0,skyC); band.addColorStop(1,skyT);
-  g.fillStyle=band; g.fillRect(0,ptop-2,W,150*s);
-  const hd=headline(g, cx, l.top, s, true);
-  const pw=40*s, ph=53*s, fs=54*s, y0=hd.bottom+18*s;
-  pin(g, hd.left, y0, pw, ph);
+  const tf=transform("photo",f); g.save(); g.beginPath(); g.rect(0,ptop,W,H-ptop); g.clip(); g.drawImage(st.img.photo,tf.x,tf.y,tf.dw,tf.dh); g.restore();
+  const band=g.createLinearGradient(0,ptop-2,0,ptop-2+150*s); band.addColorStop(0,skyC); band.addColorStop(1,skyT); g.fillStyle=band; g.fillRect(0,ptop-2,W,150*s);
+  const hd=headline(g,cx,l.top,s,true);
+  const pw=40*s, ph=53*s, fs=54*s, lh=fs*1.05, tx=hd.left+pw+16*s; let y=hd.bottom+18*s;
+  icon(g,PIN,hd.left,y,pw,ph,24,32);
   g.fillStyle="#FFFFFF"; g.textAlign="left"; g.textBaseline="middle"; g.direction="ltr";
-  const tx=hd.left+pw+16*s, lh=fs*1.05;
-  g.font="600 "+fs+"px "+FONT_EN; g.fillText(st.loc.trim()||" ", tx, y0+lh/2+fs*.04);
-  g.font="500 "+fs+"px "+FONT_EN; g.fillText("Area: "+fmtArea()+" sqm", tx, y0+lh+6*s+lh/2+fs*.04);
+  g.font="600 "+fs+"px "+FONT_EN; g.fillText(st.loc.trim()||" ",tx,y+lh/2+fs*.04); y+=lh+6*s;
+  g.font="500 "+fs+"px "+FONT_EN; g.fillText("Area: "+areaTxt()+" sqm",tx,y+lh/2+fs*.04); y+=lh;
+  if(st.wa.trim()){ y+=14*s; waIcon(g,hd.left,y+lh/2-pw/2,pw); g.font="500 "+fs+"px "+FONT_EN; g.fillStyle="#FFFFFF"; g.fillText(st.wa.trim(),tx,y+lh/2+fs*.04); }
+  if(st.showCard) planCard(g,l.card[0],l.card[1],s);
   g.restore();
 }
-let lastPath=null;
+
+/* ---------- render ---------- */
 function render(){
-  const l=L[st.tpl][st.fmt];
-  if(cv.width!==l.W||cv.height!==l.H){ cv.width=l.W; cv.height=l.H; }
+  const l=L[st.tpl][st.fmt]; if(cv.width!==l.W||cv.height!==l.H){ cv.width=l.W; cv.height=l.H; }
   if(!ready){ ctx.fillStyle="#1C2124"; ctx.fillRect(0,0,cv.width,cv.height); return; }
-  if(st.tpl==="sat") lastPath=drawSat(ctx, st.fmt, true); else { lastPath=null; drawPhoto(ctx, st.fmt); }
-  document.getElementById("metaL").textContent=(st.tpl==="sat"?"Plot on map":"Project photo")+" · "+(st.fmt==="social"?"Social 1080 × 1350":"PropertyFinder 1440 × 1080");
+  if(st.tpl==="sat") lastPath=drawSat(ctx,st.fmt,true); else { lastPath=null; drawPhoto(ctx,st.fmt); }
+  $("metaL").textContent=(st.tpl==="sat"?"Plot on map":"Project photo")+" · "+(st.fmt==="social"?"Social 1080 × 1350":"PropertyFinder 1440 × 1080");
 }
-function renderTo(t,f){
-  const l=L[t][f]; const c=document.createElement("canvas"); c.width=l.W; c.height=l.H; const g=c.getContext("2d");
-  if(t==="sat") drawSat(g,f,false); else drawPhoto(g,f);
-  return c;
-}
+function renderTo(t,f){ const l=L[t][f]; const c=document.createElement("canvas"); c.width=l.W; c.height=l.H; const g=c.getContext("2d"); if(t==="sat") drawSat(g,f,false); else drawPhoto(g,f); return c; }
 
 /* ---------- UI ---------- */
 function syncUI(){
-  document.querySelectorAll("#tplSeg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.v===st.tpl)));
-  document.querySelectorAll("#fmtSeg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.v===st.fmt)));
+  document.querySelectorAll("#tplSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===st.tpl)));
+  document.querySelectorAll("#fmtSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===st.fmt)));
   const sat=st.tpl==="sat";
-  document.getElementById("imgLegend").textContent= sat?"Satellite image":"Project photo";
-  document.getElementById("dropTitle").textContent= sat?"Upload a satellite screenshot":"Upload the project photo";
-  document.getElementById("dropSub").textContent= sat?"Google Earth or QMAPE, labels off · or drop it here":"Aerial render or drone shot · or drop it here";
-  document.getElementById("resetPlot").hidden=!sat;
-  document.getElementById("dragHint").textContent= sat?"Drag the picture to move it. Drag the four white dots to match the plot’s corners, or drag inside the outline to move it.":"Drag the picture to move it within the photo area.";
-  document.getElementById("zoom").value=view(st.tpl,st.fmt).zoom;
+  $("imgLegend").textContent=sat?"Aerial view":"Project photo";
+  $("coordBox").hidden=!sat; $("rotBox").hidden=!sat; $("resetPlot").hidden=!sat; $("cardChk").hidden=sat;
+  $("dropTitle").textContent=sat?"Upload a Google Maps screenshot":"Upload the project photo";
+  $("dropSub").textContent=sat?"Satellite view, labels off · or drop it here":"Aerial render or drone shot · or drop it here";
+  $("dragHint").textContent=sat?"Drag the picture to move it. Drag the four white dots onto the plot’s corners (match the angle of the buildings next to it), or drag inside the outline to move it.":"Drag the picture to move it within the photo area.";
+  $("zoom").value=view(st.tpl,st.fmt).zoom; $("sbBox").hidden=!st.showSB;
   render();
 }
-document.getElementById("tplSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; st.tpl=b.dataset.v; syncUI(); });
-document.getElementById("fmtSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; st.fmt=b.dataset.v; syncUI(); });
-document.getElementById("zoom").addEventListener("input",e=>{ view(st.tpl,st.fmt).zoom=Number(e.target.value); render(); });
-document.getElementById("resetImg").addEventListener("click",()=>{ st.views[st.tpl+"-"+st.fmt]={zoom:1,px:0,py:0}; syncUI(); });
-document.getElementById("resetPlot").addEventListener("click",()=>{ st.corners=defaultCorners(); render(); });
-document.getElementById("loc").addEventListener("input",e=>{ st.loc=e.target.value; render(); });
-document.getElementById("area").addEventListener("input",e=>{ st.area=e.target.value; render(); });
+$("tplSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b){ st.tpl=b.dataset.v; syncUI(); } });
+$("fmtSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b){ st.fmt=b.dataset.v; syncUI(); } });
+$("zoom").addEventListener("input",e=>{ view(st.tpl,st.fmt).zoom=Number(e.target.value); render(); });
+$("rot").addEventListener("input",e=>{ const v=Number(e.target.value); rotateCorners(v-st.rot); st.rot=v; render(); });
+$("resetImg").addEventListener("click",()=>{ st.views[st.tpl+"-"+st.fmt]={zoom:1,px:0,py:0}; if(st.tpl==="sat") centerOn(st.fmt); syncUI(); });
+$("resetPlot").addEventListener("click",()=>{ freshPlot(); syncUI(); });
+$("loc").addEventListener("input",e=>{ st.loc=e.target.value; render(); });
+$("wa").addEventListener("input",e=>{ st.wa=e.target.value; render(); });
+function dimsChanged(){ st.F=num($("pF").value,16); st.D=num($("pD").value,30); if(st.areaAuto){ st.area=String(Math.round(st.F*st.D*10)/10); $("pA").value=st.area; } render(); }
+$("pF").addEventListener("input",dimsChanged); $("pD").addEventListener("input",dimsChanged);
+$("pA").addEventListener("input",e=>{ st.area=e.target.value; st.areaAuto=e.target.value===""; if(st.areaAuto) dimsChanged(); else render(); });
+$("sbOn").addEventListener("change",e=>{ st.showSB=e.target.checked; $("sbBox").hidden=!st.showSB; render(); });
+$("sbFB").addEventListener("input",e=>{ st.sbFB=num(e.target.value,0)||0; if(e.target.value.trim()==="0") st.sbFB=0; render(); });
+$("sbS").addEventListener("input",e=>{ st.sbS=num(e.target.value,0)||0; render(); });
+$("cardOn").addEventListener("change",e=>{ st.showCard=e.target.checked; render(); });
 
-function loadFile(file){
-  if(!file || !/^image\//.test(file.type)){ toast("Please choose an image file"); return; }
-  const url=URL.createObjectURL(file); const im=new Image();
-  im.onload=()=>{
-    const t=st.tpl; st.img[t]=im;
-    ["social","pf"].forEach(f=>st.views[t+"-"+f]={zoom:1,px:0,py:0});
-    if(t==="sat"){ st.gray=grayCopy(im); st.corners=defaultCorners(); } else { st.sky=skyColour(im); }
-    const [w,h]=dims(im); syncUI();
-    if(t==="photo" && w<1440) toast("Photo is "+w+"px wide · a larger one will look sharper");
-  };
-  im.onerror=()=>toast("Couldn’t read that image");
-  im.src=url;
+function useSatImage(im,src,mpp){
+  st.img.sat=im; st.gray=grayCopy(im); st.src=src; st.mpp=mpp||null; freshPlot(); syncUI();
 }
-const fileIn=document.getElementById("file"), drop=document.getElementById("drop");
+function loadFile(file){
+  if(!file||!/^image\//.test(file.type)){ toast("Please choose an image file"); return; }
+  const im=new Image(); im.onload=()=>{
+    if(st.tpl==="sat") useSatImage(im,"upload",null);
+    else { st.img.photo=im; st.sky=skyColour(im); ["social","pf"].forEach(f=>st.views["photo-"+f]={zoom:1,px:0,py:0}); syncUI(); const [w]=dims(im); if(w<1440) toast("Photo is "+w+"px wide · a larger one will look sharper"); }
+  };
+  im.onerror=()=>toast("Couldn’t read that image"); im.src=URL.createObjectURL(file);
+}
+const fileIn=$("file"), drop=$("drop");
 fileIn.addEventListener("change",()=>{ loadFile(fileIn.files[0]); fileIn.value=""; });
 ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add("on"); }));
 ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove("on"); }));
 drop.addEventListener("drop",e=>{ const f=e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) loadFile(f); });
-drop.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fileIn.click(); } });
-drop.tabIndex=0;
+drop.tabIndex=0; drop.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fileIn.click(); } });
+document.addEventListener("paste",e=>{ const it=[...(e.clipboardData||{}).items||[]].find(i=>/^image\//.test(i.type)); if(it){ loadFile(it.getAsFile()); toast("Pasted screenshot"); } });
+
+/* coordinates → satellite tiles (Esri World Imagery) */
+function parseCoords(t){ const m=String(t).match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/); if(!m) return null; const lat=+m[1], lng=+m[2]; return (Math.abs(lat)<=85&&Math.abs(lng)<=180)?[lat,lng]:null; }
+$("coords").addEventListener("input",()=>{ const c=parseCoords($("coords").value), el=$("gmLink");
+  if(c){ el.hidden=false; el.innerHTML='Prefer Google’s imagery? <a target="_blank" rel="noopener" href="https://www.google.com/maps/@'+c[0]+','+c[1]+',150m/data=!3m1!1e3">Open these coordinates in Google Maps</a>, screenshot it with labels off and upload it below.'; } else el.hidden=true; });
+function tile(z,x,y){ return new Promise((res,rej)=>{ const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=rej; i.src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+z+"/"+y+"/"+x; }); }
+async function grab(){
+  const c=parseCoords($("coords").value); if(!c){ toast("Paste coordinates like 25.352676, 51.510598"); return; }
+  const z=Number($("mz").value), n=2**z, size=1800, [lat,lng]=c, sn=Math.sin(lat*Math.PI/180);
+  const wx=(lng+180)/360*n*256, wy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n*256, x0=wx-size/2, y0=wy-size/2;
+  const btn=$("grab"); btn.disabled=true; btn.textContent="Loading tiles…";
+  try{
+    const out=document.createElement("canvas"); out.width=size; out.height=size; const g=out.getContext("2d"); const jobs=[];
+    for(let tx=Math.floor(x0/256); tx<=Math.floor((x0+size)/256); tx++) for(let ty=Math.floor(y0/256); ty<=Math.floor((y0+size)/256); ty++)
+      jobs.push(tile(z,((tx%n)+n)%n,ty).then(im=>g.drawImage(im,tx*256-x0,ty*256-y0)));
+    await Promise.all(jobs);
+    g.getImageData(0,0,1,1); // throws if the tiles can’t be exported
+    useSatImage(out,"esri",156543.03392*Math.cos(lat*Math.PI/180)/n);
+    toast("Satellite view loaded · plot drawn to scale");
+  }catch(e){ console.warn(e); toast("Couldn’t load the satellite view · upload a screenshot instead"); }
+  finally{ btn.disabled=false; btn.textContent="Grab satellite view"; }
+}
+$("grab").addEventListener("click",grab);
+$("coords").addEventListener("keydown",e=>{ if(e.key==="Enter") grab(); });
 
 /* drag on canvas */
 let drag=null;
-function cvPoint(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/r.width, (e.clientY-r.top)*cv.height/r.height]; }
+function cvPoint(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]; }
 cv.addEventListener("pointerdown",e=>{
-  if(!ready) return; const p=cvPoint(e); const r=cv.getBoundingClientRect(); const tol=26*cv.width/r.width;
-  if(st.tpl==="sat"){
-    const tf=transform("sat",st.fmt); const pts=st.corners.map(c=>toCanvas(c,tf));
-    let hit=-1, bd=1e9; pts.forEach((q,i)=>{ const d=Math.hypot(q[0]-p[0],q[1]-p[1]); if(d<tol&&d<bd){bd=d;hit=i;} });
-    if(hit>=0) drag={mode:"corner",i:hit};
-    else if(lastPath && ctx.isPointInPath(lastPath,p[0],p[1])) drag={mode:"poly",last:p};
-    else drag={mode:"pan",last:p};
+  if(!ready) return; const p=cvPoint(e), r=cv.getBoundingClientRect(), tol=26*cv.width/r.width;
+  if(st.tpl==="sat"){ const tf=transform("sat",st.fmt); const pts=st.corners.map(c=>toCanvas(c,tf)); let hit=-1, bd=1e9;
+    pts.forEach((q,i)=>{ const d=Math.hypot(q[0]-p[0],q[1]-p[1]); if(d<tol&&d<bd){ bd=d; hit=i; } });
+    if(hit>=0) drag={mode:"corner",i:hit}; else if(lastPath&&ctx.isPointInPath(lastPath,p[0],p[1])) drag={mode:"poly",last:p}; else drag={mode:"pan",last:p};
   } else drag={mode:"pan",last:p};
   cv.setPointerCapture(e.pointerId); cv.classList.add("dragging"); e.preventDefault();
 });
 cv.addEventListener("pointermove",e=>{
   if(!drag) return; const p=cvPoint(e);
-  if(drag.mode==="corner"){ const tf=transform("sat",st.fmt); st.corners[drag.i]=toImage(p,tf); }
+  if(drag.mode==="corner"){ st.corners[drag.i]=toImage(p,transform("sat",st.fmt)); }
   else if(drag.mode==="poly"){ const tf=transform("sat",st.fmt); const dx=(p[0]-drag.last[0])/tf.sc, dy=(p[1]-drag.last[1])/tf.sc; st.corners=st.corners.map(c=>[c[0]+dx,c[1]+dy]); drag.last=p; }
   else { const v=view(st.tpl,st.fmt); v.px+=p[0]-drag.last[0]; v.py+=p[1]-drag.last[1]; drag.last=p; }
   render();
@@ -390,34 +519,32 @@ cv.addEventListener("pointerup",endDrag); cv.addEventListener("pointercancel",en
 /* downloads */
 function slug(){ return (st.loc.trim()||"land").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"land"; }
 function name(t,f){ return "land-for-sale_"+slug()+"_"+(t==="sat"?"plot":"photo")+"_"+(f==="social"?"social-1080x1350":"propertyfinder-1440x1080")+".png"; }
-function blobOf(c){ return new Promise(res=>c.toBlob(res,"image/png")); }
-function save(blob,fn){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fn; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500); }
-document.getElementById("dlOne").addEventListener("click",async()=>{ if(!ready) return; save(await blobOf(renderTo(st.tpl,st.fmt)), name(st.tpl,st.fmt)); toast("PNG downloaded"); });
-document.getElementById("dlBoth").addEventListener("click",async()=>{
+function blobOf(c){ return new Promise((res,rej)=>{ try{ c.toBlob(b=>b?res(b):rej(new Error("export")),"image/png"); }catch(e){ rej(e); } }); }
+function save(blob,fn){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fn; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
+$("dlOne").addEventListener("click",async()=>{ if(!ready) return; try{ save(await blobOf(renderTo(st.tpl,st.fmt)),name(st.tpl,st.fmt)); toast("PNG downloaded"); }catch(e){ toast("Couldn’t export this image · try uploading a screenshot"); } });
+$("dlBoth").addEventListener("click",async()=>{
   if(!ready) return; if(!window.JSZip){ toast("ZIP isn’t available · download each size instead"); return; }
-  const z=new JSZip(); for(const f of ["social","pf"]) z.file(name(st.tpl,f), await blobOf(renderTo(st.tpl,f)));
-  save(await z.generateAsync({type:"blob"}), "land-for-sale_"+slug()+"_"+(st.tpl==="sat"?"plot":"photo")+".zip"); toast("ZIP downloaded");
+  try{ const z=new JSZip(); for(const f of ["social","pf"]) z.file(name(st.tpl,f),await blobOf(renderTo(st.tpl,f)));
+    save(await z.generateAsync({type:"blob"}),"land-for-sale_"+slug()+"_"+(st.tpl==="sat"?"plot":"photo")+".zip"); toast("ZIP downloaded"); }
+  catch(e){ toast("Couldn’t export · try uploading a screenshot"); }
 });
 
 /* theme */
-const themeBtn=document.getElementById("uiTheme");
+const themeBtn=$("uiTheme");
 function setThemeLabel(){ themeBtn.textContent=document.documentElement.dataset.theme==="dark"?"Light mode":"Dark mode"; }
-themeBtn.addEventListener("click",()=>{ const t=document.documentElement.dataset.theme==="dark"?"light":"dark"; document.documentElement.dataset.theme=t; try{localStorage.setItem("cp-land-studio-ui",t)}catch(e){} setThemeLabel(); });
+themeBtn.addEventListener("click",()=>{ const t=document.documentElement.dataset.theme==="dark"?"light":"dark"; document.documentElement.dataset.theme=t; try{ localStorage.setItem("cp-land-studio-ui",t); }catch(e){} setThemeLabel(); });
 setThemeLabel();
-
-let tt; function toast(m){ const el=document.getElementById("toast"); el.textContent=m; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),2600); }
+let tt; function toast(m){ const el=$("toast"); el.textContent=m; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),2800); }
 
 /* boot */
-st.img.sat=placeholder("sat"); st.img.photo=placeholder("photo"); st.gray=null; st.sky=[127,176,222];
-st.corners=defaultCorners();
-render();
+st.img.sat=placeholder("sat"); st.img.photo=placeholder("photo"); st.sky=[127,176,222];
+freshPlot(); render();
 (async()=>{
-  try{
-    const list=[["LSPoppins","fonts/Poppins-SemiBold.woff2","600"],["LSPoppins","fonts/Poppins-Medium.woff2","500"],["LSTajawal","../brand/assets/fonts/Tajawal/Tajawal-Bold.ttf","700"]];
+  try{ const list=[["LSPoppins","fonts/Poppins-SemiBold.woff2","600"],["LSPoppins","fonts/Poppins-Medium.woff2","500"],["LSTajawal","../brand/assets/fonts/Tajawal/Tajawal-Bold.ttf","700"]];
     await Promise.all(list.map(async([fam,u,w])=>{ const ff=new FontFace(fam,"url("+encodeURI(u)+")",{weight:w}); await ff.load(); document.fonts.add(ff); }));
   }catch(e){ console.warn("font load",e); }
   logo=await new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=LOGO_SRC; });
-  ready=true; document.getElementById("metaR").textContent="Drag on the preview to adjust"; syncUI();
+  ready=true; $("metaR").textContent="Drag on the preview to adjust"; syncUI();
 })();
 })();
 </script>
