@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="/decks/auth/gate.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Land For Sale Studio · Capstone Property</title>
+<link rel="icon" href="../favicon.ico?v=20260924">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@600&family=Tajawal:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --bg:#EDF0F3;--panel:#FFFFFF;--ink:#212721;--muted:#5D6973;--line:#D7DDE2;--field:#F6F8F9;
+  --navy:#003850;--teal:#45828C;--chip:#E3EDEF;--focus:#45828C;color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#06161E;--panel:#0B2430;--ink:#EEF2F4;--muted:#9DB0BA;--line:#1E3D4B;--field:#0F2D3A;
+  --navy:#0B4A66;--teal:#5B9AA4;--chip:#123643;--focus:#7FB7C0;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#06161E;--panel:#0B2430;--ink:#EEF2F4;--muted:#9DB0BA;--line:#1E3D4B;--field:#0F2D3A;
+  --navy:#0B4A66;--teal:#5B9AA4;--chip:#123643;--focus:#7FB7C0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+header{background:#003850;color:#fff;padding:18px clamp(16px,4vw,36px);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header img{height:34px;width:auto;display:block}
+header h1{margin:0;font:600 22px/1.2 "Playfair Display",Georgia,serif;padding-left:18px;border-left:1px solid rgba(255,255,255,.25)}
+header p{margin:0 0 0 auto;color:#C0C2CB;font-size:14px}
+.hbtn{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;cursor:pointer;min-height:36px}
+.hbtn:hover{background:rgba(255,255,255,.1)}
+.hbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:22px;padding:22px clamp(12px,3vw,36px) 48px;max-width:1600px;margin:0 auto;align-items:start}
+@media (max-width:980px){main{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.side{padding:6px 20px 20px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+@media (max-width:980px){.side{position:static;max-height:none}}
+fieldset{border:0;margin:0;padding:16px 0 6px;border-bottom:1px solid var(--line)}
+fieldset:last-child{border-bottom:0}
+legend{font:600 17px/1.3 "Playfair Display",Georgia,serif;padding:0;margin-bottom:10px}
+label.l{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 5px}
+.f{margin-bottom:12px;min-width:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=text],input[type=number]{width:100%;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:42px;outline:none}
+input[type=text]:focus,input[type=number]:focus{border-color:var(--focus)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:4px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:9px 8px;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--muted);line-height:1.25}
+.seg button small{display:block;font-weight:500;font-size:11.5px;opacity:.8}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;background:var(--field);min-height:84px}
+.drop.on{border-color:var(--teal)}
+.drop b{font-weight:600}
+.drop span{font-size:12.5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 14px;font-weight:600;font-size:13.5px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.stage{padding:18px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.stage .meta{align-self:stretch;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.cv-wrap{width:100%;display:flex;justify-content:center}
+canvas#cv{display:block;max-width:100%;max-height:calc(100vh - 170px);height:auto;width:auto;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.18);touch-action:none;cursor:grab;background:#1C2124}
+canvas#cv.dragging{cursor:grabbing}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#003850;color:#fff;padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("cp-land-studio-ui")||"light"}catch(e){document.documentElement.dataset.theme="light"}</script>
+<header>
+  <a href="../app/" aria-label="Back to the Capstone App" style="display:block"><img src="data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjQ4IDM4NSA5ODQgMjY4Ij4KICAKICA8ZGVmcz4KICAgIDxzdHlsZT4KICAgICAgLnN0MCB7CiAgICAgICAgZmlsbDogI2ZmZjsKICAgICAgfQoKICAgICAgLnN0MSB7CiAgICAgICAgZmlsbDogIzAwMzg0ZjsKICAgICAgfQogICAgPC9zdHlsZT4KICA8L2RlZnM+CiAgCiAgPGc+CiAgICA8Zz4KICAgICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTY4OS40Niw2NTAuNDR2LTMxLjA1aDEzLjY0YzYuNTIsMCwxMC4xNSw0LjQ3LDEwLjE1LDkuNzNzLTMuNjgsOS43My0xMC4xNSw5LjczaC04LjE5djExLjU5aC01LjQ1Wk03MDIuMzUsNjI0LjE5aC03LjQ1djkuODdoNy40NWMzLjA3LDAsNS4zMS0xLjk1LDUuMzEtNC45M3MtMi4yMy00LjkzLTUuMzEtNC45M1oiLz4KICAgICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTc0Ni45LDY1MC40NGwtNi44OS0xMS41OWgtNS40djExLjU5aC01LjQ1di0zMS4wNWgxMy42NGM2LjE0LDAsMTAuMTUsNCwxMC4xNSw5Ljczcy0zLjYzLDguNTItNy4zNSw5LjEybDcuNTksMTIuMmgtNi4yOFpNNzQyLjA2LDYyNC4xOWgtNy40NXY5Ljg3aDcuNDVjMy4wNywwLDUuMzEtMS45NSw1LjMxLTQuOTNzLTIuMjMtNC45My01LjMxLTQuOTNaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik03ODQuMjgsNjE4Ljg4YzkuMzEsMCwxNS44Nyw2LjgsMTUuODcsMTYuMDZzLTYuNTYsMTYuMDYtMTUuODcsMTYuMDYtMTUuODctNi44LTE1Ljg3LTE2LjA2LDYuNTYtMTYuMDYsMTUuODctMTYuMDZaTTc4NC4yOCw2MjMuNzJjLTYuMjgsMC0xMC4yOSw0Ljc5LTEwLjI5LDExLjIyczQsMTEuMjIsMTAuMjksMTEuMjIsMTAuMjktNC44NCwxMC4yOS0xMS4yMi00LjA1LTExLjIyLTEwLjI5LTExLjIyWiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNODE2LjgyLDY1MC40NHYtMzEuMDVoMTMuNjRjNi41MiwwLDEwLjE1LDQuNDcsMTAuMTUsOS43M3MtMy42OCw5LjczLTEwLjE1LDkuNzNoLTguMTl2MTEuNTloLTUuNDVaTTgyOS43MSw2MjQuMTloLTcuNDV2OS44N2g3LjQ1YzMuMDcsMCw1LjMxLTEuOTUsNS4zMS00Ljkzcy0yLjIzLTQuOTMtNS4zMS00LjkzWiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNODU2LjUyLDY1MC40NHYtMzEuMDVoMjEuMjd2NC43OWgtMTUuODN2OC4wNWgxNS41djQuNzloLTE1LjV2OC42MWgxNS44M3Y0Ljc5aC0yMS4yN1oiLz4KICAgICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTkxMi41Miw2NTAuNDRsLTYuODktMTEuNTloLTUuNHYxMS41OWgtNS40NXYtMzEuMDVoMTMuNjRjNi4xNCwwLDEwLjE1LDQsMTAuMTUsOS43M3MtMy42Myw4LjUyLTcuMzUsOS4xMmw3LjU5LDEyLjJoLTYuMjhaTTkwNy42OCw2MjQuMTloLTcuNDV2OS44N2g3LjQ1YzMuMDcsMCw1LjMxLTEuOTUsNS4zMS00Ljkzcy0yLjIzLTQuOTMtNS4zMS00LjkzWiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNOTQyLjM2LDY1MC40NHYtMjYuMjVoLTkuNHYtNC43OWgyNC4yNXY0Ljc5aC05LjR2MjYuMjVoLTUuNDVaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik05ODIuMDIsNjUwLjQ0di0xMi44OWwtMTIuMDYtMTguMTVoNi4yNGw4LjU2LDEzLjMxLDguNDctMTMuMzFoNi4yNGwtMTIuMDEsMTguMTV2MTIuODloLTUuNDVaIi8+CiAgICA8L2c+CiAgICA8Zz4KICAgICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTMwNy45Niw0NTUuMDljLTcuMjgsMC0xMy45MSw1LjEzLTE5Ljc5LDE1LjUtNS44OCwxMC4zNi04Ljg3LDI2LjQyLTguODcsNDguMjdzMi44OSwzOCw4Ljc4LDQ4LjkyYzUuODgsMTAuOTMsMTIuNTEsMTYuNDMsMTkuODksMTYuNDMsNi42MywwLDE0LjE5LTQuMywyMi42LTEyLjk4LDguNC04LjY4LDE2LjI1LTE4LjY4LDIzLjUzLTMwLjA2aDEuMzFsLTMuODMsNDMuNmMtMTUuOTcsMy44My0zMS4wOSw1Ljc5LTQ1LjM4LDUuODgtOS4xNSwwLTE3LjY1LTEuMjEtMjUuNTgtMy42NC03Ljk0LTIuNDMtMTUuMjItNi4yNi0yMS45NC0xMS4zOS02LjcyLTUuMTQtMTIuMDQtMTIuMzMtMTUuOTctMjEuNTctMy45Mi05LjI0LTUuODgtMjAuMTctNS44OC0zMi42OCwwLTIzLjYyLDYuNTQtNDEuNjQsMTkuNjEtNTMuOTcsMTMuMDctMTIuMzIsMjkuODgtMTguNDksNTAuNDItMTguNDksMTEuODYsMCwyNi44LDEuODcsNDQuODIsNS43bDMuODMsNDIuNjdoLTEuMzFjLTE4Ljg2LTI4LjEtMzQuMjctNDIuMi00Ni4zMS00Mi4yaC4wOVoiLz4KICAgICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTQzOC45OCw1OTAuMTJjLTcuMTcsMC0xMi4yNi0yLTE1LjI2LTUuOTktMy00LTQuMzYtOC43Mi00LjA5LTE0LjE3aC0uMzZjLTIuNjMsNS40NS02LjgxLDEwLjE3LTEyLjUzLDE0LjE3LTUuNzIsNC0xMi4zNSw1Ljk5LTE5Ljg5LDUuOTlzLTEzLjktMi4wOS0xOC41My02LjI3Yy00LjYzLTQuMTgtNi45LTkuNDUtNi45LTE1Ljg5LDAtOS41Myw1LjA5LTE3LjQ0LDE1LjI2LTIzLjYxLDEwLjE3LTYuMTcsMjQuNDMtMTEuNTMsNDIuNzctMTUuOThsLjE4LTE2LjE2YzAtMy4wOS0uNzMtNS44MS0yLjE4LTguMDgtMS40NS0yLjI3LTMuODItMy40NS02Ljk5LTMuNDUtNC44MSwwLTguNzIsMy4xOC0xMS43MSw5LjUzLTMsNi4zNi01LjA5LDEzLjgxLTYuMjcsMjIuMjVsLTEuMDkuMTgtMjIuNy0xMi41M2MzLjA5LTYuNDUsOC41NC0xMi4wOCwxNi4zNS0xNi45OCw3LjgxLTQuOSwxOC4wNy03LjM2LDMwLjctNy4zNiw2LjYzLDAsMTIuMzUuODIsMTcuMTYsMi40NSw0LjgyLDEuNjMsOC40NSwzLjYzLDEwLjk5LDUuOTksMi41NCwyLjM2LDQuNTQsNS4yNyw1Ljk5LDguNzIsMS40NSwzLjQ1LDIuMzYsNi41NCwyLjYzLDkuMjYuMjcsMi43Mi4zNiw1LjgxLjI3LDkuMjZsLS45MSwzOS44N2MwLDQuMDksMS40NSw2LjA5LDQuNDUsNS45OSwzLjA5LDAsNS43Mi0yLjM2LDcuODEtNy4wOGwxLjQ1LjgyYy0xLjcyLDUuMTgtNC44MSw5LjYzLTkuMTcsMTMuMzUtNC4zNiwzLjcyLTEwLjA4LDUuNjMtMTcuMTYsNS42M2wtLjI3LjA5Wk00MDYuNzQsNTcwLjk1YzQuNjMsMCw4LjcyLTIuNDUsMTIuMjYtNy4yN2wuNzMtMzEuMjRjLTE0Ljk4LDQuMjctMjIuNTIsMTIuNTMtMjIuNTIsMjQuNzksMCw0LjQ1LjkxLDcuOSwyLjYzLDEwLjI2LDEuNzIsMi4zNiwzLjk5LDMuNTQsNi44MSwzLjU0bC4wOS0uMDlaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik01MzQuOTEsNDk1LjY3YzkuNzIsMCwxOC4xNiwzLjcyLDI1LjQzLDExLjE3LDcuMjcsNy40NSwxMC45LDE4Ljk4LDEwLjksMzQuNnMtMy45OSwyOC41MS0xMS45OSwzNi42Yy03Ljk5LDguMDgtMTcuMTYsMTIuMDgtMjcuNjEsMTIuMDgtOC44MSwwLTE2LjgtMi41NC0yMy45Ny03LjU0aC0uMzd2MzAuNTZjMCw2LjYzLjgyLDExLjA4LDIuNDUsMTMuMzUsMS42MywyLjI3LDUuMjcsNC42MywxMC44MSw3LjA4djEuMzZoLTU3LjMxdi0xLjM2YzQtMi42Myw2LjU0LTUuMDksNy43Mi03LjI3LDEuMTgtMi4xOCwxLjczLTYuNjMsMS43My0xMy4yNnYtOTUuMzFjMC0zLjQ1LS42NC02LjA5LTEuOTEtNy44MS0xLjI3LTEuNzItMy44MS0zLjcyLTcuNjMtNS45OXYtMS4wOWMxNS4yNi0xLDI5LjctMy41NCw0My4zMi03LjYzbC0uMTgsMTUuOTguMzYuMThjNy41NC0xMC41MywxNi44OS0xNS44LDI4LjA2LTE1LjhsLjE4LjA5Wk01MzUuMzYsNTQ5LjQzYzAtMjcuMTUtNS00MC43OC0xNS4wOC00MC43OC00LjM2LDAtOC42MywyLjkxLTEyLjksOC42M3YzOS41OWMxLjM2LDcuMDgsMy40NSwxMy4xNyw2LjE4LDE4LjM1LDIuNzIsNS4xOCw2LjE3LDcuNzIsMTAuMjYsNy43Miw3LjcyLDAsMTEuNTMtMTEuMTcsMTEuNTMtMzMuNTFaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik02MTcuOTMsNTkwLjc1Yy04LjksMC0yMC4zNC0xLjkxLTM0LjQyLTUuODFsLTMuNTQtMzEuMDYsMS4zNi0uMThjMTQuNTMsMjEuMzQsMjYuNywzMS45NywzNi40MiwzMS45NywyLjgyLDAsNS4xNy0uODIsNi45OS0yLjQ1LDEuODItMS42NCwyLjcyLTMuOTEsMi43Mi02LjcyLDAtMy41NC0xLjU1LTYuODEtNC43Mi05Ljcycy04LjYzLTYuNTQtMTYuMzUtMTAuODFjLTMtMS43Mi01LjA4LTMtNi4zNi0zLjcyLTEuMjctLjczLTMuMjctMi02LTMuODEtMi43Mi0xLjgyLTQuNzItMy40NS01Ljk5LTQuOTEtMS4yNy0xLjQ1LTIuNzItMy4yNy00LjM2LTUuNDUtMS42My0yLjE4LTIuODItNC41NC0zLjU0LTcuMDgtLjczLTIuNTQtMS4wOS01LjI3LTEuMDktOC4wOCwwLTguNjMsMy4xOC0xNS4zNSw5LjQ1LTIwLjE2LDYuMjctNC44MSwxNC4zNS03LjE3LDI0LjE2LTcuMTcsNy44MSwwLDE4LjI1LDEuNjMsMzEuNDIsNC44MmwyLjgyLDI4Ljg4LTEuMzYuMzdjLTEzLjYyLTE5LjE2LTI0Ljc5LTI4Ljc5LTMzLjQyLTI4Ljg4LTIuNjMsMC00LjcyLjgyLTYuMzYsMi4zNi0xLjY0LDEuNTQtMi40NSwzLjYzLTIuNDUsNi4yNywwLDMuOTksMS44Miw3LjM2LDUuMzYsMTAuMDgsMy41NCwyLjcyLDkuMjYsNS45OSwxNy4wNyw5LjksOC41NCw0LjM2LDE1LjE3LDguOTksMTkuODksMTMuOTgsNC43Miw1LDcuMDgsMTEuMzUsNy4wOCwxOS4wNywwLDguNTQtMy4wOSwxNS4zNS05LjI2LDIwLjUyLTYuMTcsNS4xOC0xNC43MSw3LjcyLTI1LjcsNy43MmwuMTguMDlaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik02ODkuMzgsNTg5LjkzYy03LjU0LDAtMTMuNzEtMi4xOC0xOC42Mi02LjU0LTQuOS00LjM2LTcuMzYtMTAuOS03LjM2LTE5LjUzdi01OS41N2gtOC40NXYtOC43MmMyMC44LTExLjUzLDM0LjI0LTIxLjUyLDQwLjMyLTMxLjIxaDIuMTh2MzAuOTRoMjAuODlsLS45MSw4Ljk5aC0xOS41MmwtLjY0LDUzLjk0Yy0uMDksMTAuNjMsMy44MiwxNS45OCwxMS43MSwxNS45OCw0LjI3LDAsOC4yNy0xLjkxLDExLjk5LTUuNzJsMS4wOSwxLjA5Yy04LjA4LDEzLjYyLTE4Ljk4LDIwLjQzLTMyLjY5LDIwLjQzdi0uMDlaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik03NzAuODEsNTkwLjEyYy0xNC45OCwwLTI2Ljk3LTMuOS0zNi4wNS0xMS44MS05LjA4LTcuOS0xMy42Mi0xOS4zNC0xMy42Mi0zNC40MnM0LjYzLTI3LjE1LDEzLjg5LTM1LjZjOS4yNi04LjQ1LDIxLjctMTIuNzEsMzcuMzMtMTIuNzFzMjYuOTcsMy45MSwzNS45NiwxMS44MWM4Ljk5LDcuOSwxMy41MywxOS40NCwxMy41MywzNC42OXMtNC41NCwyNy4wNi0xMy43MSwzNS40MmMtOS4xNyw4LjM1LTIxLjUyLDEyLjUzLTM3LjE0LDEyLjUzbC0uMTguMDlaTTc3Ni4xNyw1ODQuODVjMy4wOSwwLDUuNjMtMS44Miw3LjU0LTUuMzYsMS45MS0zLjU0LDIuOTEtOC45OSwyLjkxLTE2LjI2LDAtNi40NS0uNDYtMTMuOTktMS40NS0yMi43LTEtOC43Mi0zLjA5LTE3LjUzLTYuMjctMjYuMzQtMy4xOC04LjgxLTcuMTctMTMuMjYtMTEuOS0xMy4yNi0zLjA5LDAtNS42MywxLjgyLTcuNjMsNS40NS0yLDMuNjMtMyw5LjE3LTMsMTYuNjIsMCw2LjQ1LjU0LDEzLjk5LDEuNTQsMjIuNjEsMSw4LjYzLDMuMDksMTcuMzUsNi4yNywyNi4wNiwzLjE4LDguNzIsNy4xNywxMy4wOCwxMS45OSwxMy4wOHYuMDlaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik05MjkuMDYsNTY2LjQxYzAsNi42My41NCwxMS4wOCwxLjYzLDEzLjM1LDEuMDksMi4yNywzLjcyLDQuNjMsNy44MSw3LjA4djEuMjdoLTUzLjU4di0xLjI3YzQuMjctMi43Miw2LjktNS4xNyw3LjktNy4zNiwxLTIuMTgsMS42My02LjU0LDEuOTEtMTMuMTcuMDktNS40NS4xOC0xOC4yNS4xOC0zOC41MSwwLTUuMzYtMS4wOS05LjM1LTMuMzYtMTEuOTlzLTUuMTgtMy45LTguNzItMy45Yy00LjgxLDAtOS41NCwzLjA5LTE0LjA4LDkuMTd2NDUuMTNjMCw2LjYzLjY0LDExLjA4LDEuODIsMTMuMzUsMS4xOCwyLjI3LDMuNzIsNC43Miw3LjYzLDcuMzZ2MS4yN2gtNTMuNTh2LTEuMjdjNC4wOS0yLjQ1LDYuNzItNC44MSw3LjgxLTcuMDgsMS4wOS0yLjI3LDEuNjMtNi43MiwxLjYzLTEzLjM1di0zNi45NmMwLTguMTctLjU0LTEzLjYyLTEuNjMtMTYuMzUtMS4wOS0yLjcyLTMuNjMtNS43Mi03LjYzLTguOTl2LTEuMjdjMTQuMDgtLjczLDI4LjUyLTMuMjcsNDMuMzItNy42M3YxOS4zNGMzLjE4LTQuODEsNy41NC05LjE3LDEyLjk5LTEzLjA4LDUuNDUtMy45LDExLjgxLTUuOSwxOS4xNi01LjksMi44MiwwLDUuNjMuMzcsOC40NSwxLjA5LDIuODIuNzMsNS45LDIsOS4xNywzLjgyLDMuMjcsMS44Miw1LjksNC44MSw3LjksOC45OSwyLDQuMTgsMyw5LjE3LDMsMTUuMDd2NDEuNzhoLjI3WiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTAzMC40NCw1NTQuNDNjLTUuMDgsMjMuNy0xOC45OCwzNS41MS00MS42OCwzNS41MS0xMy43MSwwLTI1LjE2LTQuMjctMzQuMjQtMTIuNzEtOS4wOC04LjQ0LTEzLjYyLTIwLjE2LTEzLjYyLTM1LjE0czQuNTQtMjYuNDMsMTMuNjItMzQuNTFjOS4wOC04LjA4LDIwLjYxLTEyLjE3LDM0LjUxLTEyLjE3czIzLjc5LDMuNjMsMzAuNzksMTAuOWM2Ljk5LDcuMjcsMTAuNTMsMTUuNjIsMTAuNTMsMjQuOTd2Mi4wOWgtNTguMDN2MS42M2MwLDExLjM1LDMuMDksMTkuNjIsOS4yNiwyNC44OCw2LjE3LDUuMjcsMTMuNjIsNy45LDIyLjQzLDcuOSwxMS41MywwLDIwLjA3LTQuNjMsMjUuNTItMTMuOTlsLjkxLjY0Wk05ODUuNzYsNTAwLjY2Yy04LjA4LDAtMTIuNTMsOS4xNy0xMy4zNSwyNy42MWgyNy4xNWMtLjQ1LTE4LjQ0LTUuMDgtMjcuNjEtMTMuODktMjcuNjFoLjA5WiIvPgogICAgPC9nPgogICAgPGc+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xMjMuNDcsNjMxLjg5bC0uMDctLjExLS42NCwzLjE1LTEuODMtLjM4Yy0zLjQtOS4xNi0xMi45Mi0xOS44NS0yOC4zLTMzLjEybDEuNTEtNy4yOSwxMS4zOS01NC43N3MwLS4wMi4wMS0uMDVsMzEuNjUtMTUyLjIxLjAyLS4xMSwxLjgxLjM4YzMuNCw5LjE2LDEyLjkyLDE5Ljg2LDI4LjMyLDMzLjEzbC0xLjUxLDcuMjktLjQ3LDIuMjYuMDYuMDktNDEuOTQsMjAxLjc1WiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTAwLjU3LDUxNC40NWwtNi41MiwzMS42Ni0xLjI0LS4yNmMtLjU3LTEuNTQtMS40MS0zLjE2LTIuNS00Ljg0LS4yNy0uNDEtLjU1LS44NS0uODctMS4yOS0uOTEtMS4yOS0xLjk1LTIuNjMtMy4xNS00LjAzLTMuMi0zLjctNy40Mi03Ljc1LTEyLjYxLTEyLjI0bDguMzctNDAuMjFzLjA2LS4xNy4xNi0uNTFsMTQuMTItNjcuOTYuNjQtMy4wMiw0LjA1LTE5Ljg0LDEuMjUuMjZjLjQzLDEuMTYsMSwyLjM2LDEuNzEsMy41OSwzLjEyLDUuMzcsOC45MywxMS41LDE3LjQsMTguOGwtMi4xOCwxMC40OC0zLjczLDE4cy0uMDcuMjUtLjIxLjYzbC0xNC4xOSw2OC4xOHYuMDJzLS41MiwyLjU2LS41MiwyLjU2WiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNODIuMTQsNTQyLjkybC02LjAyLDI4Ljk0LTI2LjU2LTQwLjUsMTMuNDYtNjQuNzEsOS44NywxNS4wNSwxLjM4LDEuOTYtOC45Niw0My4xMSwzLjkzLDMuNDNjNS43Myw0LjkyLDEwLjA0LDkuMTcsMTIuOSwxMi43MyIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTYxLjczLDYxOS40NmwtMS4yNC0uMjZjLTIuMzUtNi4zMy04LjkxLTEzLjctMTkuNTItMjIuODVsLjY2LTMuMjUuNy0zLjMyLDcuMTYtMzQuNDVzMC0uMDIsMC0uMDRsMTguOTgtOTEuMywxLjI2LjI2YzIuMzUsNi4zMyw4LjkxLDEzLjcsMTkuNTIsMjIuODVsLTEuMDYsNS4wMi00Ljk5LDI0LjA1cy0uMTIuMzgtLjM0Ljk4di4wNXMtMTAuMDgsNDguNDEtMTAuMDgsNDguNDFjMCwwLDAsLjAyLDAsLjA0LS4xLjU1LS4xOCwxLjAzLS4yNSwxLjRsLTEwLjgsNTIuNDFaIi8+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4=" alt="Capstone Property"></a>
+  <h1>Land For Sale Studio</h1>
+  <p>Social 1080 × 1350 · PropertyFinder 1440 × 1080</p>
+  <button type="button" id="uiTheme" class="hbtn"></button>
+</header>
+<main>
+<aside class="panel side">
+  <fieldset>
+    <legend>Template</legend>
+    <div class="seg" id="tplSeg" role="group" aria-label="Template">
+      <button type="button" data-v="sat" aria-pressed="true">Plot on map<small>Satellite + marked plot</small></button>
+      <button type="button" data-v="photo" aria-pressed="false">Project photo<small>Render + sky</small></button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Size</legend>
+    <div class="seg" id="fmtSeg" role="group" aria-label="Size">
+      <button type="button" data-v="social" aria-pressed="true">Social<small>1080 × 1350 · 4:5</small></button>
+      <button type="button" data-v="pf" aria-pressed="false">PropertyFinder<small>1440 × 1080 · 4:3</small></button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend id="imgLegend">Satellite image</legend>
+    <label class="drop" id="drop" for="file">
+      <b id="dropTitle">Upload a satellite screenshot</b>
+      <span id="dropSub">Google Earth or QMAPE, labels off · or drop it here</span>
+    </label>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="f" style="margin-top:12px">
+      <label class="l" for="zoom">Zoom</label>
+      <input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+    </div>
+    <div class="btns">
+      <button type="button" class="btn" id="resetImg">Reset image</button>
+      <button type="button" class="btn" id="resetPlot">Reset plot outline</button>
+    </div>
+    <p class="hint" id="dragHint">Drag the picture to move it. Drag the four white dots to match the plot's corners, or drag inside the outline to move it.</p>
+  </fieldset>
+  <fieldset>
+    <legend>Details</legend>
+    <div class="f">
+      <label class="l" for="loc">Location</label>
+      <input type="text" id="loc" value="Huzoom Lusail" autocomplete="off">
+    </div>
+    <div class="f">
+      <label class="l" for="area">Area (sqm)</label>
+      <input type="number" id="area" value="400" min="1" inputmode="numeric">
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Download</legend>
+    <div class="btns">
+      <button type="button" class="btn primary" id="dlOne">Download PNG</button>
+      <button type="button" class="btn" id="dlBoth">Both sizes (ZIP)</button>
+    </div>
+    <p class="hint">PNG at full size. “Both sizes” gives the Social and PropertyFinder versions of the current template.</p>
+  </fieldset>
+</aside>
+<section class="panel stage">
+  <div class="meta"><span id="metaL">Plot on map · Social 1080 × 1350</span><span id="metaR">Loading fonts…</span></div>
+  <div class="cv-wrap"><canvas id="cv" width="1080" height="1350" aria-label="Post preview"></canvas></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+"use strict";
+const AR_SALE = "للبي" + "ـ".repeat(19) + "ع";
+const AR_LAND = "أرض";
+const FONT_EN = "LSPoppins, Poppins, Arial, sans-serif";
+const FONT_AR = "LSTajawal, Tajawal, sans-serif";
+const LOGO_SRC = "../brand/assets/logos/01%20Capstone%20Property/PNG/Capstone-Property_Horizontal_EN_White_Transparent.png";
+const PIN = new Path2D("M12 0C5.4 0 0 5.2 0 11.7 0 20 12 32 12 32s12-12 12-20.3C24 5.2 18.6 0 12 0Zm0 16a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z");
+const L = {
+  sat:{
+    social:{W:1080,H:1350,s:1,top:192,locTop:872,locPx:52,logoTop:980,logoW:300,plot:190},
+    pf:{W:1440,H:1080,s:0.82,top:92,locTop:722,locPx:43,logoTop:812,logoW:246,plot:160}
+  },
+  photo:{
+    social:{W:1080,H:1350,s:1,top:165,ptop:700},
+    pf:{W:1440,H:1080,s:0.82,top:64,ptop:330}
+  }
+};
+const st = {
+  tpl:"sat", fmt:"social",
+  img:{sat:null, photo:null}, gray:null, sky:null,
+  views:{}, corners:null,
+  loc:"Huzoom Lusail", area:"400"
+};
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+let logo = null, ready = false;
+
+function view(t,f){ const k=t+"-"+f; return st.views[k] || (st.views[k]={zoom:1,px:0,py:0}); }
+
+/* ---------- placeholders ---------- */
+function placeholder(kind){
+  const c=document.createElement("canvas"); c.width=1600; c.height=1200; const g=c.getContext("2d");
+  if(kind==="sat"){
+    g.fillStyle="#b39a7a"; g.fillRect(0,0,1600,1200);
+    g.fillStyle="#5d5c59";
+    [[0,330,1600,46],[0,830,1600,46]].forEach(r=>g.fillRect(...r));
+    [[250,0,40,1200],[720,0,40,1200],[1210,0,40,1200]].forEach(r=>g.fillRect(...r));
+    g.fillStyle="#c9b597";
+    for(let y=20;y<1200;y+=250) for(let x=20;x<1600;x+=245){ if(Math.abs(x-800)<200&&Math.abs(y-600)<220) continue; g.fillRect(x+8,y+8,190,170); }
+  } else {
+    const gr=g.createLinearGradient(0,0,0,1200); gr.addColorStop(0,"#7fb0de"); gr.addColorStop(.38,"#cfd8df"); gr.addColorStop(.4,"#c8b89c"); gr.addColorStop(1,"#a9906c");
+    g.fillStyle=gr; g.fillRect(0,0,1600,1200);
+    g.fillStyle="rgba(255,255,255,.55)"; g.font="600 46px Figtree, Arial"; g.textAlign="center"; g.fillText("Upload the project photo",800,820);
+  }
+  return c;
+}
+
+/* ---------- image helpers ---------- */
+function grayCopy(img){
+  const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+  const c=document.createElement("canvas"); c.width=w; c.height=h; const g=c.getContext("2d"); g.drawImage(img,0,0);
+  try{
+    const d=g.getImageData(0,0,w,h), p=d.data;
+    for(let i=0;i<p.length;i+=4){ const y=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2]; p[i]+= (y-p[i])*.35; p[i+1]+=(y-p[i+1])*.35; p[i+2]+=(y-p[i+2])*.35; }
+    g.putImageData(d,0,0);
+  }catch(e){}
+  return c;
+}
+function skyColour(img){
+  const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+  const c=document.createElement("canvas"); c.width=40; c.height=4; const g=c.getContext("2d");
+  try{ g.drawImage(img,0,0,w,Math.max(2,h*.04),0,0,40,4); const p=g.getImageData(0,0,40,4).data; let r=0,gg=0,b=0,n=0;
+    for(let i=0;i<p.length;i+=4){ r+=p[i]; gg+=p[i+1]; b+=p[i+2]; n++; } return [Math.round(r/n),Math.round(gg/n),Math.round(b/n)];
+  }catch(e){ return [119,170,220]; }
+}
+function dims(img){ return [img.naturalWidth||img.width, img.naturalHeight||img.height]; }
+function region(t,f){ const l=L[t][f]; return t==="sat" ? [0,0,l.W,l.H] : [0,l.ptop,l.W,l.H-l.ptop]; }
+function transform(t,f){
+  const img=st.img[t]; const [iw,ih]=dims(img); const [rx,ry,rw,rh]=region(t,f); const v=view(t,f);
+  const sc=Math.max(rw/iw, rh/ih)*v.zoom, dw=iw*sc, dh=ih*sc;
+  let x=rx+(rw-dw)/2+v.px, y=ry+(rh-dh)/2+v.py;
+  const minX=rx+rw-dw, minY=ry+rh-dh;
+  x=Math.min(rx,Math.max(minX,x)); y=Math.min(ry,Math.max(minY,y));
+  v.px=x-(rx+(rw-dw)/2); v.py=y-(ry+(rh-dh)/2);
+  return {x,y,sc,dw,dh};
+}
+function toCanvas(p,tf){ return [tf.x+p[0]*tf.sc, tf.y+p[1]*tf.sc]; }
+function toImage(p,tf){ return [(p[0]-tf.x)/tf.sc, (p[1]-tf.y)/tf.sc]; }
+function defaultCorners(){
+  const f="social", l=L.sat[f]; const v=view("sat",f), keep={...v}; v.zoom=1; v.px=0; v.py=0;
+  const tf=transform("sat",f); Object.assign(v,keep);
+  const half=l.plot/2/tf.sc; const [iw,ih]=dims(st.img.sat); const cx=iw/2, cy=ih/2; const a=17*Math.PI/180;
+  return [[-half,-half],[half,-half],[half,half],[-half,half]].map(([x,y])=>[cx+x*Math.cos(a)-y*Math.sin(a), cy+x*Math.sin(a)+y*Math.cos(a)]);
+}
+
+/* ---------- text ---------- */
+function fmtArea(){ const n=Number(String(st.area).replace(/[^0-9.]/g,"")); return isFinite(n)&&n>0 ? n.toLocaleString("en-US") : "0"; }
+function arSize(g, target){
+  g.save(); g.font="700 100px "+FONT_AR; g.direction="rtl"; const w=g.measureText(AR_SALE).width; g.restore();
+  return 100*target/w;
+}
+/* draws أرض / للبيـــع / Land For Sale; returns {left,right,bottom,A} */
+function headline(g, cx, top, s, row1Logo){
+  const enPx=84*s; g.font="600 "+enPx+"px "+FONT_EN; const eW=g.measureText("Land For Sale").width;
+  const A=arSize(g,eW), left=cx-eW/2, right=cx+eW/2;
+  let y=top;
+  const h1=A*.95, h2=A*1.0, h3=enPx*1.1;
+  g.fillStyle="#FFFFFF"; g.textBaseline="middle";
+  // row 1
+  g.font="700 "+A+"px "+FONT_AR; g.direction="rtl"; g.textAlign="right";
+  g.fillText(AR_LAND, right, y+h1*.5+A*.02);
+  if(row1Logo && logo){ const lw=280*s, lh=lw*logo.height/logo.width; g.drawImage(logo, left-13*s, y+h1/2-lh/2, lw, lh); }
+  y+=h1;
+  g.fillText(AR_SALE, right, y+h2*.5+A*.02);
+  y+=h2;
+  g.direction="ltr"; g.textAlign="center"; g.font="600 "+enPx+"px "+FONT_EN;
+  g.fillText("Land For Sale", cx, y+h3*.5+enPx*.04);
+  y+=h3;
+  return {left,right,bottom:y,A,eW};
+}
+function pin(g,x,y,w,h){ g.save(); g.translate(x,y); g.scale(w/24,h/32); g.fillStyle="#FFFFFF"; g.fill(PIN,"evenodd"); g.restore(); }
+
+/* ---------- renderers ---------- */
+function drawSat(g, f, handles){
+  const l=L.sat[f], s=l.s, W=l.W, H=l.H, cx=W/2;
+  g.save(); g.fillStyle="#1C2124"; g.fillRect(0,0,W,H);
+  const tf=transform("sat",f);
+  g.drawImage(st.gray||st.img.sat, tf.x, tf.y, tf.dw, tf.dh);
+  g.fillStyle="rgba(18,22,25,0.66)"; g.fillRect(0,0,W,H);
+  const pts=st.corners.map(p=>toCanvas(p,tf));
+  const c=pts.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]);
+  const rg=g.createRadialGradient(c[0],c[1],0,c[0],c[1],230*s); rg.addColorStop(0,"rgba(255,255,255,0.42)"); rg.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle=rg; g.beginPath(); g.arc(c[0],c[1],230*s,0,Math.PI*2); g.fill();
+  const path=new Path2D(); pts.forEach((p,i)=> i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1])); path.closePath();
+  g.fillStyle="rgba(31,90,112,0.92)"; g.fill(path);
+  g.setLineDash([9*s,7*s]); g.lineWidth=2.5*s; g.lineJoin="round"; g.strokeStyle="#FFFFFF"; g.stroke(path); g.setLineDash([]);
+  // label along the longest edge
+  let best=0, ang=0; for(let i=0;i<4;i++){ const a=pts[i], b=pts[(i+1)%4], d=Math.hypot(b[0]-a[0],b[1]-a[1]); if(d>best){best=d; ang=Math.atan2(b[1]-a[1],b[0]-a[0]);} }
+  if(ang>Math.PI/2) ang-=Math.PI; if(ang<-Math.PI/2) ang+=Math.PI;
+  let lp=40*s; g.font="600 "+lp+"px "+FONT_EN; const label=fmtArea()+" SQM"; const lw=g.measureText(label).width;
+  if(lw>best*.82){ lp=lp*best*.82/lw; g.font="600 "+lp+"px "+FONT_EN; }
+  g.save(); g.translate(c[0],c[1]); g.rotate(ang); g.fillStyle="#FFFFFF"; g.textAlign="center"; g.textBaseline="middle"; g.fillText(label,0,lp*.04); g.restore();
+  // headline
+  headline(g, cx, l.top, s, false);
+  // location
+  const pw=42*s, ph=56*s, gap=16*s; g.font="600 "+l.locPx+"px "+FONT_EN; const lt=st.loc.trim()||" "; const tw=g.measureText(lt).width;
+  const rowH=Math.max(ph,l.locPx); const x0=cx-(pw+gap+tw)/2, yc=l.locTop+rowH/2;
+  pin(g,x0,yc-ph/2,pw,ph);
+  g.fillStyle="#FFFFFF"; g.textAlign="left"; g.textBaseline="middle"; g.fillText(lt, x0+pw+gap, yc+l.locPx*.04);
+  if(logo){ const w=l.logoW, h=w*logo.height/logo.width; g.drawImage(logo, cx-w/2, l.logoTop, w, h); }
+  if(handles){
+    pts.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],13*s+3,0,Math.PI*2); g.fillStyle="#FFFFFF"; g.fill(); g.lineWidth=4; g.strokeStyle="#45828C"; g.stroke(); });
+  }
+  g.restore();
+  return path;
+}
+function drawPhoto(g, f){
+  const l=L.photo[f], s=l.s, W=l.W, H=l.H, cx=W/2, ptop=l.ptop;
+  const sky=st.sky||[119,170,220], skyC="rgb("+sky.join(",")+")", skyT="rgba("+sky.join(",")+",0)";
+  g.save();
+  const stop=ptop/H; const bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#003850"); bg.addColorStop(stop*.55,"#1A5A82"); bg.addColorStop(stop,skyC); bg.addColorStop(1,skyC);
+  g.fillStyle=bg; g.fillRect(0,0,W,H);
+  const tf=transform("photo",f);
+  g.save(); g.beginPath(); g.rect(0,ptop,W,H-ptop); g.clip(); g.drawImage(st.img.photo, tf.x, tf.y, tf.dw, tf.dh); g.restore();
+  const band=g.createLinearGradient(0,ptop-2,0,ptop-2+150*s); band.addColorStop(0,skyC); band.addColorStop(1,skyT);
+  g.fillStyle=band; g.fillRect(0,ptop-2,W,150*s);
+  const hd=headline(g, cx, l.top, s, true);
+  const pw=40*s, ph=53*s, fs=54*s, y0=hd.bottom+18*s;
+  pin(g, hd.left, y0, pw, ph);
+  g.fillStyle="#FFFFFF"; g.textAlign="left"; g.textBaseline="middle"; g.direction="ltr";
+  const tx=hd.left+pw+16*s, lh=fs*1.05;
+  g.font="600 "+fs+"px "+FONT_EN; g.fillText(st.loc.trim()||" ", tx, y0+lh/2+fs*.04);
+  g.font="500 "+fs+"px "+FONT_EN; g.fillText("Area: "+fmtArea()+" sqm", tx, y0+lh+6*s+lh/2+fs*.04);
+  g.restore();
+}
+let lastPath=null;
+function render(){
+  const l=L[st.tpl][st.fmt];
+  if(cv.width!==l.W||cv.height!==l.H){ cv.width=l.W; cv.height=l.H; }
+  if(!ready){ ctx.fillStyle="#1C2124"; ctx.fillRect(0,0,cv.width,cv.height); return; }
+  if(st.tpl==="sat") lastPath=drawSat(ctx, st.fmt, true); else { lastPath=null; drawPhoto(ctx, st.fmt); }
+  document.getElementById("metaL").textContent=(st.tpl==="sat"?"Plot on map":"Project photo")+" · "+(st.fmt==="social"?"Social 1080 × 1350":"PropertyFinder 1440 × 1080");
+}
+function renderTo(t,f){
+  const l=L[t][f]; const c=document.createElement("canvas"); c.width=l.W; c.height=l.H; const g=c.getContext("2d");
+  if(t==="sat") drawSat(g,f,false); else drawPhoto(g,f);
+  return c;
+}
+
+/* ---------- UI ---------- */
+function syncUI(){
+  document.querySelectorAll("#tplSeg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.v===st.tpl)));
+  document.querySelectorAll("#fmtSeg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.v===st.fmt)));
+  const sat=st.tpl==="sat";
+  document.getElementById("imgLegend").textContent= sat?"Satellite image":"Project photo";
+  document.getElementById("dropTitle").textContent= sat?"Upload a satellite screenshot":"Upload the project photo";
+  document.getElementById("dropSub").textContent= sat?"Google Earth or QMAPE, labels off · or drop it here":"Aerial render or drone shot · or drop it here";
+  document.getElementById("resetPlot").hidden=!sat;
+  document.getElementById("dragHint").textContent= sat?"Drag the picture to move it. Drag the four white dots to match the plot’s corners, or drag inside the outline to move it.":"Drag the picture to move it within the photo area.";
+  document.getElementById("zoom").value=view(st.tpl,st.fmt).zoom;
+  render();
+}
+document.getElementById("tplSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; st.tpl=b.dataset.v; syncUI(); });
+document.getElementById("fmtSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; st.fmt=b.dataset.v; syncUI(); });
+document.getElementById("zoom").addEventListener("input",e=>{ view(st.tpl,st.fmt).zoom=Number(e.target.value); render(); });
+document.getElementById("resetImg").addEventListener("click",()=>{ st.views[st.tpl+"-"+st.fmt]={zoom:1,px:0,py:0}; syncUI(); });
+document.getElementById("resetPlot").addEventListener("click",()=>{ st.corners=defaultCorners(); render(); });
+document.getElementById("loc").addEventListener("input",e=>{ st.loc=e.target.value; render(); });
+document.getElementById("area").addEventListener("input",e=>{ st.area=e.target.value; render(); });
+
+function loadFile(file){
+  if(!file || !/^image\//.test(file.type)){ toast("Please choose an image file"); return; }
+  const url=URL.createObjectURL(file); const im=new Image();
+  im.onload=()=>{
+    const t=st.tpl; st.img[t]=im;
+    ["social","pf"].forEach(f=>st.views[t+"-"+f]={zoom:1,px:0,py:0});
+    if(t==="sat"){ st.gray=grayCopy(im); st.corners=defaultCorners(); } else { st.sky=skyColour(im); }
+    const [w,h]=dims(im); syncUI();
+    if(t==="photo" && w<1440) toast("Photo is "+w+"px wide · a larger one will look sharper");
+  };
+  im.onerror=()=>toast("Couldn’t read that image");
+  im.src=url;
+}
+const fileIn=document.getElementById("file"), drop=document.getElementById("drop");
+fileIn.addEventListener("change",()=>{ loadFile(fileIn.files[0]); fileIn.value=""; });
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.add("on"); }));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove("on"); }));
+drop.addEventListener("drop",e=>{ const f=e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) loadFile(f); });
+drop.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fileIn.click(); } });
+drop.tabIndex=0;
+
+/* drag on canvas */
+let drag=null;
+function cvPoint(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/r.width, (e.clientY-r.top)*cv.height/r.height]; }
+cv.addEventListener("pointerdown",e=>{
+  if(!ready) return; const p=cvPoint(e); const r=cv.getBoundingClientRect(); const tol=26*cv.width/r.width;
+  if(st.tpl==="sat"){
+    const tf=transform("sat",st.fmt); const pts=st.corners.map(c=>toCanvas(c,tf));
+    let hit=-1, bd=1e9; pts.forEach((q,i)=>{ const d=Math.hypot(q[0]-p[0],q[1]-p[1]); if(d<tol&&d<bd){bd=d;hit=i;} });
+    if(hit>=0) drag={mode:"corner",i:hit};
+    else if(lastPath && ctx.isPointInPath(lastPath,p[0],p[1])) drag={mode:"poly",last:p};
+    else drag={mode:"pan",last:p};
+  } else drag={mode:"pan",last:p};
+  cv.setPointerCapture(e.pointerId); cv.classList.add("dragging"); e.preventDefault();
+});
+cv.addEventListener("pointermove",e=>{
+  if(!drag) return; const p=cvPoint(e);
+  if(drag.mode==="corner"){ const tf=transform("sat",st.fmt); st.corners[drag.i]=toImage(p,tf); }
+  else if(drag.mode==="poly"){ const tf=transform("sat",st.fmt); const dx=(p[0]-drag.last[0])/tf.sc, dy=(p[1]-drag.last[1])/tf.sc; st.corners=st.corners.map(c=>[c[0]+dx,c[1]+dy]); drag.last=p; }
+  else { const v=view(st.tpl,st.fmt); v.px+=p[0]-drag.last[0]; v.py+=p[1]-drag.last[1]; drag.last=p; }
+  render();
+});
+function endDrag(){ drag=null; cv.classList.remove("dragging"); }
+cv.addEventListener("pointerup",endDrag); cv.addEventListener("pointercancel",endDrag);
+
+/* downloads */
+function slug(){ return (st.loc.trim()||"land").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"land"; }
+function name(t,f){ return "land-for-sale_"+slug()+"_"+(t==="sat"?"plot":"photo")+"_"+(f==="social"?"social-1080x1350":"propertyfinder-1440x1080")+".png"; }
+function blobOf(c){ return new Promise(res=>c.toBlob(res,"image/png")); }
+function save(blob,fn){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fn; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},1500); }
+document.getElementById("dlOne").addEventListener("click",async()=>{ if(!ready) return; save(await blobOf(renderTo(st.tpl,st.fmt)), name(st.tpl,st.fmt)); toast("PNG downloaded"); });
+document.getElementById("dlBoth").addEventListener("click",async()=>{
+  if(!ready) return; if(!window.JSZip){ toast("ZIP isn’t available · download each size instead"); return; }
+  const z=new JSZip(); for(const f of ["social","pf"]) z.file(name(st.tpl,f), await blobOf(renderTo(st.tpl,f)));
+  save(await z.generateAsync({type:"blob"}), "land-for-sale_"+slug()+"_"+(st.tpl==="sat"?"plot":"photo")+".zip"); toast("ZIP downloaded");
+});
+
+/* theme */
+const themeBtn=document.getElementById("uiTheme");
+function setThemeLabel(){ themeBtn.textContent=document.documentElement.dataset.theme==="dark"?"Light mode":"Dark mode"; }
+themeBtn.addEventListener("click",()=>{ const t=document.documentElement.dataset.theme==="dark"?"light":"dark"; document.documentElement.dataset.theme=t; try{localStorage.setItem("cp-land-studio-ui",t)}catch(e){} setThemeLabel(); });
+setThemeLabel();
+
+let tt; function toast(m){ const el=document.getElementById("toast"); el.textContent=m; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),2600); }
+
+/* boot */
+st.img.sat=placeholder("sat"); st.img.photo=placeholder("photo"); st.gray=null; st.sky=[127,176,222];
+st.corners=defaultCorners();
+render();
+(async()=>{
+  try{
+    const list=[["LSPoppins","fonts/Poppins-SemiBold.woff2","600"],["LSPoppins","fonts/Poppins-Medium.woff2","500"],["LSTajawal","../brand/assets/fonts/Tajawal/Tajawal-Bold.ttf","700"]];
+    await Promise.all(list.map(async([fam,u,w])=>{ const ff=new FontFace(fam,"url("+encodeURI(u)+")",{weight:w}); await ff.load(); document.fonts.add(ff); }));
+  }catch(e){ console.warn("font load",e); }
+  logo=await new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=LOGO_SRC; });
+  ready=true; document.getElementById("metaR").textContent="Drag on the preview to adjust"; syncUI();
+})();
+})();
+</script>
+</body>
+</html>
