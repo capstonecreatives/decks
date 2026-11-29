@@ -205,6 +205,7 @@ body{{min-height:100svh;font-family:var(--f);color:var(--txt);background:#040F17
 .nophoto .hero::after{{background:linear-gradient(180deg,rgba(7,26,38,.35) 0,rgba(7,26,38,0) 30%,rgba(7,26,38,0) 70%,var(--bg) 100%)}}
 .nophoto .body{{margin-top:0}}
 .hero::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,26,38,.55) 0,rgba(7,26,38,0) 22%,rgba(7,26,38,0) 55%,var(--bg) 100%)}}
+.hero.lt::after{{background:linear-gradient(180deg,rgba(7,26,38,.85) 0,rgba(7,26,38,.35) 14%,rgba(7,26,38,0) 30%,rgba(7,26,38,0) 52%,var(--bg) 100%)}}
 .top{{position:absolute;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top,0px)) 22px 0}}
 .logo{{width:112px;aspect-ratio:640/171;background:#fff;-webkit-mask:url(data:image/png;base64,{LOGO}) left center/contain no-repeat;mask:url(data:image/png;base64,{LOGO}) left center/contain no-repeat}}
 [dir=rtl] .logo{{-webkit-mask-position:right center;mask-position:right center}}
@@ -265,7 +266,7 @@ a:focus-visible,button:focus-visible{{outline:2px solid var(--gold);outline-offs
 </head>
 <body>
 <main class="card{"" if a.get("photo") else " nophoto"}">
- <div class="hero">{photo_hero}
+ <div class="hero{" lt" if a.get("light_bg") else ""}">{photo_hero}
   <div class="top"><span class="logo" role="img" aria-label="{E(c["name"])}"></span><button class="lang" id="lang" type="button" lang="ar">عربي</button></div>
  </div>
  <div class="body">

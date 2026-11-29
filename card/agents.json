@@ -1699,6 +1699,24 @@
       "languages_ar": [],
       "socials": {},
       "photo_pos": "50% 30%"
+    },
+    {
+      "slug": "oussema-abdelkefi",
+      "name": "Oussema Abdelkefi",
+      "name_ar": "",
+      "title": "Leasing Consultant",
+      "title_ar": "",
+      "department": "Leasing",
+      "phone": "+97471573111",
+      "whatsapp": "",
+      "email": "oussema@capstoneproperty.com",
+      "photo": "oussema-abdelkefi.png",
+      "photo_pos": "50% 0%",
+      "license": "",
+      "languages": [],
+      "languages_ar": [],
+      "socials": {},
+      "light_bg": true
     }
   ]
 }
