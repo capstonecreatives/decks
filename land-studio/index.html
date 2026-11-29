@@ -144,6 +144,11 @@ canvas#cv.dragging{cursor:grabbing}
   </fieldset>
   <fieldset>
     <legend>Plot</legend>
+    <div class="seg" id="modeSeg" role="group" aria-label="Plot outline" style="margin-bottom:12px">
+      <button type="button" data-v="rect" aria-pressed="true">Rectangle<small>Frontage × depth</small></button>
+      <button type="button" data-v="poly" aria-pressed="false">Draw shape<small>Any outline · auto area</small></button>
+    </div>
+    <div id="rectBox">
     <div class="row3">
       <div class="f"><label class="l" for="pF">Frontage (m)</label><input type="number" id="pF" value="16" min="1" step="0.1" inputmode="decimal"></div>
       <div class="f"><label class="l" for="pD">Depth (m)</label><input type="number" id="pD" value="30" min="1" step="0.1" inputmode="decimal"></div>
@@ -153,6 +158,21 @@ canvas#cv.dragging{cursor:grabbing}
     <div class="row2" id="sbBox">
       <div class="f"><label class="l" for="sbFB">Front &amp; back (m)</label><input type="number" id="sbFB" value="5" min="0" step="0.1" inputmode="decimal"></div>
       <div class="f"><label class="l" for="sbS">Sides (m)</label><input type="number" id="sbS" value="1.5" min="0" step="0.1" inputmode="decimal"></div>
+    </div>
+    </div>
+    <div id="polyBox" hidden>
+      <div class="btns">
+        <button type="button" class="btn primary" id="drawBtn">Draw outline</button>
+        <button type="button" class="btn" id="undoPt">Undo point</button>
+        <button type="button" class="btn" id="clearPoly">Clear</button>
+      </div>
+      <p class="hint" id="polyHint">Click each corner of the land on the preview, then click the first dot (or double-click) to close the shape. Drag the dots afterwards to fine-tune.</p>
+      <div class="f" style="margin-top:12px">
+        <label class="l">Total area</label>
+        <div id="polyArea" style="font:600 22px/1.2 Figtree,system-ui,sans-serif">—</div>
+      </div>
+      <p class="hint" id="scaleInfo"></p>
+      <div class="btns" style="margin-top:8px"><button type="button" class="btn" id="setScale">Set scale</button></div>
     </div>
     <label class="chk" id="cardChk" hidden><input type="checkbox" id="cardOn" checked> Show site plan card</label>
   </fieldset>
@@ -196,7 +216,7 @@ const L={
   }
 };
 const st={tpl:"sat",fmt:"social",img:{sat:null,photo:null},gray:null,sky:null,src:"placeholder",mpp:null,views:{},corners:null,rot:0,
-  loc:"Huzoom Lusail",wa:"7444 8503",F:16,D:30,area:"480",areaAuto:true,sbFB:5,sbS:1.5,showSB:true,showCard:true};
+  loc:"Huzoom Lusail",wa:"7444 8503",F:16,D:30,area:"480",areaAuto:true,sbFB:5,sbS:1.5,showSB:true,showCard:true,mode:"rect",poly:[],drawing:false,calib:null};
 const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
 let logo=null, ready=false, lastPath=null;
 const $=id=>document.getElementById(id);
@@ -275,7 +295,8 @@ function freshPlot(){
 
 /* ---------- text ---------- */
 function fmtN(n){ return Number(n).toLocaleString("en-US",{maximumFractionDigits:1}); }
-function areaTxt(){ return fmtN(num(st.area, st.F*st.D)); }
+function polyAreaM2(){ const P=st.poly; if(st.mode!=="poly"||st.drawing||P.length<3||!st.mpp) return null; let a=0; for(let i=0;i<P.length;i++){ const [x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length]; a+=x1*y2-x2*y1; } return Math.abs(a)/2*st.mpp*st.mpp; }
+function areaTxt(){ if(st.mode==="poly"){ const a=polyAreaM2(); return a?Math.round(a).toLocaleString("en-US"):"—"; } return fmtN(num(st.area, st.F*st.D)); }
 function arSize(g,target){ g.save(); g.font="700 100px "+FONT_AR; g.direction="rtl"; const w=g.measureText(AR_SALE).width; g.restore(); return 100*target/w; }
 function headline(g,cx,top,s,row1Logo){
   const enPx=84*s; g.font="600 "+enPx+"px "+FONT_EN; const eW=g.measureText("Land For Sale").width;
@@ -310,12 +331,14 @@ function drawSat(g,f,handles){
   g.save(); g.fillStyle="#1C2124"; g.fillRect(0,0,W,H);
   const tf=transform("sat",f); g.drawImage(st.gray||st.img.sat,tf.x,tf.y,tf.dw,tf.dh);
   g.fillStyle="rgba(18,22,25,0.66)"; g.fillRect(0,0,W,H);
-  const P=st.corners.map(p=>toCanvas(p,tf)); const [BL,BR,FR,FL]=P;
+  let outer=null, P=null;
+  if(st.mode==="poly"){ outer=drawPoly(g,tf,s,handles); } else {
+  P=st.corners.map(p=>toCanvas(p,tf)); const [BL,BR,FR,FL]=P;
   const bil=(u,v)=>{ const top=[BL[0]+(BR[0]-BL[0])*u, BL[1]+(BR[1]-BL[1])*u], bot=[FL[0]+(FR[0]-FL[0])*u, FL[1]+(FR[1]-FL[1])*u]; return [top[0]+(bot[0]-top[0])*v, top[1]+(bot[1]-top[1])*v]; };
   const C=bil(.5,.5);
   const rg=g.createRadialGradient(C[0],C[1],0,C[0],C[1],270*s); rg.addColorStop(0,"rgba(255,255,255,0.42)"); rg.addColorStop(1,"rgba(255,255,255,0)");
   g.fillStyle=rg; g.beginPath(); g.arc(C[0],C[1],270*s,0,Math.PI*2); g.fill();
-  const outer=new Path2D(); P.forEach((p,i)=>i?outer.lineTo(p[0],p[1]):outer.moveTo(p[0],p[1])); outer.closePath();
+  outer=new Path2D(); P.forEach((p,i)=>i?outer.lineTo(p[0],p[1]):outer.moveTo(p[0],p[1])); outer.closePath();
   g.fillStyle="rgba(31,90,112,0.95)"; g.fill(outer);
   const fAng=Math.atan2(FR[1]-FL[1],FR[0]-FL[0]);
   if(st.showSB){
@@ -340,13 +363,69 @@ function drawSat(g,f,handles){
   const fw=Math.hypot(FR[0]-FL[0],FR[1]-FL[1])*.9; let k=1; g.font="600 "+46*s+"px "+FONT_EN; const at=areaTxt()+" m²"; k=Math.min(1,fw/g.measureText(at).width);
   g.font="600 "+46*s*k+"px "+FONT_EN; g.fillText(at,0,-2*s*k);
   g.direction="rtl"; g.globalAlpha=.85; g.font="700 "+27*s*k+"px "+FONT_AR; g.fillText(AR_AREA,0,36*s*k); g.restore();
+  }
   headline(g,cx,l.top,s,false);
   centredRow(g,cx,l.locTop,(x,y)=>icon(g,PIN,x,y,42*s,56*s,24,32),42*s,56*s,16*s,(st.loc.trim()||" "),"600 "+l.locPx+"px "+FONT_EN,l.locPx);
   if(st.wa.trim()) centredRow(g,cx,l.waTop,(x,y)=>waIcon(g,x,y,l.waIcon),l.waIcon,l.waIcon,14*s,st.wa.trim(),"500 "+l.waPx+"px "+FONT_EN,l.waPx);
   if(logo){ const w=l.logoW, h=w*logo.height/logo.width; g.drawImage(logo,cx-w/2,l.logoTop,w,h); }
   if(st.src==="esri"){ g.font="500 "+Math.round(15*s)+"px "+FONT_EN; g.fillStyle="rgba(255,255,255,0.55)"; g.textAlign="right"; g.textBaseline="alphabetic"; g.fillText("Imagery © Esri, Maxar",W-14*s,H-12*s); }
-  if(handles){ P.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],13*s+3,0,Math.PI*2); g.fillStyle="rgba(255,255,255,.95)"; g.fill(); g.lineWidth=4; g.strokeStyle="#45828C"; g.stroke(); }); }
+  if(handles&&st.calib) drawCalib(g,tf,s);
+  if(handles&&P){ P.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],13*s+3,0,Math.PI*2); g.fillStyle="rgba(255,255,255,.95)"; g.fill(); g.lineWidth=4; g.strokeStyle="#45828C"; g.stroke(); }); }
   g.restore(); return outer;
+}
+
+function areaLabel(g,C,ang,maxW,s){
+  g.save(); g.translate(C[0],C[1]); g.rotate(ang); g.fillStyle="#FFFFFF"; g.textAlign="center"; g.textBaseline="alphabetic";
+  g.font="600 "+46*s+"px "+FONT_EN; const at=areaTxt()+" m²"; const k=Math.min(1,maxW/g.measureText(at).width);
+  g.font="600 "+46*s*k+"px "+FONT_EN; g.fillText(at,0,-2*s*k);
+  g.direction="rtl"; g.globalAlpha=.85; g.font="700 "+27*s*k+"px "+FONT_AR; g.fillText(AR_AREA,0,36*s*k); g.restore();
+}
+function drawPoly(g,tf,s,handles){
+  const P=st.poly.map(p=>toCanvas(p,tf)); if(!P.length) return null;
+  if(st.drawing||P.length<3){
+    if(!handles) return null;
+    g.save(); g.setLineDash([9*s,7*s]); g.lineWidth=2.5*s; g.strokeStyle="#FFFFFF"; g.beginPath(); P.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.stroke(); g.setLineDash([]);
+    P.forEach((p,i)=>{ g.beginPath(); g.arc(p[0],p[1],(i===0&&P.length>2?16:9)*s,0,Math.PI*2); g.fillStyle=i===0?"#45828C":"#FFFFFF"; g.fill(); g.lineWidth=3*s; g.strokeStyle="#FFFFFF"; g.stroke(); });
+    g.restore(); return null;
+  }
+  const C=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);
+  const rg=g.createRadialGradient(C[0],C[1],0,C[0],C[1],270*s); rg.addColorStop(0,"rgba(255,255,255,0.42)"); rg.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle=rg; g.beginPath(); g.arc(C[0],C[1],270*s,0,Math.PI*2); g.fill();
+  const path=new Path2D(); P.forEach((p,i)=>i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1])); path.closePath();
+  g.fillStyle="rgba(31,90,112,0.95)"; g.fill(path);
+  g.setLineDash([9*s,7*s]); g.lineWidth=2.5*s; g.lineJoin="round"; g.strokeStyle="#FFFFFF"; g.stroke(path); g.setLineDash([]);
+  let longest=0, ang=0;
+  P.forEach((a,i)=>{ const b=P[(i+1)%P.length], d=Math.hypot(b[0]-a[0],b[1]-a[1]); if(d>longest){ longest=d; ang=Math.atan2(b[1]-a[1],b[0]-a[0]); }
+    if(st.mpp&&d>70*s){ const m=mid(a,b), u=unit(a,b); let n=[u[1],-u[0]]; if(g.isPointInPath(path,m[0]+n[0]*6,m[1]+n[1]*6)) n=[-n[0],-n[1]];
+      const meters=Math.hypot(st.poly[(i+1)%P.length][0]-st.poly[i][0],st.poly[(i+1)%P.length][1]-st.poly[i][1])*st.mpp;
+      pill(g,m[0]+n[0]*26*s,m[1]+n[1]*26*s,readable(Math.atan2(b[1]-a[1],b[0]-a[0])),fmtN(Math.round(meters*10)/10)+" m",s); } });
+  P.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],7*s,0,Math.PI*2); g.fillStyle="#FFFFFF"; g.fill(); g.lineWidth=3*s; g.strokeStyle="#1F5A70"; g.stroke(); });
+  let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9; P.forEach(([x,y])=>{ minX=Math.min(minX,x); maxX=Math.max(maxX,x); minY=Math.min(minY,y); maxY=Math.max(maxY,y); });
+  let la=readable(ang); if(Math.abs(la)>Math.PI/5) la=0;
+  areaLabel(g,C,la,(maxX-minX)*.75,s);
+  if(handles){ P.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],13*s+3,0,Math.PI*2); g.fillStyle="rgba(255,255,255,.95)"; g.fill(); g.lineWidth=4; g.strokeStyle="#45828C"; g.stroke(); }); }
+  return path;
+}
+function drawCalib(g,tf,s){
+  const P=st.calib.map(p=>toCanvas(p,tf)); g.save(); g.strokeStyle="#F2C94C"; g.lineWidth=3*s;
+  if(P.length===2){ g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.stroke(); }
+  P.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],9*s,0,Math.PI*2); g.fillStyle="#F2C94C"; g.fill(); }); g.restore();
+}
+function polyCard(g,w,s){
+  const pts=st.poly; let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9; pts.forEach(([x,y])=>{ minX=Math.min(minX,x); maxX=Math.max(maxX,x); minY=Math.min(minY,y); maxY=Math.max(maxY,y); });
+  const maxW=240*s, maxH=310*s, k=Math.min(maxW/Math.max(1,maxX-minX), maxH/Math.max(1,maxY-minY));
+  const ox=w/2-(maxX-minX)*k/2, oy=62*s+(maxH-(maxY-minY)*k)/2;
+  const P=pts.map(([x,y])=>[ox+(x-minX)*k, oy+(y-minY)*k]);
+  const path=new Path2D(); P.forEach((p,i)=>i?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1])); path.closePath();
+  g.fillStyle="rgba(255,255,255,0.06)"; g.fill(path); g.strokeStyle="#FFFFFF"; g.lineWidth=2.5*s; g.lineJoin="round"; g.stroke(path);
+  P.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],5.5*s,0,Math.PI*2); g.fillStyle="#FFFFFF"; g.fill(); });
+  if(st.mpp){ g.font="600 "+13*s+"px "+FONT_EN; g.textAlign="center"; g.textBaseline="middle";
+    P.forEach((a,i)=>{ const b=P[(i+1)%P.length]; if(Math.hypot(b[0]-a[0],b[1]-a[1])<34*s) return; const m=mid(a,b), u=unit(a,b); let n=[u[1],-u[0]]; if(g.isPointInPath(path,m[0]+n[0]*4+0,m[1]+n[1]*4)) n=[-n[0],-n[1]];
+      const meters=Math.hypot(pts[(i+1)%pts.length][0]-pts[i][0],pts[(i+1)%pts.length][1]-pts[i][1])*st.mpp, txt=fmtN(Math.round(meters*10)/10)+" m";
+      g.save(); g.translate(m[0]+n[0]*16*s,m[1]+n[1]*16*s); g.rotate(readable(Math.atan2(b[1]-a[1],b[0]-a[0]))); const bw=g.measureText(txt).width+12*s; g.fillStyle="#003850"; g.fillRect(-bw/2,-10*s,bw,20*s); g.fillStyle="#FFFFFF"; g.fillText(txt,0,s); g.restore(); }); }
+  const C=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);
+  g.textBaseline="alphabetic"; g.textAlign="center"; g.fillStyle="#FFFFFF"; let ap=36*s; g.font="600 "+ap+"px "+FONT_EN; const at=areaTxt()+" m²"; const aw=g.measureText(at).width, room=(maxX-minX)*k*.8; if(aw>room){ ap*=room/aw; g.font="600 "+ap+"px "+FONT_EN; }
+  g.fillText(at,C[0],C[1]+4*s); g.direction="rtl"; g.globalAlpha=.85; g.font="500 "+19*s+"px "+FONT_AR; g.fillText(AR_AREA,C[0],C[1]+30*s); g.globalAlpha=1; g.direction="ltr";
 }
 
 /* ---------- template 2: project photo + site plan card ---------- */
@@ -360,6 +439,7 @@ function planCard(g,X,Y,s){
   g.font="600 "+11*s+"px "+FONT_EN; g.fillStyle="#C0C2CB"; g.textAlign="right"; g.textBaseline="alphabetic"; spaced(g,"ROAD",w-16*s,ry+roadH*.82,1.6*s,"right");
   g.restore();
   g.strokeStyle="rgba(255,255,255,0.22)"; g.lineWidth=1; g.stroke(clip);
+  if(st.mode==="poly"){ if(st.poly.length>=3&&!st.drawing) polyCard(g,w,s); g.restore(); return; }
   // plot rectangle, scaled to fit
   const maxW=168*s, maxH=300*s; let pw=maxW, ph=pw*st.D/st.F; if(ph>maxH){ ph=maxH; pw=ph*st.F/st.D; }
   const cx=w/2+12*s, px=cx-pw/2, py=78*s, my=py+ph/2;
@@ -419,7 +499,16 @@ function render(){
   const l=L[st.tpl][st.fmt]; if(cv.width!==l.W||cv.height!==l.H){ cv.width=l.W; cv.height=l.H; }
   if(!ready){ ctx.fillStyle="#1C2124"; ctx.fillRect(0,0,cv.width,cv.height); return; }
   if(st.tpl==="sat") lastPath=drawSat(ctx,st.fmt,true); else { lastPath=null; drawPhoto(ctx,st.fmt); }
+  polyInfo();
   $("metaL").textContent=(st.tpl==="sat"?"Plot on map":"Project photo")+" · "+(st.fmt==="social"?"Social 1080 × 1350":"PropertyFinder 1440 × 1080");
+}
+function polyInfo(){
+  if(st.mode!=="poly") return; const a=polyAreaM2();
+  $("polyArea").textContent= a? Math.round(a).toLocaleString("en-US")+" m²" : (st.poly.length<3||st.drawing? "Close the shape to measure" : "Set the scale to measure");
+  $("scaleInfo").textContent= st.calib? "Click two points a known distance apart (e.g. the ends of Google’s scale bar)…" :
+    st.mpp? "Scale: "+(st.mpp<1?st.mpp.toFixed(3):st.mpp.toFixed(2))+" m per pixel · "+(st.src==="esri"&&!st.calibSet?"from the satellite view":"set by you") :
+    "No scale yet. For a screenshot, press Set scale and click both ends of Google’s scale bar (or any length you know).";
+  $("drawBtn").textContent= st.drawing? "Finish shape" : (st.poly.length? "Redraw outline" : "Draw outline");
 }
 function renderTo(t,f){ const l=L[t][f]; const c=document.createElement("canvas"); c.width=l.W; c.height=l.H; const g=c.getContext("2d"); if(t==="sat") drawSat(g,f,false); else drawPhoto(g,f); return c; }
 
@@ -429,10 +518,13 @@ function syncUI(){
   document.querySelectorAll("#fmtSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===st.fmt)));
   const sat=st.tpl==="sat";
   $("imgLegend").textContent=sat?"Aerial view":"Project photo";
-  $("coordBox").hidden=!sat; $("rotBox").hidden=!sat; $("resetPlot").hidden=!sat; $("cardChk").hidden=sat;
+  const poly=st.mode==="poly";
+  document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===st.mode)));
+  $("coordBox").hidden=!sat; $("rotBox").hidden=!sat||poly; $("resetPlot").hidden=!sat||poly; $("cardChk").hidden=sat;
+  $("rectBox").hidden=poly; $("polyBox").hidden=!poly;
   $("dropTitle").textContent=sat?"Upload a Google Maps screenshot":"Upload the project photo";
   $("dropSub").textContent=sat?"Satellite view, labels off · or drop it here":"Aerial render or drone shot · or drop it here";
-  $("dragHint").textContent=sat?"Drag the picture to move it. Drag the four white dots onto the plot’s corners (match the angle of the buildings next to it), or drag inside the outline to move it.":"Drag the picture to move it within the photo area.";
+  $("dragHint").textContent=sat&&poly?"Drag the picture to move it. In Draw shape, click the land’s corners on the preview; drag a dot to adjust it or drag inside the shape to move it.":sat?"Drag the picture to move it. Drag the four white dots onto the plot’s corners (match the angle of the buildings next to it), or drag inside the outline to move it.":"Drag the picture to move it within the photo area.";
   $("zoom").value=view(st.tpl,st.fmt).zoom; $("sbBox").hidden=!st.showSB;
   render();
 }
@@ -451,9 +543,20 @@ $("sbOn").addEventListener("change",e=>{ st.showSB=e.target.checked; $("sbBox").
 $("sbFB").addEventListener("input",e=>{ st.sbFB=num(e.target.value,0)||0; if(e.target.value.trim()==="0") st.sbFB=0; render(); });
 $("sbS").addEventListener("input",e=>{ st.sbS=num(e.target.value,0)||0; render(); });
 $("cardOn").addEventListener("change",e=>{ st.showCard=e.target.checked; render(); });
+$("modeSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; st.mode=b.dataset.v; if(st.mode==="poly"&&!st.poly.length){ st.drawing=true; if(st.tpl!=="sat"){ st.tpl="sat"; } } syncUI(); });
+$("drawBtn").addEventListener("click",()=>{ if(st.drawing){ if(st.poly.length>=3){ st.drawing=false; } else toast("Click at least three corners"); } else { st.poly=[]; st.drawing=true; if(st.tpl!=="sat") st.tpl="sat"; } syncUI(); });
+$("undoPt").addEventListener("click",()=>{ if(st.poly.length){ st.poly.pop(); st.drawing=true; } render(); });
+$("clearPoly").addEventListener("click",()=>{ st.poly=[]; st.drawing=true; render(); });
+$("setScale").addEventListener("click",()=>{ if(st.tpl!=="sat"){ st.tpl="sat"; syncUI(); } st.calib=[]; render(); toast("Click both ends of a known length on the preview"); });
+function finishCalib(){
+  const [a,b]=st.calib, d=Math.hypot(b[0]-a[0],b[1]-a[1]); const ans=window.prompt("How many metres between the two points?","");
+  const m=num(ans,0); st.calib=null;
+  if(m>0&&d>2){ st.mpp=m/d; st.calibSet=true; toast("Scale set · areas and lengths now in metres"); } else toast("Scale not changed");
+  render();
+}
 
 function useSatImage(im,src,mpp){
-  st.img.sat=im; st.gray=grayCopy(im); st.src=src; st.mpp=mpp||null; freshPlot(); syncUI();
+  st.img.sat=im; st.gray=grayCopy(im); st.src=src; st.mpp=mpp||null; st.calibSet=false; st.calib=null; st.poly=[]; st.drawing=st.mode==="poly"; freshPlot(); syncUI();
 }
 function loadFile(file){
   if(!file||!/^image\//.test(file.type)){ toast("Please choose an image file"); return; }
@@ -500,7 +603,10 @@ let drag=null;
 function cvPoint(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]; }
 cv.addEventListener("pointerdown",e=>{
   if(!ready) return; const p=cvPoint(e), r=cv.getBoundingClientRect(), tol=26*cv.width/r.width;
-  if(st.tpl==="sat"){ const tf=transform("sat",st.fmt); const pts=st.corners.map(c=>toCanvas(c,tf)); let hit=-1, bd=1e9;
+  if(st.tpl==="sat"&&st.calib){ st.calib.push(toImage(p,transform("sat",st.fmt))); if(st.calib.length===2){ render(); setTimeout(finishCalib,30); } else render(); e.preventDefault(); return; }
+  if(st.tpl==="sat"&&st.mode==="poly"&&st.drawing){ const tf=transform("sat",st.fmt); const first=st.poly[0]&&toCanvas(st.poly[0],tf);
+    if(st.poly.length>=3&&Math.hypot(first[0]-p[0],first[1]-p[1])<tol*1.2) st.drawing=false; else st.poly.push(toImage(p,tf)); render(); e.preventDefault(); return; }
+  if(st.tpl==="sat"){ const tf=transform("sat",st.fmt); const pts=(st.mode==="poly"?st.poly:st.corners).map(c=>toCanvas(c,tf)); let hit=-1, bd=1e9;
     pts.forEach((q,i)=>{ const d=Math.hypot(q[0]-p[0],q[1]-p[1]); if(d<tol&&d<bd){ bd=d; hit=i; } });
     if(hit>=0) drag={mode:"corner",i:hit}; else if(lastPath&&ctx.isPointInPath(lastPath,p[0],p[1])) drag={mode:"poly",last:p}; else drag={mode:"pan",last:p};
   } else drag={mode:"pan",last:p};
@@ -508,13 +614,17 @@ cv.addEventListener("pointerdown",e=>{
 });
 cv.addEventListener("pointermove",e=>{
   if(!drag) return; const p=cvPoint(e);
-  if(drag.mode==="corner"){ st.corners[drag.i]=toImage(p,transform("sat",st.fmt)); }
-  else if(drag.mode==="poly"){ const tf=transform("sat",st.fmt); const dx=(p[0]-drag.last[0])/tf.sc, dy=(p[1]-drag.last[1])/tf.sc; st.corners=st.corners.map(c=>[c[0]+dx,c[1]+dy]); drag.last=p; }
+  const arr=st.mode==="poly"?"poly":"corners";
+  if(drag.mode==="corner"){ st[arr][drag.i]=toImage(p,transform("sat",st.fmt)); }
+  else if(drag.mode==="poly"){ const tf=transform("sat",st.fmt); const dx=(p[0]-drag.last[0])/tf.sc, dy=(p[1]-drag.last[1])/tf.sc; st[arr]=st[arr].map(c=>[c[0]+dx,c[1]+dy]); drag.last=p; }
   else { const v=view(st.tpl,st.fmt); v.px+=p[0]-drag.last[0]; v.py+=p[1]-drag.last[1]; drag.last=p; }
   render();
 });
 function endDrag(){ drag=null; cv.classList.remove("dragging"); }
 cv.addEventListener("pointerup",endDrag); cv.addEventListener("pointercancel",endDrag);
+cv.addEventListener("dblclick",e=>{ if(!(st.mode==="poly"&&st.drawing)) return; const tf=transform("sat",st.fmt);
+  while(st.poly.length>1){ const a=toCanvas(st.poly[st.poly.length-1],tf), b=toCanvas(st.poly[st.poly.length-2],tf); if(Math.hypot(a[0]-b[0],a[1]-b[1])<12) st.poly.pop(); else break; }
+  if(st.poly.length>=3){ st.drawing=false; syncUI(); } });
 
 /* downloads */
 function slug(){ return (st.loc.trim()||"land").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"land"; }
