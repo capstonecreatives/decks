@@ -4,352 +4,335 @@
   "source": "Ministry of Justice weekly real estate bulletin",
   "source_url": "https://www.moj.gov.qa/en/real-estate-bulletin",
   "week": {
-   "from": "2026-11-08",
-   "to": "2026-11-12"
+   "from": "2026-11-15",
+   "to": "2026-11-19"
   },
-  "previous_week": "2026-11-01",
+  "previous_week": "2026-11-08",
   "total": {
+   "deals": 160,
+   "value_qar": 377182635,
+   "median_value_qar": 1903500,
+   "median_price_sqm_qar": 4521
+  },
+  "total_prev": {
    "deals": 138,
    "value_qar": 564553951,
    "median_value_qar": 2581538,
    "median_price_sqm_qar": 4884
   },
-  "total_prev": {
-   "deals": 294,
-   "value_qar": 665817500,
-   "median_value_qar": 1711400,
-   "median_price_sqm_qar": 4144
-  },
-  "deals_change_pct": -53.1,
-  "value_change_pct": -15.2,
+  "deals_change_pct": 15.9,
+  "value_change_pct": -33.2,
   "avg_4_weeks": {
-   "deals": 189,
-   "value_qar": 579284118
+   "deals": 175,
+   "value_qar": 600832200
   },
   "by_municipality": [
    {
     "name": "Doha Municipality",
-    "deals": 49,
-    "value_qar": 256230721,
-    "median_value_qar": 2747570,
-    "median_price_sqm_qar": 5460,
-    "deals_prev": 64,
-    "value_change_pct": 50.6
+    "deals": 43,
+    "value_qar": 126221170,
+    "median_value_qar": 2400000,
+    "median_price_sqm_qar": 8696,
+    "deals_prev": 49,
+    "value_change_pct": -50.7
    },
    {
     "name": "Al Rayyan Municipality",
-    "deals": 32,
-    "value_qar": 136269855,
-    "median_value_qar": 3056208,
-    "median_price_sqm_qar": 4132,
-    "deals_prev": 28,
-    "value_change_pct": 81.5
-   },
-   {
-    "name": "Umm Slal Municipality",
-    "deals": 10,
-    "value_qar": 66632752,
-    "median_value_qar": 2516538,
-    "median_price_sqm_qar": 4061,
-    "deals_prev": 92,
-    "value_change_pct": -69.4
+    "deals": 22,
+    "value_qar": 75839914,
+    "median_value_qar": 3200000,
+    "median_price_sqm_qar": 4307,
+    "deals_prev": 32,
+    "value_change_pct": -44.3
    },
    {
     "name": "Al Daayen Municipality",
-    "deals": 22,
-    "value_qar": 50276178,
-    "median_value_qar": 1716860,
-    "median_price_sqm_qar": 12340,
-    "deals_prev": 62,
-    "value_change_pct": -61.3
+    "deals": 38,
+    "value_qar": 63898717,
+    "median_value_qar": 1607258,
+    "median_price_sqm_qar": 8603,
+    "deals_prev": 22,
+    "value_change_pct": 27.1
    },
    {
     "name": "Al Wakra Municipality",
-    "deals": 22,
-    "value_qar": 50030721,
-    "median_value_qar": 2108646,
-    "median_price_sqm_qar": 4232,
-    "deals_prev": 37,
-    "value_change_pct": -16.5
+    "deals": 32,
+    "value_qar": 54626209,
+    "median_value_qar": 1400000,
+    "median_price_sqm_qar": 2333,
+    "deals_prev": 22,
+    "value_change_pct": 9.2
+   },
+   {
+    "name": "Umm Slal Municipality",
+    "deals": 18,
+    "value_qar": 42458439,
+    "median_value_qar": 1805000,
+    "median_price_sqm_qar": 3600,
+    "deals_prev": 10,
+    "value_change_pct": -36.3
    },
    {
     "name": "Al Khor and Al Thakhira Municipality",
-    "deals": 2,
-    "value_qar": 3463724,
-    "median_value_qar": 1731862,
-    "median_price_sqm_qar": 4168,
-    "deals_prev": 4,
-    "value_change_pct": -51.1
+    "deals": 3,
+    "value_qar": 7527234,
+    "median_value_qar": 2231234,
+    "median_price_sqm_qar": 3719,
+    "deals_prev": 2,
+    "value_change_pct": 117.3
    },
    {
     "name": "Al Shamal Municipality",
+    "deals": 3,
+    "value_qar": 4824452,
+    "median_value_qar": 1400000,
+    "median_price_sqm_qar": 1837,
+    "deals_prev": 1,
+    "value_change_pct": 192.4
+   },
+   {
+    "name": "Al Sheehaniya Municipality",
     "deals": 1,
-    "value_qar": 1650000,
-    "median_value_qar": 1650000,
-    "median_price_sqm_qar": 2995,
-    "deals_prev": 7,
-    "value_change_pct": -73.2
+    "value_qar": 1786500,
+    "median_value_qar": 1786500,
+    "median_price_sqm_qar": 2382,
+    "deals_prev": 0,
+    "value_change_pct": null
    }
   ],
   "by_type": [
    {
-    "name": "Residence",
-    "deals": 68,
-    "value_qar": 202506206,
-    "median_value_qar": 2700000,
-    "median_price_sqm_qar": 4310,
+    "name": "House",
+    "deals": 54,
+    "value_qar": 158893918,
+    "median_value_qar": 2712735,
+    "median_price_sqm_qar": 4474,
     "deals_prev": 0,
     "value_change_pct": null
    },
    {
     "name": "Empty Land",
-    "deals": 26,
-    "value_qar": 127043593,
-    "median_value_qar": 2040907,
-    "median_price_sqm_qar": 4090,
-    "deals_prev": 137,
-    "value_change_pct": -42.1
-   },
-   {
-    "name": "Commercial Building",
-    "deals": 4,
-    "value_qar": 88162035,
-    "median_value_qar": 18526780,
-    "median_price_sqm_qar": 22614,
-    "deals_prev": 0,
-    "value_change_pct": null
+    "deals": 55,
+    "value_qar": 110445740,
+    "median_value_qar": 1546000,
+    "median_price_sqm_qar": 2748,
+    "deals_prev": 26,
+    "value_change_pct": -13.1
    },
    {
     "name": "Residential Unit",
-    "deals": 28,
-    "value_qar": 58792172,
-    "median_value_qar": 1650000,
-    "median_price_sqm_qar": 13168,
-    "deals_prev": 84,
-    "value_change_pct": -57.0
+    "deals": 42,
+    "value_qar": 58040879,
+    "median_value_qar": 1267500,
+    "median_price_sqm_qar": 11300,
+    "deals_prev": 28,
+    "value_change_pct": -1.3
    },
    {
     "name": "Residential Building",
-    "deals": 7,
-    "value_qar": 44276663,
-    "median_value_qar": 5876330,
-    "median_price_sqm_qar": 13641,
+    "deals": 4,
+    "value_qar": 28132098,
+    "median_value_qar": 6466049,
+    "median_price_sqm_qar": 14375,
     "deals_prev": 7,
-    "value_change_pct": 81.0
-   },
-   {
-    "name": "Three villas and supplements",
-    "deals": 1,
-    "value_qar": 18000000,
-    "median_value_qar": 18000000,
-    "median_price_sqm_qar": 6855,
-    "deals_prev": 0,
-    "value_change_pct": null
-   },
-   {
-    "name": "Commercial Offices",
-    "deals": 1,
-    "value_qar": 15724452,
-    "median_value_qar": 15724452,
-    "median_price_sqm_qar": 8611,
-    "deals_prev": 0,
-    "value_change_pct": null
+    "value_change_pct": -36.5
    },
    {
     "name": "Dual Villa",
+    "deals": 2,
+    "value_qar": 9070000,
+    "median_value_qar": 4535000,
+    "median_price_sqm_qar": 6202,
+    "deals_prev": 1,
+    "value_change_pct": 101.6
+   },
+   {
+    "name": "Shops",
     "deals": 1,
-    "value_qar": 4500000,
-    "median_value_qar": 4500000,
-    "median_price_sqm_qar": 4956,
+    "value_qar": 6000000,
+    "median_value_qar": 6000000,
+    "median_price_sqm_qar": 27027,
     "deals_prev": 0,
     "value_change_pct": null
    },
    {
-    "name": "Two separate villas",
+    "name": "Commercial building",
     "deals": 1,
-    "value_qar": 3200000,
-    "median_value_qar": 3200000,
-    "median_price_sqm_qar": 5333,
-    "deals_prev": 2,
-    "value_change_pct": -61.9
+    "value_qar": 3300000,
+    "median_value_qar": 3300000,
+    "median_price_sqm_qar": 23404,
+    "deals_prev": 0,
+    "value_change_pct": null
    },
    {
-    "name": "Dual Villa & Extention",
+    "name": "Ground floor villa with annex",
     "deals": 1,
-    "value_qar": 2348830,
-    "median_value_qar": 2348830,
-    "median_price_sqm_qar": 4491,
-    "deals_prev": 1,
-    "value_change_pct": -25.4
+    "value_qar": 3300000,
+    "median_value_qar": 3300000,
+    "median_price_sqm_qar": 5280,
+    "deals_prev": 0,
+    "value_change_pct": null
    }
   ],
   "top_districts": [
    {
-    "name": "Al Sadd 39",
-    "deals": 1,
-    "value_qar": 40960564,
-    "median_value_qar": 40960564,
-    "median_price_sqm_qar": 29811,
-    "deals_prev": 0,
-    "value_change_pct": null
+    "name": "Al Wakra",
+    "deals": 23,
+    "value_qar": 34962000,
+    "median_value_qar": 1400000,
+    "median_price_sqm_qar": 2333,
+    "deals_prev": 6,
+    "value_change_pct": 108.0
    },
    {
     "name": "Umm Slal Ali",
-    "deals": 1,
-    "value_qar": 38622284,
-    "median_value_qar": 38622284,
-    "median_price_sqm_qar": 2098,
-    "deals_prev": 78,
-    "value_change_pct": -64.6
-   },
-   {
-    "name": "Al Waab",
-    "deals": 2,
-    "value_qar": 37053560,
-    "median_value_qar": 18526780,
-    "median_price_sqm_qar": 21899,
-    "deals_prev": 6,
-    "value_change_pct": 194.1
-   },
-   {
-    "name": "Legtaifiya",
-    "deals": 2,
-    "value_qar": 36186217,
-    "median_value_qar": 18093108,
-    "median_price_sqm_qar": 6118,
+    "deals": 14,
+    "value_qar": 33907205,
+    "median_value_qar": 1552000,
+    "median_price_sqm_qar": 3467,
     "deals_prev": 1,
-    "value_change_pct": 3346.3
-   },
-   {
-    "name": "Al Wukair",
-    "deals": 15,
-    "value_qar": 31154997,
-    "median_value_qar": 2000000,
-    "median_price_sqm_qar": 4306,
-    "deals_prev": 35,
-    "value_change_pct": -42.1
-   },
-   {
-    "name": "Umm Lekhba",
-    "deals": 5,
-    "value_qar": 30118633,
-    "median_value_qar": 3950000,
-    "median_price_sqm_qar": 6735,
-    "deals_prev": 2,
-    "value_change_pct": 234.7
-   },
-   {
-    "name": "Al Thumama 46",
-    "deals": 12,
-    "value_qar": 26567556,
-    "median_value_qar": 2040907,
-    "median_price_sqm_qar": 4306,
-    "deals_prev": 13,
-    "value_change_pct": -10.3
-   },
-   {
-    "name": "Old Airport",
-    "deals": 7,
-    "value_qar": 23519798,
-    "median_value_qar": 2200000,
-    "median_price_sqm_qar": 4489,
-    "deals_prev": 3,
-    "value_change_pct": 45.5
+    "value_change_pct": -12.2
    },
    {
     "name": "Lusail 69",
-    "deals": 13,
-    "value_qar": 20199805,
-    "median_value_qar": 1270000,
-    "median_price_sqm_qar": 13059,
-    "deals_prev": 27,
-    "value_change_pct": -48.8
+    "deals": 21,
+    "value_qar": 24463364,
+    "median_value_qar": 1050000,
+    "median_price_sqm_qar": 9915,
+    "deals_prev": 13,
+    "value_change_pct": 21.1
+   },
+   {
+    "name": "Al Wukair",
+    "deals": 9,
+    "value_qar": 19664209,
+    "median_value_qar": 1950000,
+    "median_price_sqm_qar": 2786,
+    "deals_prev": 15,
+    "value_change_pct": -36.9
    },
    {
     "name": "The Pearl Island",
     "deals": 6,
-    "value_qar": 18690867,
+    "value_qar": 13925000,
+    "median_value_qar": 2050000,
+    "median_price_sqm_qar": 13655,
+    "deals_prev": 6,
+    "value_change_pct": -25.5
+   },
+   {
+    "name": "Fereej Kulaib",
+    "deals": 1,
+    "value_qar": 13200000,
+    "median_value_qar": 13200000,
+    "median_price_sqm_qar": 15051,
+    "deals_prev": 0,
+    "value_change_pct": null
+   },
+   {
+    "name": "Al Kharayej",
+    "deals": 9,
+    "value_qar": 11152515,
+    "median_value_qar": 1200000,
+    "median_price_sqm_qar": 11300,
+    "deals_prev": 3,
+    "value_change_pct": 10.0
+   },
+   {
+    "name": "Old Airport",
+    "deals": 4,
+    "value_qar": 10114421,
     "median_value_qar": 2650000,
-    "median_price_sqm_qar": 16770,
-    "deals_prev": 17,
-    "value_change_pct": -41.1
+    "median_price_sqm_qar": 8736,
+    "deals_prev": 7,
+    "value_change_pct": -57.0
+   },
+   {
+    "name": "Fereej Al Soudan 55",
+    "deals": 2,
+    "value_qar": 10100000,
+    "median_value_qar": 5050000,
+    "median_price_sqm_qar": 9980,
+    "deals_prev": 0,
+    "value_change_pct": null
+   },
+   {
+    "name": "Umm Garn",
+    "deals": 5,
+    "value_qar": 10047601,
+    "median_value_qar": 2000000,
+    "median_price_sqm_qar": 3766,
+    "deals_prev": 1,
+    "value_change_pct": 252.5
    }
   ],
   "residential_units": {
-   "deals": 28,
-   "value_qar": 58792172,
-   "median_value_qar": 1650000,
-   "median_price_sqm_qar": 13168,
+   "deals": 42,
+   "value_qar": 58040879,
+   "median_value_qar": 1267500,
+   "median_price_sqm_qar": 11300,
    "by_district": [
     {
      "district": "Lusail 69",
-     "deals": 13,
-     "value_qar": 20199805,
-     "median_value_qar": 1270000,
-     "median_price_sqm_qar": 13059
+     "deals": 21,
+     "value_qar": 24463364,
+     "median_value_qar": 1050000,
+     "median_price_sqm_qar": 9915
+    },
+    {
+     "district": "Al Kharayej",
+     "deals": 9,
+     "value_qar": 11152515,
+     "median_value_qar": 1200000,
+     "median_price_sqm_qar": 11300
     },
     {
      "district": "The Pearl Island",
      "deals": 6,
-     "value_qar": 18690867,
-     "median_value_qar": 2650000,
-     "median_price_sqm_qar": 16770
-    },
-    {
-     "district": "Al Wukair",
-     "deals": 4,
-     "value_qar": 4910000,
-     "median_value_qar": 1217500,
-     "median_price_sqm_qar": 6998
-    },
-    {
-     "district": "Al Kharayej",
-     "deals": 3,
-     "value_qar": 10141500,
-     "median_value_qar": 1725000,
-     "median_price_sqm_qar": 15585
+     "value_qar": 13925000,
+     "median_value_qar": 2050000,
+     "median_price_sqm_qar": 13655
     }
    ]
   },
   "biggest_deals": [
    {
-    "district": "Al Sadd 39",
+    "district": "Fereej Kulaib",
     "municipality": "Doha Municipality",
-    "type": "Commercial Building",
-    "sqm": 1374.0,
-    "value_qar": 40960564
+    "type": "Residential Building",
+    "sqm": 877.0,
+    "value_qar": 13200000
    },
    {
     "district": "Umm Slal Ali",
     "municipality": "Umm Slal Municipality",
     "type": "Empty Land",
-    "sqm": 18405.0,
-    "value_qar": 38622284
+    "sqm": 3560.0,
+    "value_qar": 11000000
    },
    {
-    "district": "Al Waab",
+    "district": "Al Ghanim Al Jadeed",
     "municipality": "Al Rayyan Municipality",
-    "type": "Commercial Building",
-    "sqm": 846.0,
-    "value_qar": 18526780
+    "type": "House",
+    "sqm": 3349.0,
+    "value_qar": 10000000
    },
    {
-    "district": "Al Waab",
-    "municipality": "Al Rayyan Municipality",
-    "type": "Commercial Building",
-    "sqm": 846.0,
-    "value_qar": 18526780
+    "district": "Al Mansoura",
+    "municipality": "Doha Municipality",
+    "type": "Residential Building",
+    "sqm": 559.0,
+    "value_qar": 8932098
    },
    {
     "district": "Legtaifiya",
     "municipality": "Doha Municipality",
-    "type": "Empty Land",
-    "sqm": 3379.0,
-    "value_qar": 18186217
+    "type": "House",
+    "sqm": 1225.0,
+    "value_qar": 6500000
    }
   ],
   "weeks_available": [
-   "2026-08-23",
    "2026-08-30",
    "2026-09-06",
    "2026-09-13",
@@ -360,7 +343,8 @@
    "2026-10-18",
    "2026-10-25",
    "2026-11-01",
-   "2026-11-08"
+   "2026-11-08",
+   "2026-11-15"
   ]
  },
  "aqarat": {
@@ -369,10 +353,10 @@
   "events": []
  },
  "angles": [
-  "Qatar property sales down 15.2% week on week (QAR 564,553,951 across 138 deals).",
-  "Against the 4-week average (QAR 579,284,118), this week's value is down 2.5%.",
-  "Doha Municipality led the week with QAR 256,230,721 in 49 deals.",
-  "Apartments (residential units) sold at a median QAR 13,168 per m² across 28 deals.",
-  "Biggest deal: a commercial building in Al Sadd 39 for QAR 40,960,564."
+  "Qatar property sales down 33.2% week on week (QAR 377,182,635 across 160 deals).",
+  "Against the 4-week average (QAR 600,832,200), this week's value is down 37.2%.",
+  "Doha Municipality led the week with QAR 126,221,170 in 43 deals.",
+  "Apartments (residential units) sold at a median QAR 11,300 per m² across 42 deals.",
+  "Biggest deal: a residential building in Fereej Kulaib for QAR 13,200,000."
  ]
 }
