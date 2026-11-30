@@ -78,7 +78,7 @@ td .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:
   <div><p class="eyebrow">Capstone Property · Market data</p>
   <h1>Qatar property transactions</h1>
   <p class="sub">Every sale registered with the Ministry of Justice (weekly real estate bulletin), plus Aqarat updates. Pick a period and what to compare it with.</p></div>
-  <div class="refresh"><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a class="btn ghost" href="../market-post/" style="text-decoration:none">✎ Create social post</a><button class="btn" id="refresh">↻ Get latest data</button></div><span id="updated">Loading…</span></div>
+  <div class="refresh"><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><a class="btn ghost" href="#social" style="text-decoration:none">✎ Social media post</a><button class="btn" id="refresh">↻ Get latest data</button></div><span id="updated">Loading…</span></div>
 </div>
 
 <div class="filters" role="group" aria-label="Period and filters">
@@ -136,6 +136,10 @@ td .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:
 <section class="card"><h2>Every MoJ property type</h2><p class="n">The ministry's own type names (grouped above).</p><div class="tbl" id="tType"></div></section>
 <section class="card"><h2>Biggest deals</h2><p class="n">The 10 highest-value sales in the period.</p><div class="tbl" id="tBig"></div>
   <p style="margin:14px 0 4px"><button class="btn ghost" id="csv">Download the period's deals (CSV)</button></p></section>
+<section class="card" id="social"><h2>Social media post</h2>
+  <p class="n">Instagram carousel in the Capstone market template (Arabic + English slides, 1080 × 1350) with the caption. It follows the period selected above; you can also switch to Aqarat's latest week inside.</p>
+  <iframe id="postFrame" src="../market-post/?embed=1" title="Social media post generator" style="width:100%;border:0;height:1500px;display:block" loading="lazy"></iframe></section>
+
 <section class="card"><h2>Aqarat updates</h2><p class="n">Latest news and announcements from the Real Estate Regulatory Authority.</p><ul class="aq" id="aq"></ul></section>
 <p class="foot" id="foot"></p>
 </div>
@@ -278,6 +282,7 @@ function render(){
       {label:pName,data:gs.map(i=>meas(ga.get(i)||[])),backgroundColor:css('--s1'),borderRadius:4,borderSkipped:'start',barPercentage:.8,categoryPercentage:.7},
       {label:cName,data:gs.map(i=>meas(gb.get(i)||[])),backgroundColor:css('--cmp'),borderRadius:4,borderSkipped:'start',barPercentage:.8,categoryPercentage:.7}]},options:o});}
 
+  clearTimeout(window.__sp);window.__sp=setTimeout(sendPeriod,300);
   // Aqarat vs MoJ
   const AW=(D.aqarat_weekly||[]).slice().sort((x,y)=>x.from<y.from?-1:1);
   const mojW=w=>{const a=idx(w.from),b=idx(w.to);const all=D.rows.filter(r=>r[0]>=a&&r[0]<=b);const ex=all.filter(r=>D.types[r[3]]!=='Residential Unit');
@@ -339,6 +344,10 @@ function render(){
     .concat(rs.map(r=>[iso(r[0]),D.munis[r[1]],D.dists[r[2]],D.types[r[3]],D.groups[G(r)],r[4],r[5],r[6],r[7]?'yes':''].map(v=>/[",]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v).join(',')));
     const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['﻿'+L2.join('\n')],{type:'text/csv'}));el.download=`qatar-property-transactions_${iso(E.a)}_to_${iso(E.b)}.csv`;el.click()};
 }
+
+/* social post: send the dashboard period to the generator */
+function sendPeriod(){const f=$('postFrame');if(!f||!f.contentWindow||!D)return;const E=effective();f.contentWindow.postMessage({type:'dashboard-period',from:iso(Math.max(E.a,0)),to:iso(S.to)},'*')}
+window.addEventListener('message',e=>{const m=e.data||{};if(m.type==='market-post-height'){$('postFrame').style.height=(m.h+20)+'px'}if(m.type==='market-post-ready')sendPeriod()});
 
 /* data + refresh */
 function showUpdated(){const g=new Date(D.generated);$('updated').innerHTML=`Data updated ${g.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · latest bulletin ${fmtD(D.last)}`}
