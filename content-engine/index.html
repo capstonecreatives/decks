@@ -103,7 +103,8 @@ textarea{min-height:110px;resize:vertical}
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-t="pipeline" aria-selected="true">Pipeline</button>
     <button class="tab" role="tab" data-t="calendar" aria-selected="false">Calendar</button>
-    <button class="tab" role="tab" data-t="request" aria-selected="false">Request a blog</button>
+    <button class="tab" role="tab" data-t="market" aria-selected="false">Market weekly</button>
+    <button class="tab" role="tab" data-t="request" aria-selected="false">Ask Claude</button>
     <button class="tab" role="tab" data-t="standard" aria-selected="false">Our standard</button>
   </div>
 
@@ -117,8 +118,12 @@ textarea{min-height:110px;resize:vertical}
     <table class="cal"><thead><tr><th>Date</th><th>Post</th><th class="kc">Category</th><th>Status</th></tr></thead><tbody id="calBody"></tbody></table>
   </section>
 
+  <section id="t-market" hidden>
+    <div id="mkt"><p class="note">Loading the weekly market data…</p></div>
+  </section>
+
   <section id="t-request" hidden>
-    <p class="note"><b>Ask for a new blog post.</b> Pick a topic from the calendar or describe your own. Marketing reviews each request; the engine then drafts it to the Capstone standard and sends it back for approval.</p>
+    <p class="note"><b>Ask Claude for a new blog post.</b> Pick a topic from the calendar or write your own. Claude runs the full Capstone process (research, English &amp; Arabic, 90+ gate, photos, chart, Contentful draft) and replies with the scores. You give the green light to publish.</p>
     <form class="form" id="reqForm">
       <div class="row"><label for="rPick">Start from the calendar (optional)</label>
         <select id="rPick"><option value="">— New topic —</option></select></div>
@@ -130,16 +135,16 @@ textarea{min-height:110px;resize:vertical}
         <div class="row"><label for="rDate">Needed by</label><input id="rDate" type="date"></div>
       </div>
       <div class="row"><label for="rKw">Search phrase people use (optional)</label>
-        <input id="rKw" placeholder="e.g. townhouse for rent lusail"><span class="hint">Marketing checks search volume and the Arabic phrase.</span></div>
+        <input id="rKw" placeholder="e.g. townhouse for rent lusail"><span class="hint">Claude checks search demand and picks the Arabic phrase.</span></div>
       <div class="row"><label for="rNotes">Facts, listings or angle to include</label>
         <textarea id="rNotes" placeholder="Listings to feature, prices you know, who the post is for, anything the post must say…"></textarea></div>
       <div class="two">
-        <div class="row"><label for="rName">Your name</label><input id="rName" required></div>
-        <div class="row"><label for="rTeam">Team</label><select id="rTeam"><option>Leasing</option><option>Sales</option><option>Property Management</option><option>Valuation</option><option>Marketing</option><option>Management</option><option>Other</option></select></div>
+        <div class="row"><label for="rAuthor">Author</label><select id="rAuthor"><option value="">By category (default)</option><option>Samer ElBanna</option><option>Adrian Camps</option><option>Samer Okla</option><option>Edyta Mroz</option></select></div>
+        <div class="row"><label for="rLen">Length</label><select id="rLen"><option value="">Standard (1,200–1,800 words)</option><option>Short (about 1,200 words)</option><option>Long (about 1,800 words)</option></select></div>
       </div>
       <div class="actions">
-        <button class="btn primary" type="submit" data-via="mail">Send by email</button>
-        <button class="btn" type="submit" data-via="wa">Send on WhatsApp</button>
+        <button class="btn primary" type="submit" id="askBtn">Ask Claude</button>
+        <span class="hint" id="askHint" style="align-self:center;font-size:12.5px;color:var(--ink-soft)">Copies the request; paste it in your Claude chat.</span>
       </div>
     </form>
   </section>
@@ -176,6 +181,41 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
   try{localStorage.setItem('ce-tab',b.dataset.t)}catch(e){}
 }));
 try{const t=localStorage.getItem('ce-tab');if(t){const b=document.querySelector(`.tab[data-t="${t}"]`);b&&b.click()}}catch(e){}
+
+/* market weekly (MoJ bulletin + Aqarat) */
+const q=v=>v==null?'–':'QAR '+Number(v).toLocaleString('en-US');
+const qm=v=>v==null?'–':'QAR '+(v>=1e6?(v/1e6).toFixed(1)+'M':Number(v).toLocaleString('en-US'));
+const chg=v=>v==null?'<span class="k">–</span>':`<span style="color:${v>=0?'var(--green)':'var(--red)'}">${v>=0?'+':''}${v}%</span>`;
+fetch('market.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(r=>{
+  const m=r.moj,a=r.aqarat,w=m.week,max=Math.max(...m.by_municipality.map(x=>x.value_qar));
+  const bars=m.by_municipality.map(x=>`<div style="display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;gap:12px;align-items:center;margin:6px 0">
+     <span>${esc(x.name.replace(' Municipality',''))}</span><div class="bar" style="height:10px;margin:0"><i style="width:${x.value_qar/max*100}%;background:var(--navy)"></i></div>
+     <span style="font-variant-numeric:tabular-nums;font-size:13px">${qm(x.value_qar)} · ${x.deals} deal${x.deals===1?'':'s'} ${chg(x.value_change_pct)}</span></div>`).join('');
+  const tbl=(head,rows)=>`<table class="cal"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  const ru=m.residential_units;
+  const aq=[...a.news.map(x=>[x.date,x.title,x.url,x.kind]),...(a.events||[]).map(x=>[x.date,x.title,x.url,'event']),...(a.pages_changed||[]).map(x=>[x.date,x.title,x.url,'page updated'])];
+  $('mkt').innerHTML=`
+   <p class="note"><b>Week ${fmt(w.from)} to ${fmt(w.to)}</b> (Sunday–Thursday bulletin week). Official sales registered with the <a href="${esc(m.source_url)}" target="_blank" rel="noopener">Ministry of Justice</a>, plus Aqarat updates. Refreshed every Sunday.</p>
+   <div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+     <div class="stat"><b>${m.total.deals}</b><span>Deals ${chg(m.deals_change_pct)} vs last week</span></div>
+     <div class="stat"><b>${qm(m.total.value_qar)}</b><span>Total value ${chg(m.value_change_pct)}</span></div>
+     <div class="stat"><b>${qm(m.avg_4_weeks.value_qar)}</b><span>4-week average value</span></div>
+     <div class="stat"><b>${q(ru.median_price_sqm_qar)}</b><span>Apartments: median per m²</span></div>
+   </div>
+   <h3 style="margin:26px 0 8px;font-size:16px">Story ideas</h3><ul class="open" style="font-size:14px;color:var(--ink)">${r.angles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <h3 style="margin:26px 0 8px;font-size:16px">Value by municipality</h3>${bars}
+   <div class="two" style="margin-top:26px;align-items:start">
+     <div><h3 style="margin:0 0 8px;font-size:16px">By property type</h3>${tbl(['Type','Deals','Value','Median /m²'],m.by_type.slice(0,8).map(x=>`<tr><td>${esc(x.name)}</td><td>${x.deals}</td><td>${qm(x.value_qar)}</td><td>${q(x.median_price_sqm_qar)}</td></tr>`))}</div>
+     <div><h3 style="margin:0 0 8px;font-size:16px">Top districts</h3>${tbl(['District','Deals','Value'],m.top_districts.slice(0,8).map(x=>`<tr><td>${esc(x.name)}</td><td>${x.deals}</td><td>${qm(x.value_qar)}</td></tr>`))}</div>
+   </div>
+   <div class="two" style="align-items:start">
+     <div><h3 style="margin:0 0 8px;font-size:16px">Apartments by district</h3>${ru.by_district.length?tbl(['District','Deals','Median price','Median /m²'],ru.by_district.map(x=>`<tr><td>${esc(x.district)}</td><td>${x.deals}</td><td>${qm(x.median_value_qar)}</td><td>${q(x.median_price_sqm_qar)}</td></tr>`)):'<p class="k">Fewer than 3 deals per district this week.</p>'}</div>
+     <div><h3 style="margin:0 0 8px;font-size:16px">Biggest deals</h3>${tbl(['Property','District','Value'],m.biggest_deals.map(x=>`<tr><td>${esc(x.type)}</td><td>${esc(x.district)}</td><td>${qm(x.value_qar)}</td></tr>`))}</div>
+   </div>
+   <h3 style="margin:6px 0 8px;font-size:16px">Aqarat this week</h3>
+   ${aq.length?`<ul class="open" style="font-size:14px">${aq.map(([d,t,u,k])=>`<li>${fmt(d)} · ${esc(k)}: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul>`:'<p class="note">No new news, announcements, events or rule pages changed on aqarat.gov.qa this week.</p>'}
+   <p class="k" style="margin:18px 0 40px">Generated ${fmt(r.generated)} from official open data. Weekly totals swing a lot; compare with the 4-week average before quoting a trend.</p>`;
+}).catch(()=>{$('mkt').innerHTML='<p class="note">No weekly market data yet.</p>'});
 
 /* standard */
 const STD=[
@@ -233,18 +273,18 @@ fetch('status.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(dat
     const o=[...$('rCat').options].find(o=>o.text===p.category);if(o)$('rCat').value=o.value});
 }).catch(()=>{$('cards').innerHTML='<p class="note">Could not load the status file.</p>'});
 
-/* request: email or WhatsApp to Marketing */
-let via='mail';
-document.querySelectorAll('#reqForm [type=submit]').forEach(b=>b.addEventListener('click',()=>via=b.dataset.via));
+/* request: Ask Claude. GITHUB_NEW_ISSUE is set once the private content-engine repo exists. */
+const GITHUB_NEW_ISSUE='';  // e.g. 'https://github.com/capstonecreatives/content-engine/issues/new'
+if(GITHUB_NEW_ISSUE) $('askHint').textContent='Opens the request on GitHub; Claude starts within a minute.';
 $('reqForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const v=id=>$(id).value.trim();
-  const lines=[`Blog request (Content Engine)`,``,`Topic: ${v('rTopic')}`,`Category: ${v('rCat')}`,`Needed by: ${v('rDate')||'not set'}`,
-    `Search phrase: ${v('rKw')||'—'}`,`Facts / angle: ${v('rNotes')||'—'}`,``,`Requested by: ${v('rName')} (${v('rTeam')})`];
+  const v=id=>$(id).value.trim(), pick=$('rPick').value;
+  const lines=[`/new-blog ${pick?pick+' ('+v('rTopic')+')':v('rTopic')}`,``,`Category: ${v('rCat')}`,`Needed by: ${v('rDate')||'next free slot'}`,
+    `Search phrase: ${v('rKw')||'choose the best EN and AR keywords'}`,`Author: ${v('rAuthor')||'by category'}`,`Length: ${v('rLen')||'standard'}`,
+    `Facts / angle: ${v('rNotes')||'none given'}`,``,`Follow PROCESS.md: 90+ rank-readiness in English and Arabic, own photos first, chart, schema, Contentful draft, update the Content Engine page.`];
   const body=lines.join('\n');
-  if(via==='wa') window.open(`https://wa.me/${MARKETING_WA}?text=${encodeURIComponent(body)}`,'_blank','noopener');
-  else location.href=`mailto:${MARKETING_EMAIL}?subject=${encodeURIComponent('Blog request: '+v('rTopic'))}&body=${encodeURIComponent(body)}`;
-  toast('Request ready to send');
+  if(GITHUB_NEW_ISSUE){ window.open(`${GITHUB_NEW_ISSUE}?labels=new-blog&title=${encodeURIComponent('New blog: '+v('rTopic'))}&body=${encodeURIComponent('@claude '+body)}`,'_blank','noopener'); return; }
+  (navigator.clipboard?.writeText(body)||Promise.reject()).then(()=>toast('Copied. Paste it in your Claude chat'),()=>{prompt('Copy this and paste it in Claude:',body)});
 });
 </script>
 </body></html>
