@@ -52,6 +52,7 @@ button.b.primary{background:var(--navy);color:#fff}
     <div class="row"><label for="b2Ar">Box 2 (Arabic)</label><textarea id="b2Ar" dir="rtl"></textarea></div>
     <div class="btns"><button class="b" id="reset">Reset text</button></div>
     <div class="row"><label for="cap">Instagram caption (Arabic + English)</label><textarea id="cap" style="min-height:190px"></textarea></div>
+    <p class="note" id="capTone"></p>
     <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="capSrc" style="width:auto"> Add a source line (the template caption has none)</label>
     <div class="btns"><button class="b" id="copyCap">Copy caption</button><button class="b" id="regenCap">Rewrite caption</button></div>
     <p class="note" id="srcNote"></p>
@@ -138,14 +139,31 @@ function texts(){const s=shares(),p=pcts(s.v,s.tot),ord=[0,1,2,3].sort((a,b)=>p[
    b2En:`Together, ${CAT[t1].enLow}, ${CAT[t2].enLow} and ${CAT[t3].enLow} represented approximately ${sum3}% of total sales ${val?'value':'activity'} in ${pe}, highlighting the strong concentration of market activity within these three property categories.`,
    b1Ar:`استحوذت ${CAT[t1].arLong} على أكبر حصة من ${val?'إجمالي قيمة المبيعات':'إجمالي معاملات البيع'} في ${pa} بنسبة تقارب ${f(p[t1])}%، تلتها ${CAT[t2].arLong} بنسبة ${f(p[t2])}% و${CAT[t3].arLong} بنسبة ${f(p[t3])}%.`,
    b2Ar:`شكّلت ${CAT[t1].arLong} و${CAT[t2].arLong} و${CAT[t3].arLong} مجتمعةً نحو ${sum3}% من ${val?'إجمالي قيمة المبيعات':'إجمالي معاملات البيع'} في ${pa}، مما يعكس تركّز النشاط العقاري بشكل رئيسي ضمن هذه الفئات الثلاث.`}}
+/* change vs the period before (same length; for Aqarat the previous published week) */
+function trend(){
+  if(S.src==='aqarat'){const ws=(D.aqarat_weekly||[]).filter(w=>w.sales_qar).sort((x,y)=>x.from<y.from?-1:1);const i=ws.findIndex(w=>w.week===S.aq.week);
+    const prev=i>0&&idx(ws[i-1].to)===idx(S.aq.from)-1?ws[i-1]:null;return prev?(S.aq.sales_qar-prev.sales_qar)/prev.sales_qar*100:null}
+  const L=idx(D.last),b=Math.min(S.to,L),len=b-S.from+1;if(len<1)return null;const pa=S.from-(len<=7?7:len),pb=b-(len<=7?7:len);
+  if(pa<0)return null;const sumv=(x,y)=>D.rows.reduce((t,r)=>r[0]>=x&&r[0]<=y?t+r[6]:t,0);const cur=sumv(S.from,b),prev=sumv(pa,pb);
+  return prev?(cur-prev)/prev*100:null}
 function caption(T){T=T||texts();const s=T.s,p=T.p,ord=[0,1,2,3].sort((a,b)=>p[b]-p[a]),t=CAT[ord[0]],u=CAT[ord[1]];
-  const pe=periodLabel('en'),pa=periodLabel('ar'),val=s.metric==='value';
-  const ar1=`تعكس بيانات السوق العقاري في قطر خلال ${pa} استمرار قوة النشاط في الفئات الأكثر تداولًا، حيث تصدّرت ${t.arLong} ${val?'قيمة المبيعات':'معاملات البيع'} تليها ${u.arLong}، مما يؤكد استقرار الطلب وثقة المستثمرين.`;
-  const ar2='ويواصل القطاع إظهار مرونته، مدعومًا بأصول تحافظ على جاذبيتها وتدعم النمو المستدام.';
-  const en1=`Qatar’s real estate market data for ${pe} reflects continued strength across the most actively traded property categories, led by ${t.enLow} followed by ${u.enLow}, reinforcing stable demand and strong investor confidence.`;
-  const en2='The sector continues to demonstrate resilience, supported by high-performing assets that maintain their appeal and contribute to sustainable long-term growth.';
+  const pe=periodLabel('en'),pa=periodLabel('ar'),val=s.metric==='value',ch=trend();
+  const mood=ch==null?'steady':ch>10?'up':ch<-10?'down':'steady';
+  const ar1={up:`تعكس بيانات السوق العقاري في قطر خلال ${pa} زخمًا قويًا في الفئات الأكثر تداولًا، حيث تصدّرت ${t.arLong} ${val?'قيمة المبيعات':'معاملات البيع'} تليها ${u.arLong}، مما يؤكد قوة الطلب وثقة المستثمرين.`,
+    steady:`تعكس بيانات السوق العقاري في قطر خلال ${pa} استمرار النشاط في الفئات الأكثر تداولًا، حيث تصدّرت ${t.arLong} ${val?'قيمة المبيعات':'معاملات البيع'} تليها ${u.arLong}، مما يؤكد استقرار الطلب وثقة المستثمرين.`,
+    down:`شهد السوق العقاري في قطر خلال ${pa} فترة أهدأ من حيث النشاط، فيما بقيت ${t.arLong} و${u.arLong} في صدارة ${val?'قيمة المبيعات':'معاملات البيع'}، مما يعكس تركّز الطلب في الفئات الأكثر تداولًا.`}[mood];
+  const ar2={up:'ويواصل القطاع إظهار مرونته، مدعومًا بأصول تحافظ على جاذبيتها وتدعم النمو المستدام.',
+    steady:'ويواصل القطاع إظهار مرونته، مدعومًا بأصول تحافظ على جاذبيتها وتدعم النمو المستدام.',
+    down:'وتبقى الأسس طويلة الأجل للقطاع متينة، مدعومةً بأصول تحافظ على جاذبيتها لدى المشترين والمستثمرين.'}[mood];
+  const en1={up:`Qatar’s real estate market data for ${pe} shows strong momentum across the most actively traded property categories, led by ${t.enLow} followed by ${u.enLow}, reinforcing healthy demand and investor confidence.`,
+    steady:`Qatar’s real estate market data for ${pe} reflects continued activity across the most actively traded property categories, led by ${t.enLow} followed by ${u.enLow}, reinforcing stable demand and investor confidence.`,
+    down:`Qatar’s real estate market saw a quieter ${(S.to-S.from)<=7?'week':'period'} in ${pe}, with ${t.enLow} and ${u.enLow} still leading ${val?'sales value':'sales transactions'}, showing that demand remains concentrated in the most actively traded categories.`}[mood];
+  const en2={up:'The sector continues to demonstrate resilience, supported by high-performing assets that maintain their appeal and contribute to sustainable long-term growth.',
+    steady:'The sector continues to demonstrate resilience, supported by high-performing assets that maintain their appeal and contribute to sustainable long-term growth.',
+    down:'The market’s long-term fundamentals remain solid, supported by assets that continue to appeal to buyers and investors.'}[mood];
   const src=S.src==='moj'?{en:'Source: Ministry of Justice weekly real estate bulletin',ar:'المصدر: النشرة العقارية الأسبوعية لوزارة العدل'}:{en:'Source: Real Estate Regulatory Authority (Aqarat)',ar:'المصدر: الهيئة العامة لتنظيم القطاع العقاري (عقارات)'};
   const withSrc=$('capSrc')&&$('capSrc').checked;
+  const tone=$('capTone');if(tone)tone.textContent=ch==null?'Tone: steady (no earlier period to compare).':`Tone: ${{up:'strong',steady:'steady',down:'quieter'}[mood]} (value ${ch>0?'+':''}${ch.toFixed(1)}% vs the period before).`;
   return [ar1,ar2].concat(withSrc?[src.ar]:[]).join('\n\n')+'\n\n'+[en1,en2].concat(withSrc?[src.en]:[]).join('\n\n')}
 
 function update(){const T=texts();
