@@ -29,12 +29,13 @@ button.b.primary{background:var(--navy);color:#fff}
 .pv span{font-size:12.5px;color:var(--soft)}
 .note{font-size:12.5px;color:var(--soft);line-height:1.5;margin:0}
 .warn{font-size:12.5px;color:#9a5b00;background:#fff4d6;border-radius:8px;padding:8px 10px;margin:0}
+.embed .back,.embed h1,.embed .sub{display:none}.embed body{background:transparent}.embed .wrap{padding:0;max-width:none}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
 @media(max-width:980px){.wrap{grid-template-columns:1fr}.previews{grid-template-columns:1fr}}
 </style></head><body>
 <div class="wrap">
 <div>
-  <a class="back" href="../app/">← Capstone App</a> · <a class="back" href="../market/">Market Report</a>
+  <a class="back" href="../app/">← Capstone App</a><span class="back"> · </span><a class="back" href="../market/">Market Report</a>
   <h1>Market Post</h1>
   <p class="sub">Instagram carousel in the Capstone market template (Arabic + English, 1080 × 1350), filled from the latest MoJ and Aqarat data. Edit any text before downloading.</p>
   <div class="panel">
@@ -51,7 +52,8 @@ button.b.primary{background:var(--navy);color:#fff}
     <div class="row"><label for="b2Ar">Box 2 (Arabic)</label><textarea id="b2Ar" dir="rtl"></textarea></div>
     <div class="btns"><button class="b" id="reset">Reset text</button></div>
     <div class="row"><label for="cap">Instagram caption (Arabic + English)</label><textarea id="cap" style="min-height:190px"></textarea></div>
-    <div class="btns"><button class="b" id="copyCap">Copy caption</button></div>
+    <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" id="capSrc" style="width:auto"> Add a source line (the template caption has none)</label>
+    <div class="btns"><button class="b" id="copyCap">Copy caption</button><button class="b" id="regenCap">Rewrite caption</button></div>
     <p class="note" id="srcNote"></p>
   </div>
 </div>
@@ -102,7 +104,7 @@ function fmtRange(a,b,lang){const A=new Date(T0+a*DAY),B=new Date(T0+b*DAY),M=la
   const mm=d=>lang==='ar'?M[d.getUTCMonth()]:M[d.getUTCMonth()].slice(0,3);
   if(A.getUTCMonth()===B.getUTCMonth())return `${A.getUTCDate()}–${B.getUTCDate()} ${mm(B)} ${B.getUTCFullYear()}`;
   return `${A.getUTCDate()} ${mm(A)} – ${B.getUTCDate()} ${mm(B)} ${B.getUTCFullYear()}`}
-function periodLabel(lang){const a=S.from,b=S.to,A=new Date(T0+a*DAY),B=new Date(T0+b*DAY);
+function periodLabel(lang){const a=S.from,b=S.src==='moj'?Math.min(S.to,idx(D.last)):S.to,A=new Date(T0+a*DAY),B=new Date(T0+b*DAY);
   const fullMonth=A.getUTCDate()===1&&new Date(T0+(b+1)*DAY).getUTCDate()===1&&A.getUTCMonth()===B.getUTCMonth();
   if(S.period==='ytd')return lang==='ar'?`${B.getUTCFullYear()} حتى ${B.getUTCDate()} ${MAR[B.getUTCMonth()]}`:`${B.getUTCFullYear()} year to date`;
   if(fullMonth)return lang==='ar'?`${MAR[A.getUTCMonth()]} ${A.getUTCFullYear()}`:`${MEN[A.getUTCMonth()]} ${A.getUTCFullYear()}`;
@@ -136,8 +138,15 @@ function texts(){const s=shares(),p=pcts(s.v,s.tot),ord=[0,1,2,3].sort((a,b)=>p[
    b2En:`Together, ${CAT[t1].enLow}, ${CAT[t2].enLow} and ${CAT[t3].enLow} represented approximately ${sum3}% of total sales ${val?'value':'activity'} in ${pe}, highlighting the strong concentration of market activity within these three property categories.`,
    b1Ar:`استحوذت ${CAT[t1].arLong} على أكبر حصة من ${val?'إجمالي قيمة المبيعات':'إجمالي معاملات البيع'} في ${pa} بنسبة تقارب ${f(p[t1])}%، تلتها ${CAT[t2].arLong} بنسبة ${f(p[t2])}% و${CAT[t3].arLong} بنسبة ${f(p[t3])}%.`,
    b2Ar:`شكّلت ${CAT[t1].arLong} و${CAT[t2].arLong} و${CAT[t3].arLong} مجتمعةً نحو ${sum3}% من ${val?'إجمالي قيمة المبيعات':'إجمالي معاملات البيع'} في ${pa}، مما يعكس تركّز النشاط العقاري بشكل رئيسي ضمن هذه الفئات الثلاث.`}}
-function caption(T){const src=S.src==='moj'?{en:'Ministry of Justice weekly real estate bulletin',ar:'النشرة العقارية الأسبوعية لوزارة العدل'}:{en:'Real Estate Regulatory Authority (Aqarat)',ar:'الهيئة العامة لتنظيم القطاع العقاري (عقارات)'};
-  return `${$('b1Ar').value}\n\n${$('b2Ar').value}\n\nالمصدر: ${src.ar}\n\n${$('b1En').value}\n\n${$('b2En').value}\n\nSource: ${src.en}\n\n#QatarRealEstate #DohaRealEstate #CapstoneProperty #عقارات_قطر #كابستون`}
+function caption(T){T=T||texts();const s=T.s,p=T.p,ord=[0,1,2,3].sort((a,b)=>p[b]-p[a]),t=CAT[ord[0]],u=CAT[ord[1]];
+  const pe=periodLabel('en'),pa=periodLabel('ar'),val=s.metric==='value';
+  const ar1=`تعكس بيانات السوق العقاري في قطر خلال ${pa} استمرار قوة النشاط في الفئات الأكثر تداولًا، حيث تصدّرت ${t.arLong} ${val?'قيمة المبيعات':'معاملات البيع'} تليها ${u.arLong}، مما يؤكد استقرار الطلب وثقة المستثمرين.`;
+  const ar2='ويواصل القطاع إظهار مرونته، مدعومًا بأصول تحافظ على جاذبيتها وتدعم النمو المستدام.';
+  const en1=`Qatar’s real estate market data for ${pe} reflects continued strength across the most actively traded property categories, led by ${t.enLow} followed by ${u.enLow}, reinforcing stable demand and strong investor confidence.`;
+  const en2='The sector continues to demonstrate resilience, supported by high-performing assets that maintain their appeal and contribute to sustainable long-term growth.';
+  const src=S.src==='moj'?{en:'Source: Ministry of Justice weekly real estate bulletin',ar:'المصدر: النشرة العقارية الأسبوعية لوزارة العدل'}:{en:'Source: Real Estate Regulatory Authority (Aqarat)',ar:'المصدر: الهيئة العامة لتنظيم القطاع العقاري (عقارات)'};
+  const withSrc=$('capSrc')&&$('capSrc').checked;
+  return [ar1,ar2].concat(withSrc?[src.ar]:[]).join('\n\n')+'\n\n'+[en1,en2].concat(withSrc?[src.en]:[]).join('\n\n')}
 
 function update(){const T=texts();
   if(!S.edited){['hEn','hAr','b1En','b2En','b1Ar','b2Ar'].forEach(k=>$(k).value=T[k])}
@@ -210,20 +219,27 @@ $('src').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('metric').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.metric=b.dataset.v;document.querySelectorAll('#metric button').forEach(x=>x.setAttribute('aria-pressed',x===b));S.edited=false;update()});
 $('period').addEventListener('change',e=>setPeriod(e.target.value));
 ['cf','ct'].forEach(k=>$(k).addEventListener('change',()=>setPeriod('custom')));
-['hEn','hAr','b1En','b2En','b1Ar','b2Ar'].forEach(k=>$(k).addEventListener('input',()=>{S.edited=true;$('cap').value=caption();draw(texts())}));
+['hEn','hAr','b1En','b2En','b1Ar','b2Ar'].forEach(k=>$(k).addEventListener('input',()=>{S.edited=true;draw(texts())}));
 $('reset').onclick=()=>{S.edited=false;update()};
+$('capSrc').onchange=()=>{$('cap').value=caption()};$('regenCap').onclick=()=>{$('cap').value=caption()};
 $('copyCap').onclick=()=>{(navigator.clipboard?.writeText($('cap').value)||Promise.reject()).then(()=>toast('Caption copied'),()=>{$('cap').select();toast('Select and copy the caption')})};
 function dl(id,name){$(id).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()},'image/png')}
 const fname=l=>`capstone-market_${S.src}_${iso(S.from)}_${iso(Math.min(S.to,idx(D.last)))}_${l}.png`;
 $('dlAr').onclick=()=>dl('cvAr',fname('1-ar'));$('dlEn').onclick=()=>dl('cvEn',fname('2-en'));
 
+const EMBED=new URLSearchParams(location.search).has('embed');
+if(EMBED){document.documentElement.classList.add('embed')}
+function postHeight(){if(EMBED)parent.postMessage({type:'market-post-height',h:document.documentElement.scrollHeight},'*')}
+new ResizeObserver(postHeight).observe(document.body);
+window.addEventListener('message',e=>{const m=e.data||{};if(m.type!=='dashboard-period'||!D||S.src!=='moj')return;
+  $('cf').value=m.from;$('ct').value=m.to;S.metric=S.metric||'count';$('period').value='custom';setPeriod('custom')});
 (async function(){
   const F='../brand/assets/fonts/ProximaNova/ProximaNova-';
   await Promise.all([['Regular',400],['Semibold',600],['Extrabold',800]].map(([n,w])=>new FontFace('PN',`url(${F}${n}.otf)`,{weight:String(w)}).load().then(f=>document.fonts.add(f)).catch(()=>{})));
   await Promise.all(['500','700','800'].map(w=>document.fonts.load(`${w} 40px Tajawal`,'عقارات').catch(()=>{})));
   await Promise.all([loadImg('capEn','assets/capstone-en.svg'),loadImg('capAr','assets/capstone-ar.svg'),loadImg('aqarat','assets/aqarat-logo.png'),loadImg('moj','assets/moj-logo.svg')]);
   D=await (await fetch('../market/data.json?t='+Date.now(),{cache:'no-store'})).json();
-  fillPeriods();
+  fillPeriods();if(EMBED)parent.postMessage({type:'market-post-ready'},'*');postHeight();
 })();
 </script>
 </body></html>
