@@ -462,6 +462,19 @@
   #valuation .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
   #valuation .card.svc .d{font-size:clamp(.78rem,1vw,.92rem);line-height:1.55}
   @media (max-width:700px){#valuation .stats{grid-template-columns:1fr 1fr}#valuation .grid2{grid-template-columns:1fr}}
+
+  #people .pstats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;column-gap:clamp(2rem,5vw,5rem);margin-top:1.4rem}
+  #people .pstats .stat .n{font-size:clamp(2rem,3.6vw,3.2rem)}
+  .teams{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1.6rem;max-width:1100px}
+  .team{border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;background:rgba(45,212,191,.05)}
+  html[data-theme=light] .team{background:#fff;box-shadow:0 10px 30px rgba(10,31,60,.06)}
+  .team b{display:block;font-family:'Space Grotesk',sans-serif;font-size:clamp(.85rem,1.1vw,1rem);margin-bottom:.25rem}
+  .team span{font-size:clamp(.72rem,.95vw,.85rem);color:var(--mist);line-height:1.5}
+  html[data-theme=light] .team span{color:#3C4A5A}
+  .leads{display:flex;gap:2.4rem;margin-top:1.4rem;flex-wrap:wrap}
+  .lead b{display:block;font-family:'Space Grotesk',sans-serif;font-size:clamp(.9rem,1.2vw,1.05rem)}
+  .lead span{font-size:clamp(.72rem,.95vw,.85rem);color:var(--teal);letter-spacing:.06em;text-transform:uppercase}
+  @media (max-width:700px){#people .pstats{grid-template-columns:1fr 1fr}.teams{grid-template-columns:1fr 1fr}}
   /* ===== light theme ===== */
   html[data-theme=light]{--navy:#FFFFFF;--navy-deep:#F2F5F9;--teal:#0E8F86;--teal-bright:#0B7A72;--mist:#5C6B7A;--line:rgba(14,143,134,.28);--gold:#9A7A4E}
   html[data-theme=light] body{color:#0A1F3C}
@@ -1130,12 +1143,28 @@
   </div>
 </section>
 
-<!-- MANAGED PORTFOLIO -->
-<section id="portfolio" class="alt" style="padding:6vh 4vw 11vh;justify-content:flex-start;overflow-y:auto">
-  <span class="tool-tag rv">Property Management</span>
-  <h2 class="rv d1">Managed properties portfolio.</h2>
-  <p class="sub rv d2">Buildings under exclusive Capstone management across Doha, Lusail, Al Wakra and The Pearl — 1,200+ units at 97% occupancy.</p>
-  <div class="ptable rv d3"><table><thead><tr><th>Building</th><th>Location</th><th class="num">Units</th></tr></thead><tbody><tr><td>Marina 9 Residences</td><td>Marina District, Lusail City</td><td class="num">145</td></tr><tr><td>Tarfa Residences</td><td>Fox Hills, Lusail City</td><td class="num">39</td></tr><tr><td>DARI Residences</td><td>Old Airport, Doha</td><td class="num">—</td></tr><tr><td>R35</td><td>Al Erkyah City, Lusail</td><td class="num">—</td></tr><tr><td>Msheireb Downtown</td><td>Msheireb, Doha</td><td class="num">—</td></tr><tr><td>BO2 · BO3 · BO4 · BO5</td><td>Bin Omran, Doha</td><td class="num">237</td></tr><tr><td>OA1 · OA2 · OA4 · OA5 · OA6 · OA7</td><td>Old Airport, Doha</td><td class="num">220</td></tr><tr><td>M2 Residences</td><td>Al Mansoura, Doha</td><td class="num">98</td></tr><tr><td>M1</td><td>Al Mansoura, Doha</td><td class="num">94</td></tr><tr><td>BM1</td><td>Bin Mahmoud, Doha</td><td class="num">51</td></tr><tr><td>MZ1</td><td>Muntazah, Doha</td><td class="num">49</td></tr><tr><td>N1 · COM1</td><td>Najma, Doha</td><td class="num">46</td></tr><tr><td>AS1</td><td>Al Sadd, Doha</td><td class="num">35</td></tr><tr><td>AW1</td><td>Al Wakra</td><td class="num">29</td></tr><tr><td>The Pearl Island</td><td>Privately owned units</td><td class="num">200+</td></tr></tbody></table></div>
+<!-- OUR PEOPLE -->
+<section id="people" class="alt" style="justify-content:flex-start;padding-top:7vh;overflow-y:auto">
+  <span class="tool-tag rv">Our People</span>
+  <h2 class="rv d1">Real estate is what we do. Connection is what defines us.</h2>
+  <p class="sub rv d2" style="max-width:760px">Capstone Property’s experienced team brings trusted expertise and a deep understanding of Qatar’s market, keeping your comfort at the heart of it all — dependable support and genuine enthusiasm at every stage of your property journey.</p>
+  <div class="stats rv d2 pstats">
+    <div class="stat"><div class="n"><span data-count="165"></span>+</div><div class="l">employees in Qatar</div></div>
+    <div class="stat"><div class="n"><span data-count="30"></span>+</div><div class="l">licensed sales &amp; leasing agents</div></div>
+    <div class="stat"><div class="n"><span data-count="15"></span></div><div class="l">years in the market, since 2011</div></div>
+  </div>
+  <div class="teams rv d3">
+    <div class="team"><b>Sales</b><span>Project sales management and resale across Doha and Lusail</span></div>
+    <div class="team"><b>Leasing</b><span>Residential and commercial teams in Doha and The Pearl</span></div>
+    <div class="team"><b>Property Management</b><span>1,200+ exclusively managed units at 97% occupancy</span></div>
+    <div class="team"><b>Consultancy &amp; Valuation</b><span>RICS-registered valuers and advisory</span></div>
+    <div class="team"><b>Marketing</b><span>In-house creative, digital and content studio</span></div>
+    <div class="team"><b>Finance &amp; Administration</b><span>Client accounts, compliance and operations</span></div>
+  </div>
+  <div class="leads rv d4">
+    <div class="lead"><b>Anthony Awkar</b><span>Managing Partner</span></div>
+    <div class="lead"><b>Edyta Mroz</b><span>Marketing Director</span></div>
+  </div>
 </section>
 
 <footer class="closing has-bg">
@@ -1177,7 +1206,7 @@
   const n=slides.length;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let DUR=reduce?260:900;
-  const titles=['Cover','Our Chairman','Our services','Consultancy & valuation','Brand ambassador','Handed over projects','Off-plan projects','1,200+ managed units','Managed portfolio','Contact'];
+  const titles=['Cover','Our Chairman','Our services','Consultancy & valuation','Brand ambassador','Handed over projects','Off-plan projects','1,200+ managed units','Our people','Contact'];
 
   root.classList.add('deck-on');
   const FX=['stack','curtain','slide','fade','zoom'], FXN={stack:'Stack',curtain:'Curtain',slide:'Slide',fade:'Fade',zoom:'Zoom'};
