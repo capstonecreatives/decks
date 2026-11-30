@@ -50,6 +50,19 @@ input[type=range]{width:100%;accent-color:var(--teal)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:4px}
 .seg button{border:0;background:transparent;border-radius:9px;padding:9px 8px;font-weight:600;font-size:13.5px;cursor:pointer;color:var(--muted);line-height:1.25}
 #tplSeg{grid-template-columns:repeat(3,1fr)}
+.pk{position:fixed;inset:0;z-index:60;background:rgba(3,14,20,.6);display:flex;align-items:stretch;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px))}
+.pk-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:100%;max-width:1280px;display:flex;flex-direction:column;overflow:hidden}
+.pk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+.pk-bar b{font:600 17px/1.2 "Playfair Display",Georgia,serif;margin-right:6px}
+.pk-bar input[type=text]{flex:1 1 220px;max-width:360px;width:auto}
+.pk-mapwrap{position:relative;flex:1;min-height:320px}
+#pkMap{position:absolute;inset:0;background:#1C2124}
+.pk-cross{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;z-index:500}
+.pk-cross::before,.pk-cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.pk-cross::before{left:22px;top:0;width:2px;height:46px}
+.pk-cross::after{top:22px;left:0;height:2px;width:46px}
+.pk-zoom{position:absolute;right:10px;bottom:10px;z-index:500;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;pointer-events:none}
+.pk-hint{margin:0;padding:10px 14px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
 .seg button small{display:block;font-weight:500;font-size:11.5px;opacity:.8}
 .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
 .seg button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
@@ -109,6 +122,8 @@ canvas#cv.dragging{cursor:grabbing}
   <fieldset>
     <legend id="imgLegend">Aerial view</legend>
     <div id="coordBox">
+      <button type="button" class="btn primary" id="pickMap" style="width:100%;min-height:46px">Pick on the map</button>
+      <p class="hint" style="margin:6px 0 12px">Find the land on the satellite map, centre it and capture the view.</p>
       <div class="f">
         <label class="l" for="coords">Coordinates or Google Maps link</label>
         <input type="text" id="coords" placeholder="25.352676, 51.510598" autocomplete="off">
@@ -116,10 +131,10 @@ canvas#cv.dragging{cursor:grabbing}
       <div class="row2">
         <div class="f">
           <label class="l" for="mz">Map zoom</label>
-          <select id="mz"><option value="18">18 · wide</option><option value="19" selected>19 · close</option><option value="20">20 · closest</option></select>
+          <select id="mz"><option value="17">17 · widest</option><option value="18">18 · wide</option><option value="19" selected>19 · close</option><option value="20">20 · closest</option></select>
         </div>
         <div class="f" style="display:flex;align-items:flex-end">
-          <button type="button" class="btn primary" id="grab" style="width:100%">Grab satellite view</button>
+          <button type="button" class="btn" id="grab" style="width:100%">Grab satellite view</button>
         </div>
       </div>
       <p class="hint" id="gmLink" hidden></p>
@@ -197,6 +212,21 @@ canvas#cv.dragging{cursor:grabbing}
   <div class="cv-wrap"><canvas id="cv" width="1080" height="1350" aria-label="Post preview"></canvas></div>
 </section>
 </main>
+<div class="pk" id="picker" hidden role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+  <div class="pk-box">
+    <div class="pk-bar">
+      <b id="pkTitle">Pick the land on the map</b>
+      <input type="text" id="pkSearch" placeholder="Paste coordinates or a Google Maps link" autocomplete="off" aria-label="Go to coordinates">
+      <button type="button" class="btn" id="pkGo">Go</button>
+      <label class="chk" style="margin:0"><input type="checkbox" id="pkLabels" checked> Labels</label>
+      <span style="flex:1"></span>
+      <button type="button" class="btn" id="pkCancel">Cancel</button>
+      <button type="button" class="btn primary" id="pkUse">Use this view</button>
+    </div>
+    <div class="pk-mapwrap"><div id="pkMap"></div><div class="pk-cross" aria-hidden="true"></div><div class="pk-zoom" id="pkZoom"></div></div>
+    <p class="pk-hint">Drag to move, scroll or pinch to zoom. Click a spot to centre it. The land under the crosshair becomes the centre of your post; labels are only for finding your way and aren’t captured.</p>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <script>
 (function(){
@@ -623,8 +653,11 @@ $("coords").addEventListener("input",()=>{ const c=parseCoords($("coords").value
   if(c){ el.hidden=false; el.innerHTML='Prefer Google’s imagery? <a target="_blank" rel="noopener" href="https://www.google.com/maps/@'+c[0]+','+c[1]+',150m/data=!3m1!1e3">Open these coordinates in Google Maps</a>, screenshot it with labels off and upload it below.'; } else el.hidden=true; });
 function tile(z,x,y){ return new Promise((res,rej)=>{ const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=rej; i.src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"+z+"/"+y+"/"+x; }); }
 async function grab(){
-  const c=parseCoords($("coords").value); if(!c){ toast("Paste coordinates like 25.352676, 51.510598"); return; }
-  const z=Number($("mz").value), n=2**z, size=1800, [lat,lng]=c, sn=Math.sin(lat*Math.PI/180);
+  const c=parseCoords($("coords").value); if(!c){ toast("Paste coordinates like 25.352676, 51.510598, or use Pick on the map"); return; }
+  return grabAt(c[0],c[1],Number($("mz").value));
+}
+async function grabAt(lat,lng,z){
+  const n=2**z, size=1800, sn=Math.sin(lat*Math.PI/180);
   const wx=(lng+180)/360*n*256, wy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n*256, x0=wx-size/2, y0=wy-size/2;
   const btn=$("grab"); btn.disabled=true; btn.textContent="Loading tiles…";
   try{
@@ -640,6 +673,46 @@ async function grab(){
 }
 $("grab").addEventListener("click",grab);
 $("coords").addEventListener("keydown",e=>{ if(e.key==="Enter") grab(); });
+
+/* map picker (Leaflet + Esri World Imagery) */
+const ESRI="https://server.arcgisonline.com/ArcGIS/rest/services/";
+let lmap=null, labelLayers=null, leafletReady=null;
+function loadLeaflet(){
+  if(leafletReady) return leafletReady;
+  leafletReady=new Promise((res,rej)=>{
+    const css=document.createElement("link"); css.rel="stylesheet"; css.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"; document.head.appendChild(css);
+    const js=document.createElement("script"); js.src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; js.onload=()=>res(window.L); js.onerror=()=>{ leafletReady=null; rej(new Error("leaflet")); }; document.head.appendChild(js);
+  });
+  return leafletReady;
+}
+let pickerReturn=null;
+async function openPicker(){
+  pickerReturn=document.activeElement; $("picker").hidden=false; document.body.style.overflow="hidden";
+  let LF; try{ LF=await loadLeaflet(); }catch(e){ toast("Couldn’t load the map · paste coordinates instead"); closePicker(); return; }
+  const c=parseCoords($("coords").value);
+  if(!lmap){
+    lmap=LF.map("pkMap",{zoomControl:true,maxZoom:21,minZoom:3,worldCopyJump:true}).setView(c||[25.4206,51.4900],c?18:14);
+    LF.tileLayer(ESRI+"World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:19,maxZoom:21,attribution:"Imagery © Esri, Maxar"}).addTo(lmap);
+    labelLayers=LF.layerGroup([LF.tileLayer(ESRI+"Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:19,maxZoom:21}),
+                               LF.tileLayer(ESRI+"Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxNativeZoom:19,maxZoom:21})]).addTo(lmap);
+    lmap.on("click",e=>lmap.panTo(e.latlng));
+    const zl=()=>{ $("pkZoom").textContent="Zoom "+Math.round(lmap.getZoom()); }; lmap.on("zoomend",zl); zl();
+  } else if(c){ lmap.setView(c,Math.max(lmap.getZoom(),18)); }
+  setTimeout(()=>{ lmap.invalidateSize(); $("pkSearch").focus(); },60);
+}
+function closePicker(){ $("picker").hidden=true; document.body.style.overflow=""; if(pickerReturn&&pickerReturn.focus) pickerReturn.focus(); }
+$("pickMap").addEventListener("click",openPicker);
+$("pkCancel").addEventListener("click",closePicker);
+$("picker").addEventListener("keydown",e=>{ if(e.key==="Escape") closePicker(); });
+function pkGo(){ const c=parseCoords($("pkSearch").value); if(!c){ toast("Paste coordinates like 25.352676, 51.510598"); return; } if(lmap) lmap.setView(c,18); }
+$("pkGo").addEventListener("click",pkGo);
+$("pkSearch").addEventListener("keydown",e=>{ if(e.key==="Enter") pkGo(); });
+$("pkLabels").addEventListener("change",e=>{ if(!lmap||!labelLayers) return; if(e.target.checked) labelLayers.addTo(lmap); else lmap.removeLayer(labelLayers); });
+$("pkUse").addEventListener("click",()=>{
+  if(!lmap) return; const ce=lmap.getCenter(), z=Math.max(17,Math.min(20,Math.round(lmap.getZoom())));
+  $("coords").value=ce.lat.toFixed(6)+", "+ce.lng.toFixed(6); $("coords").dispatchEvent(new Event("input"));
+  $("mz").value=String(z); closePicker(); grabAt(ce.lat,ce.lng,z);
+});
 
 /* drag on canvas */
 let drag=null;
