@@ -121,6 +121,17 @@ canvas#cv.dragging{cursor:grabbing}
   </fieldset>
   <fieldset>
     <legend id="imgLegend">Aerial view</legend>
+    <div id="pinBox">
+      <div class="f">
+        <label class="l" for="pin">Plot PIN (QMAPE)</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="pin" placeholder="71250009" inputmode="numeric" autocomplete="off" style="flex:1;min-width:0">
+          <a class="btn" id="pinLink" href="https://geoportal.gisqatar.org.qa/qmape/index.html" target="_blank" rel="noopener" aria-disabled="true" style="text-decoration:none;white-space:nowrap">Open in QMAPE</a>
+        </div>
+      </div>
+      <p class="hint" id="pinHint" style="margin-top:-4px">Type the PIN to open that plot in QMAPE with its boundary. Switch QMAPE to Ortho or Satellite imagery, screenshot it and upload it below.</p>
+      <div class="or">or</div>
+    </div>
     <div id="coordBox">
       <button type="button" class="btn primary" id="pickMap" style="width:100%;min-height:46px">Pick on the map</button>
       <p class="hint" style="margin:6px 0 12px">Find the land on the satellite map, centre it and capture the view.</p>
@@ -593,7 +604,7 @@ function syncUI(){
   $("imgLegend").textContent=vec?"Plan background":sat?"Aerial view":"Project photo";
   const poly=st.mode==="poly";
   document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===st.mode)));
-  $("coordBox").hidden=st.tpl!=="sat"; $("rotBox").hidden=!sat||poly; $("resetPlot").hidden=!sat||poly; $("cardChk").hidden=sat;
+  $("coordBox").hidden=st.tpl!=="sat"; $("pinBox").hidden=!sat; $("rotBox").hidden=!sat||poly; $("resetPlot").hidden=!sat||poly; $("cardChk").hidden=sat;
   $("rectBox").hidden=poly; $("polyBox").hidden=!poly;
   $("dropTitle").textContent=vec?"Upload a plan screenshot (optional)":sat?"Upload a Google Maps screenshot":"Upload the project photo";
   $("dropSub").textContent=vec?"QMAPE parcel map or site plan · or drop it here":sat?"Satellite view, labels off · or drop it here":"Aerial render or drone shot · or drop it here";
@@ -702,6 +713,12 @@ async function openPicker(){
 }
 function closePicker(){ $("picker").hidden=true; document.body.style.overflow=""; if(pickerReturn&&pickerReturn.focus) pickerReturn.focus(); }
 $("pickMap").addEventListener("click",openPicker);
+/* QMAPE PIN link */
+function pinURL(){ const v=$("pin").value.replace(/\D/g,""); return v?"https://geoportal.gisqatar.org.qa/qmape/index.html?esearch="+v+"&slayer=6&exprnum=0":""; }
+function syncPin(){ const u=pinURL(), a=$("pinLink"); if(u){ a.href=u; a.removeAttribute("aria-disabled"); a.classList.add("primary"); } else { a.href="https://geoportal.gisqatar.org.qa/qmape/index.html"; a.setAttribute("aria-disabled","true"); a.classList.remove("primary"); } }
+$("pin").addEventListener("input",syncPin);
+$("pin").addEventListener("keydown",e=>{ if(e.key==="Enter"){ const u=pinURL(); if(u) window.open(u,"_blank","noopener"); else toast("Type the plot PIN first"); } });
+$("pinLink").addEventListener("click",e=>{ if(!pinURL()){ e.preventDefault(); toast("Type the plot PIN first"); $("pin").focus(); } });
 $("pkCancel").addEventListener("click",closePicker);
 $("picker").addEventListener("keydown",e=>{ if(e.key==="Escape") closePicker(); });
 function pkGo(){ const c=parseCoords($("pkSearch").value); if(!c){ toast("Paste coordinates like 25.352676, 51.510598"); return; } if(lmap) lmap.setView(c,18); }
