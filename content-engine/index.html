@@ -103,7 +103,7 @@ textarea{min-height:110px;resize:vertical}
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-t="pipeline" aria-selected="true">Pipeline</button>
     <button class="tab" role="tab" data-t="calendar" aria-selected="false">Calendar</button>
-    <button class="tab" role="tab" data-t="request" aria-selected="false">Request a blog</button>
+    <button class="tab" role="tab" data-t="request" aria-selected="false">Ask Claude</button>
     <button class="tab" role="tab" data-t="standard" aria-selected="false">Our standard</button>
   </div>
 
@@ -118,7 +118,7 @@ textarea{min-height:110px;resize:vertical}
   </section>
 
   <section id="t-request" hidden>
-    <p class="note"><b>Ask for a new blog post.</b> Pick a topic from the calendar or describe your own. Marketing reviews each request; the engine then drafts it to the Capstone standard and sends it back for approval.</p>
+    <p class="note"><b>Ask Claude for a new blog post.</b> Pick a topic from the calendar or write your own. Claude runs the full Capstone process (research, English &amp; Arabic, 90+ gate, photos, chart, Contentful draft) and replies with the scores. You give the green light to publish.</p>
     <form class="form" id="reqForm">
       <div class="row"><label for="rPick">Start from the calendar (optional)</label>
         <select id="rPick"><option value="">— New topic —</option></select></div>
@@ -134,12 +134,12 @@ textarea{min-height:110px;resize:vertical}
       <div class="row"><label for="rNotes">Facts, listings or angle to include</label>
         <textarea id="rNotes" placeholder="Listings to feature, prices you know, who the post is for, anything the post must say…"></textarea></div>
       <div class="two">
-        <div class="row"><label for="rName">Your name</label><input id="rName" required></div>
-        <div class="row"><label for="rTeam">Team</label><select id="rTeam"><option>Leasing</option><option>Sales</option><option>Property Management</option><option>Valuation</option><option>Marketing</option><option>Management</option><option>Other</option></select></div>
+        <div class="row"><label for="rAuthor">Author</label><select id="rAuthor"><option value="">By category (default)</option><option>Samer ElBanna</option><option>Adrian Camps</option><option>Samer Okla</option><option>Edyta Mroz</option></select></div>
+        <div class="row"><label for="rLen">Length</label><select id="rLen"><option value="">Standard (1,200–1,800 words)</option><option>Short (about 1,200 words)</option><option>Long (about 1,800 words)</option></select></div>
       </div>
       <div class="actions">
-        <button class="btn primary" type="submit" data-via="mail">Send by email</button>
-        <button class="btn" type="submit" data-via="wa">Send on WhatsApp</button>
+        <button class="btn primary" type="submit" id="askBtn">Ask Claude</button>
+        <span class="hint" id="askHint" style="align-self:center;font-size:12.5px;color:var(--ink-soft)">Copies the request; paste it in your Claude chat.</span>
       </div>
     </form>
   </section>
@@ -233,18 +233,18 @@ fetch('status.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(dat
     const o=[...$('rCat').options].find(o=>o.text===p.category);if(o)$('rCat').value=o.value});
 }).catch(()=>{$('cards').innerHTML='<p class="note">Could not load the status file.</p>'});
 
-/* request: email or WhatsApp to Marketing */
-let via='mail';
-document.querySelectorAll('#reqForm [type=submit]').forEach(b=>b.addEventListener('click',()=>via=b.dataset.via));
+/* request: Ask Claude. GITHUB_NEW_ISSUE is set once the private content-engine repo exists. */
+const GITHUB_NEW_ISSUE='';  // e.g. 'https://github.com/capstonecreatives/content-engine/issues/new'
+if(GITHUB_NEW_ISSUE) $('askHint').textContent='Opens the request on GitHub; Claude starts within a minute.';
 $('reqForm').addEventListener('submit',e=>{
   e.preventDefault();
-  const v=id=>$(id).value.trim();
-  const lines=[`Blog request (Content Engine)`,``,`Topic: ${v('rTopic')}`,`Category: ${v('rCat')}`,`Needed by: ${v('rDate')||'not set'}`,
-    `Search phrase: ${v('rKw')||'—'}`,`Facts / angle: ${v('rNotes')||'—'}`,``,`Requested by: ${v('rName')} (${v('rTeam')})`];
+  const v=id=>$(id).value.trim(), pick=$('rPick').value;
+  const lines=[`/new-blog ${pick?pick+' ('+v('rTopic')+')':v('rTopic')}`,``,`Category: ${v('rCat')}`,`Needed by: ${v('rDate')||'next free slot'}`,
+    `Search phrase: ${v('rKw')||'choose the best EN and AR keywords'}`,`Author: ${v('rAuthor')||'by category'}`,`Length: ${v('rLen')||'standard'}`,
+    `Facts / angle: ${v('rNotes')||'none given'}`,``,`Follow PROCESS.md: 90+ rank-readiness in English and Arabic, own photos first, chart, schema, Contentful draft, update the Content Engine page.`];
   const body=lines.join('\n');
-  if(via==='wa') window.open(`https://wa.me/${MARKETING_WA}?text=${encodeURIComponent(body)}`,'_blank','noopener');
-  else location.href=`mailto:${MARKETING_EMAIL}?subject=${encodeURIComponent('Blog request: '+v('rTopic'))}&body=${encodeURIComponent(body)}`;
-  toast('Request ready to send');
+  if(GITHUB_NEW_ISSUE){ window.open(`${GITHUB_NEW_ISSUE}?labels=new-blog&title=${encodeURIComponent('New blog: '+v('rTopic'))}&body=${encodeURIComponent('@claude '+body)}`,'_blank','noopener'); return; }
+  (navigator.clipboard?.writeText(body)||Promise.reject()).then(()=>toast('Copied. Paste it in your Claude chat'),()=>{prompt('Copy this and paste it in Claude:',body)});
 });
 </script>
 </body></html>
