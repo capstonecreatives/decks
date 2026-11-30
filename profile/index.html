@@ -475,6 +475,17 @@
   .lead b{display:block;font-family:'Space Grotesk',sans-serif;font-size:clamp(.9rem,1.2vw,1.05rem)}
   .lead span{font-size:clamp(.72rem,.95vw,.85rem);color:var(--teal);letter-spacing:.06em;text-transform:uppercase}
   @media (max-width:700px){#people .pstats{grid-template-columns:1fr 1fr}.teams{grid-template-columns:1fr 1fr}}
+
+  .teams.compact{grid-template-columns:repeat(6,1fr);gap:.6rem;margin-top:1.2rem;max-width:none}
+  .teams.compact .team{padding:.7rem .8rem} .teams.compact .team span{display:none}
+  .people{display:grid;grid-template-columns:repeat(8,1fr);gap:.9rem .8rem;margin-top:.9rem}
+  .person{text-align:center}
+  .avatar{width:clamp(56px,6vw,88px);height:clamp(56px,6vw,88px);border-radius:50%;margin:0 auto .5rem;overflow:hidden;background:linear-gradient(135deg,#0A1F3C,#0E8F86);display:flex;align-items:center;justify-content:center;color:#fff!important;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:clamp(.9rem,1.3vw,1.3rem);letter-spacing:.04em}
+  .avatar img{width:100%;height:100%;object-fit:cover;object-position:center top}
+  .person b{display:block;font-size:clamp(.7rem,.9vw,.85rem);line-height:1.2}
+  .person span{display:block;font-size:clamp(.58rem,.72vw,.68rem);color:var(--teal);letter-spacing:.06em;text-transform:uppercase;margin-top:.2rem}
+  #people .sub{display:none} #people h2{margin-bottom:.4rem}
+  @media (max-width:700px){.teams.compact{grid-template-columns:1fr 1fr 1fr}.people{grid-template-columns:repeat(3,1fr)}}
   /* ===== light theme ===== */
   html[data-theme=light]{--navy:#FFFFFF;--navy-deep:#F2F5F9;--teal:#0E8F86;--teal-bright:#0B7A72;--mist:#5C6B7A;--line:rgba(14,143,134,.28);--gold:#9A7A4E}
   html[data-theme=light] body{color:#0A1F3C}
@@ -1153,7 +1164,7 @@
     <div class="stat"><div class="n"><span data-count="30"></span>+</div><div class="l">licensed sales &amp; leasing agents</div></div>
     <div class="stat"><div class="n"><span data-count="15"></span></div><div class="l">years in the market, since 2011</div></div>
   </div>
-  <div class="teams rv d3">
+  <div class="teams rv d3 compact">
     <div class="team"><b>Sales</b><span>Project sales management and resale across Doha and Lusail</span></div>
     <div class="team"><b>Leasing</b><span>Residential and commercial teams in Doha and The Pearl</span></div>
     <div class="team"><b>Property Management</b><span>1,200+ exclusively managed units at 97% occupancy</span></div>
@@ -1161,10 +1172,8 @@
     <div class="team"><b>Marketing</b><span>In-house creative, digital and content studio</span></div>
     <div class="team"><b>Finance &amp; Administration</b><span>Client accounts, compliance and operations</span></div>
   </div>
-  <div class="leads rv d4">
-    <div class="lead"><b>Anthony Awkar</b><span>Managing Partner</span></div>
-    <div class="lead"><b>Edyta Mroz</b><span>Marketing Director</span></div>
-  </div>
+  <h3 class="rv d3" style="margin-top:1.6rem;font-size:clamp(1rem,1.4vw,1.25rem)">Heads of department</h3>
+  <div class="people rv d4"><div class="person" data-name="Anthony Awkar"><div class="avatar"><span>AA</span></div><b>Anthony Awkar</b><span>Managing Partner</span></div><div class="person" data-name="Mohamad Awada"><div class="avatar"><span>MA</span></div><b>Mohamad Awada</b><span>Management Team</span></div><div class="person" data-name="Edyta Mroz"><div class="avatar"><span>EM</span></div><b>Edyta Mroz</b><span>Marketing Director</span></div><div class="person" data-name="Renalyn Dela Pena"><div class="avatar"><span>RP</span></div><b>Renalyn Dela Pena</b><span>Leasing Manager</span></div><div class="person" data-name="Hady Cheikh"><div class="avatar"><span>HC</span></div><b>Hady Cheikh</b><span>Marketing Manager</span></div><div class="person" data-name="Samer Okla"><div class="avatar"><span>SO</span></div><b>Samer Okla</b><span>Management Team</span></div><div class="person" data-name="Samer El Banna"><div class="avatar"><span>SB</span></div><b>Samer El Banna</b><span>Management Team</span></div><div class="person" data-name="Hanan Hafez"><div class="avatar"><span>HH</span></div><b>Hanan Hafez</b><span>Management Team</span></div><div class="person" data-name="Adrian Camps"><div class="avatar"><span>AC</span></div><b>Adrian Camps</b><span>Management Team</span></div><div class="person" data-name="Mohamed Wagdy"><div class="avatar"><span>MW</span></div><b>Mohamed Wagdy</b><span>Management Team</span></div><div class="person" data-name="Jihad Zayek"><div class="avatar"><span>JZ</span></div><b>Jihad Zayek</b><span>Management Team</span></div><div class="person" data-name="Zeina Nour Eldine"><div class="avatar"><span>ZE</span></div><b>Zeina Nour Eldine</b><span>Management Team</span></div><div class="person" data-name="Omar Fawaz"><div class="avatar"><span>OF</span></div><b>Omar Fawaz</b><span>Management Team</span></div><div class="person" data-name="Ramzi Ghribi"><div class="avatar"><span>RG</span></div><b>Ramzi Ghribi</b><span>Management Team</span></div><div class="person" data-name="Khaled Al Khiyami"><div class="avatar"><span>KK</span></div><b>Khaled Al Khiyami</b><span>Management Team</span></div><div class="person" data-name="Haitham Hassan"><div class="avatar"><span>HH</span></div><b>Haitham Hassan</b><span>Management Team</span></div></div>
 </section>
 
 <footer class="closing has-bg">
