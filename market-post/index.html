@@ -1,0 +1,229 @@
+<!doctype html><html lang="en"><head>
+<script src="/decks/auth/gate.js?v=6"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>Market Post — Capstone App</title>
+<link rel="icon" href="../favicon.ico?v=20260924" sizes="256x256" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14181b;--soft:#5b6670;--bg:#f3f4f6;--card:#fff;--line:#dfe3e7;--navy:#003850}
+@media(prefers-color-scheme:dark){:root{--ink:#eef1f3;--soft:#9aa6b0;--bg:#0f1418;--card:#161d23;--line:#26303a;--navy:#5fa8c8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 20px 48px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;align-items:start}
+.back{display:inline-block;margin:0 0 10px;color:var(--soft);text-decoration:none;font-size:14px}.back:hover{color:var(--ink)}
+h1{margin:4px 0 4px;font-size:24px}.sub{color:var(--soft);margin:0 0 16px;font-size:13.5px;line-height:1.5}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:13px}
+.row{display:grid;gap:5px}.row>label{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
+textarea{min-height:92px;resize:vertical;line-height:1.45}textarea[dir=rtl]{font-family:Tajawal,Arial,sans-serif;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-size:13px;background:transparent;color:var(--ink);border:0;padding:8px 6px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button.b{font:inherit;padding:10px 16px;border-radius:999px;border:1px solid var(--navy);background:transparent;color:var(--ink);cursor:pointer;font-weight:600;font-size:13.5px}
+button.b.primary{background:var(--navy);color:#fff}
+.previews{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pv{display:grid;gap:8px}.pv canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 8px 26px rgba(0,0,0,.16);background:#fff}
+.pv span{font-size:12.5px;color:var(--soft)}
+.note{font-size:12.5px;color:var(--soft);line-height:1.5;margin:0}
+.warn{font-size:12.5px;color:#9a5b00;background:#fff4d6;border-radius:8px;padding:8px 10px;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
+@media(max-width:980px){.wrap{grid-template-columns:1fr}.previews{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+<div>
+  <a class="back" href="../app/">← Capstone App</a> · <a class="back" href="../market/">Market Report</a>
+  <h1>Market Post</h1>
+  <p class="sub">Instagram carousel in the Capstone market template (Arabic + English, 1080 × 1350), filled from the latest MoJ and Aqarat data. Edit any text before downloading.</p>
+  <div class="panel">
+    <div class="row"><label>Source</label><div class="seg" id="src"><button data-v="moj" aria-pressed="true">MoJ bulletin</button><button data-v="aqarat" aria-pressed="false">Aqarat weekly</button></div></div>
+    <div class="row"><label for="period">Period</label><select id="period"></select></div>
+    <div class="two" id="customRow" hidden><div class="row"><label for="cf">From</label><input type="date" id="cf"></div><div class="row"><label for="ct">To</label><input type="date" id="ct"></div></div>
+    <div class="row"><label>Share of</label><div class="seg" id="metric"><button data-v="count" aria-pressed="true">Transactions</button><button data-v="value" aria-pressed="false">Sales value</button></div></div>
+    <p class="warn" id="warn" hidden></p>
+    <div class="row"><label for="hEn">Headline (English, 2 lines)</label><textarea id="hEn" rows="2" style="min-height:58px"></textarea></div>
+    <div class="row"><label for="hAr">Headline (Arabic, 2 lines)</label><textarea id="hAr" rows="2" dir="rtl" style="min-height:58px"></textarea></div>
+    <div class="row"><label for="b1En">Box 1 (English)</label><textarea id="b1En"></textarea></div>
+    <div class="row"><label for="b2En">Box 2 (English)</label><textarea id="b2En"></textarea></div>
+    <div class="row"><label for="b1Ar">Box 1 (Arabic)</label><textarea id="b1Ar" dir="rtl"></textarea></div>
+    <div class="row"><label for="b2Ar">Box 2 (Arabic)</label><textarea id="b2Ar" dir="rtl"></textarea></div>
+    <div class="btns"><button class="b" id="reset">Reset text</button></div>
+    <div class="row"><label for="cap">Instagram caption (Arabic + English)</label><textarea id="cap" style="min-height:190px"></textarea></div>
+    <div class="btns"><button class="b" id="copyCap">Copy caption</button></div>
+    <p class="note" id="srcNote"></p>
+  </div>
+</div>
+<div>
+  <div class="btns" style="margin:30px 0 14px"><button class="b primary" id="dlAr">Download slide 1 (Arabic)</button><button class="b primary" id="dlEn">Download slide 2 (English)</button></div>
+  <div class="previews">
+    <div class="pv"><canvas id="cvAr" width="1080" height="1350" aria-label="Arabic slide preview"></canvas><span>Slide 1 · Arabic</span></div>
+    <div class="pv"><canvas id="cvEn" width="1080" height="1350" aria-label="English slide preview"></canvas><span>Slide 2 · English</span></div>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const DAY=864e5,T0=Date.UTC(2026,0,1);
+const iso=n=>new Date(T0+n*DAY).toISOString().slice(0,10);
+const idx=s=>Math.round((Date.parse(s+'T00:00:00Z')-T0)/DAY);
+const sunday=n=>n-new Date(T0+n*DAY).getUTCDay();
+const MEN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MAR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2600)}
+
+/* the four categories of the template */
+const CAT=[{en:'Lands',subj:'Vacant land',enLow:'vacant land',ar:'أراضي',arLong:'الأراضي الفضاء',icon:'land'},
+           {en:'Villas',subj:'Villa',enLow:'villas',ar:'فلل',arLong:'الفلل',icon:'villa'},
+           {en:'Apartments',subj:'Apartment',enLow:'apartments',ar:'شقق',arLong:'الشقق',icon:'tower'},
+           {en:'Others',subj:'Other property',enLow:'other properties',ar:'أخرى',arLong:'العقارات الأخرى',icon:'shop'}];
+// MoJ groups -> template categories
+const GMAP={'Land':0,'Houses':1,'Villas':1,'Apartments':2,'Residential buildings':3,'Commercial & other':3};
+// Aqarat breakdown names -> categories
+const AMAP=n=>/land/i.test(n)?0:/villa/i.test(n)?1:/(residential apartments|^apartments)/i.test(n)?2:3;
+
+let D=null;const S={src:'moj',period:'week',metric:'count',from:0,to:0,edited:false};
+const IMG={};
+function loadImg(k,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=trim(i);r()};i.onerror=()=>r();i.src=src})}
+function trim(img){const c=document.createElement('canvas');c.width=img.naturalWidth||1080;c.height=img.naturalHeight||1080;const x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+  const d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=0,f=0;
+  for(let y=0;y<c.height;y+=2)for(let X=0;X<c.width;X+=2){const i=(y*c.width+X)*4;const bg=d[i]>245&&d[i+1]>245&&d[i+2]>245;if(d[i+3]>20&&!bg){if(X<a)a=X;if(X>e)e=X;if(y<b)b=y;if(y>f)f=y}}
+  if(e<=a)return{img,sx:0,sy:0,sw:c.width,sh:c.height};return{img:c,sx:a,sy:b,sw:e-a+2,sh:f-b+2}}
+
+/* periods */
+function periodsMoj(){const L=idx(D.last),w=sunday(L),B=new Date(T0+L*DAY),y=B.getUTCFullYear(),m=B.getUTCMonth();
+  const lm0=(Date.UTC(y,m-1,1)-T0)/DAY,lm1=(Date.UTC(y,m,0)-T0)/DAY,tm0=(Date.UTC(y,m,1)-T0)/DAY;
+  return[['week',`Latest bulletin week (${fmtRange(w,w+4,'en')})`,w,w+4],['pweek',`Week before (${fmtRange(w-7,w-3,'en')})`,w-7,w-3],
+    ['lmonth',`${MEN[(m+11)%12]} ${m?y:y-1}`,lm0,lm1],['mtd',`${MEN[m]} ${y} so far (to ${B.getUTCDate()} ${MEN[m].slice(0,3)})`,tm0,L],['ytd',`${y} year to date`,0,L],['custom','Custom dates…',null,null]]}
+function aqWeeks(){return(D.aqarat_weekly||[]).filter(w=>w.sales_qar&&w.breakdown&&w.breakdown.length>=3).sort((a,b)=>a.from<b.from?1:-1)}
+function fmtRange(a,b,lang){const A=new Date(T0+a*DAY),B=new Date(T0+b*DAY),M=lang==='ar'?MAR:MEN;
+  const mm=d=>lang==='ar'?M[d.getUTCMonth()]:M[d.getUTCMonth()].slice(0,3);
+  if(A.getUTCMonth()===B.getUTCMonth())return `${A.getUTCDate()}–${B.getUTCDate()} ${mm(B)} ${B.getUTCFullYear()}`;
+  return `${A.getUTCDate()} ${mm(A)} – ${B.getUTCDate()} ${mm(B)} ${B.getUTCFullYear()}`}
+function periodLabel(lang){const a=S.from,b=S.to,A=new Date(T0+a*DAY),B=new Date(T0+b*DAY);
+  const fullMonth=A.getUTCDate()===1&&new Date(T0+(b+1)*DAY).getUTCDate()===1&&A.getUTCMonth()===B.getUTCMonth();
+  if(S.period==='ytd')return lang==='ar'?`${B.getUTCFullYear()} حتى ${B.getUTCDate()} ${MAR[B.getUTCMonth()]}`:`${B.getUTCFullYear()} year to date`;
+  if(fullMonth)return lang==='ar'?`${MAR[A.getUTCMonth()]} ${A.getUTCFullYear()}`:`${MEN[A.getUTCMonth()]} ${A.getUTCFullYear()}`;
+  return fmtRange(a,b,lang)}
+function fillPeriods(){const sel=$('period');
+  if(S.src==='moj'){sel.innerHTML=periodsMoj().map(([k,l])=>`<option value="${k}">${l}</option>`).join('');}
+  else{sel.innerHTML=aqWeeks().map(w=>`<option value="aq${w.week}">Week ${w.week} · ${fmtRange(idx(w.from),idx(w.to),'en')}</option>`).join('')}
+  sel.value=sel.options[0].value;setPeriod(sel.value)}
+function setPeriod(k){S.period=k;$('customRow').hidden=k!=='custom';
+  if(S.src==='moj'){const p=periodsMoj().find(x=>x[0]===k);if(k==='custom'){if(!$('cf').value){$('cf').value=iso(idx(D.last)-29);$('ct').value=D.last}S.from=idx($('cf').value);S.to=idx($('ct').value)}else{S.from=p[2];S.to=p[3]}}
+  else{const w=aqWeeks().find(w=>'aq'+w.week===k);S.from=idx(w.from);S.to=idx(w.to);S.aq=w}
+  S.edited=false;update()}
+
+/* numbers */
+function shares(){
+  if(S.src==='aqarat'){const w=S.aq;const v=[0,0,0,0];w.breakdown.forEach(([n,x])=>v[AMAP(n)]+=x);const named=v.reduce((a,b)=>a+b,0);if(named<w.sales_qar)v[3]+=w.sales_qar-named;
+    const tot=v.reduce((a,b)=>a+b,0);return{v,tot,n:w.transactions,metric:'value'}}
+  const L=idx(D.last),b=Math.min(S.to,L);const rows=D.rows.filter(r=>r[0]>=S.from&&r[0]<=b);
+  const v=[0,0,0,0];rows.forEach(r=>{const c=GMAP[D.groups[D.type_group[r[3]]]];v[c]+=S.metric==='value'?r[6]:1});
+  return{v,tot:v.reduce((a,b)=>a+b,0),n:rows.length,metric:S.metric,partial:S.to>L,covered:b}}
+function pcts(v,tot){const p=v.map(x=>tot?x/tot*100:0);const r=p.map(x=>Math.round(x*10)/10);const diff=Math.round((100-r.reduce((a,b)=>a+b,0))*10)/10;
+  if(tot&&diff){const i=p.indexOf(Math.max(...p));r[i]=Math.round((r[i]+diff)*10)/10}return r}
+
+function texts(){const s=shares(),p=pcts(s.v,s.tot),ord=[0,1,2,3].sort((a,b)=>p[b]-p[a]);const [t1,t2,t3]=ord;
+  const pe=periodLabel('en'),pa=periodLabel('ar'),val=s.metric==='value';const f=x=>x.toFixed(1);const sum3=f(p[t1]+p[t2]+p[t3]);
+  const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  return{s,p,
+   hEn:`SHARE OF SALES ${val?'VALUE':'TRANSACTIONS'}\nBY PROPERTY TYPE – ${pe.toUpperCase()}`,
+   hAr:`حصة ${val?'قيمة المبيعات':'معاملات البيع'}\nحسب نوع العقار - ${pa}`,
+   b1En:`${CAT[t1].subj} transactions accounted for the largest share of total sales ${val?'value':'transactions'} in ${pe} at approximately ${f(p[t1])}%, followed by ${CAT[t2].enLow} at ${f(p[t2])}% and ${CAT[t3].enLow} at ${f(p[t3])}%.`,
+   b2En:`Together, ${CAT[t1].enLow}, ${CAT[t2].enLow} and ${CAT[t3].enLow} represented approximately ${sum3}% of total sales ${val?'value':'activity'} in ${pe}, highlighting the strong concentration of market activity within these three property categories.`,
+   b1Ar:`استحوذت ${CAT[t1].arLong} على أكبر حصة من ${val?'إجمالي قيمة المبيعات':'إجمالي معاملات البيع'} في ${pa} بنسبة تقارب ${f(p[t1])}%، تلتها ${CAT[t2].arLong} بنسبة ${f(p[t2])}% و${CAT[t3].arLong} بنسبة ${f(p[t3])}%.`,
+   b2Ar:`شكّلت ${CAT[t1].arLong} و${CAT[t2].arLong} و${CAT[t3].arLong} مجتمعةً نحو ${sum3}% من ${val?'إجمالي قيمة المبيعات':'إجمالي معاملات البيع'} في ${pa}، مما يعكس تركّز النشاط العقاري بشكل رئيسي ضمن هذه الفئات الثلاث.`}}
+function caption(T){const src=S.src==='moj'?{en:'Ministry of Justice weekly real estate bulletin',ar:'النشرة العقارية الأسبوعية لوزارة العدل'}:{en:'Real Estate Regulatory Authority (Aqarat)',ar:'الهيئة العامة لتنظيم القطاع العقاري (عقارات)'};
+  return `${$('b1Ar').value}\n\n${$('b2Ar').value}\n\nالمصدر: ${src.ar}\n\n${$('b1En').value}\n\n${$('b2En').value}\n\nSource: ${src.en}\n\n#QatarRealEstate #DohaRealEstate #CapstoneProperty #عقارات_قطر #كابستون`}
+
+function update(){const T=texts();
+  if(!S.edited){['hEn','hAr','b1En','b2En','b1Ar','b2Ar'].forEach(k=>$(k).value=T[k])}
+  const w=[];if(T.s.partial)w.push(`The period runs past the latest MoJ bulletin (${D.last}); shares cover ${fmtRange(S.from,T.s.covered,'en')}.`);
+  if(T.s.n!=null&&T.s.n<40&&S.src==='moj')w.push(`Only ${T.s.n} transactions in this period: percentages can swing a lot.`);
+  if(S.src==='aqarat')w.push('Aqarat weekly figures leave out apartments sold as residential units and give value only; "Others" is the remainder of the total.');
+  $('warn').hidden=!w.length;$('warn').textContent=w.join(' ');
+  $('srcNote').innerHTML=S.src==='moj'?`Figures: MoJ weekly bulletin (deal-level open data), ${T.s.n} transactions. Villas = MoJ "House/Residence" and villa types; Others = residential buildings, commercial and other.`:
+    `Figures: Aqarat weekly release (week ${S.aq.week}) as carried by QNA/press: <a href="${S.aq.sources[0]}" target="_blank" rel="noopener">source</a>.`;
+  $('cap').value=caption(T);draw(T)}
+
+/* drawing */
+const NAVY='#133b4b',TEAL_L='#14606a',TEAL_R='#0b3d45',TEAL_T='#1f7680';
+function draw(T){['ar','en'].forEach(lang=>slide($(lang==='ar'?'cvAr':'cvEn'),lang,T))}
+function poly(x,pts){x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath()}
+function wrap(x,text,maxW){const words=text.split(/\s+/);const lines=[];let line='';words.forEach(w=>{const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t});if(line)lines.push(line);return lines}
+function slide(cv,lang,T){const x=cv.getContext('2d');const W=1080,H=1350,ar=lang==='ar';x.clearRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const FB=ar?'800 ':'800 ',fam=ar?'Tajawal, Arial, sans-serif':'PN, Arial, sans-serif';x.direction=ar?'rtl':'ltr';
+  // logos
+  const cap=IMG[ar?'capAr':'capEn'],srcL=IMG[S.src==='moj'?'moj':'aqarat'];
+  const logo=(L,h,xL,y,alignRight)=>{if(!L)return;const w=L.sw*h/L.sh;x.drawImage(L.img,L.sx,L.sy,L.sw,L.sh,alignRight?xL-w:xL,y,w,h)};
+  if(ar){logo(cap,92,1010,62,true);logo(srcL,S.src==='moj'?82:70,70,70,false)}else{logo(cap,88,70,64,false);logo(srcL,S.src==='moj'?82:70,1010,70,true)}
+  // headline
+  x.fillStyle=NAVY;x.textBaseline='alphabetic';x.font=`${FB}${ar?60:52}px ${fam}`;x.textAlign=ar?'right':'left';
+  const hl=$(ar?'hAr':'hEn').value.split('\n');let hs=ar?60:52;x.font=`${FB}${hs}px ${fam}`;while(hs>30&&Math.max(...hl.map(l=>x.measureText(l).width))>940){hs-=2;x.font=`${FB}${hs}px ${fam}`}
+  hl.forEach((l,i)=>x.fillText(l,ar?1010:70,(ar?262:258)+i*Math.round(hs*1.27)));
+  // bars
+  const p=T.p,ord=[0,1,2,3].sort((a,b)=>p[a]-p[b]);
+  ord.forEach((c,i)=>{const cx=300+i*150,base=972-i*74,w=64,h=70+Math.min(4.2,(218-70)/Math.max(...p))*p[c],top=base-h;
+    // plate
+    const pw=w+34;x.save();x.shadowColor='rgba(0,40,60,.10)';x.shadowBlur=18;x.shadowOffsetY=6;poly(x,[[cx-pw,base],[cx,base-pw*.5],[cx+pw,base],[cx,base+pw*.5]]);x.fillStyle='#fff';x.fill();x.restore();
+    poly(x,[[cx-pw,base],[cx,base-pw*.5],[cx+pw,base],[cx,base+pw*.5]]);x.strokeStyle='#cfd6db';x.lineWidth=2.5;x.stroke();
+    poly(x,[[cx-pw+14,base],[cx,base-(pw-14)*.5],[cx+pw-14,base],[cx,base+(pw-14)*.5]]);x.strokeStyle='#e4e9ec';x.lineWidth=1.5;x.stroke();
+    // prism
+    let g=x.createLinearGradient(0,top,0,base);g.addColorStop(0,'#1a6d76');g.addColorStop(1,TEAL_L);poly(x,[[cx-w,top],[cx,top+w*.5],[cx,base+w*.5],[cx-w,base]]);x.fillStyle=g;x.fill();
+    g=x.createLinearGradient(0,top,0,base);g.addColorStop(0,'#0f4a52');g.addColorStop(1,TEAL_R);poly(x,[[cx,top+w*.5],[cx+w,top],[cx+w,base],[cx,base+w*.5]]);x.fillStyle=g;x.fill();
+    poly(x,[[cx-w,top],[cx,top-w*.5],[cx+w,top],[cx,top+w*.5]]);x.fillStyle=TEAL_T;x.fill();
+    icon(x,CAT[c].icon,cx,top);
+    // percentage + leader
+    const label=p[c].toFixed(1)+'%';x.font=`800 58px PN, Arial, sans-serif`;x.direction='ltr';x.textAlign='left';x.fillStyle=NAVY;
+    const lx=cx-w-44,ly=top-112;x.fillText(label,lx,ly);
+    x.save();x.setLineDash([6,7]);x.strokeStyle='#8a979e';x.lineWidth=2;x.beginPath();x.moveTo(lx-6,ly+22);x.lineTo(cx,ly+22);x.lineTo(cx,top-50);x.stroke();x.restore();
+    // category label
+    x.direction=ar?'rtl':'ltr';x.font=`${ar?'700 36px':'600 32px'} ${fam}`;x.fillStyle=NAVY;x.textAlign=ar?'right':'left';
+    x.fillText(CAT[c][ar?'ar':'en'],ar?cx+w+92:cx+w*0.55,base+pw*.5+(ar?50:46))});
+  // boxes
+  const bx=ar?[[560,1012],[70,522]]:[[70,522],[560,1012]],btxt=ar?[$('b1Ar').value,$('b2Ar').value]:[$('b1En').value,$('b2En').value];
+  bx.forEach(([a,b],i)=>{const y=1112;x.strokeStyle='#1d3f4d';x.lineWidth=1.6;x.beginPath();
+    if(ar){x.moveTo(b,y+200);x.lineTo(b,y);x.lineTo(b-(b-a)*0.62,y)}else{x.moveTo(a,y+200);x.lineTo(a,y);x.lineTo(a+(b-a)*0.62,y)}x.stroke();
+    x.fillStyle='#22343d';x.font=`${ar?'500 25px':'400 23px'} ${fam}`;x.textAlign=ar?'right':'left';x.direction=ar?'rtl':'ltr';
+    const lines=wrap(x,btxt[i],(b-a)-44);lines.slice(0,6).forEach((l,j)=>x.fillText(l,ar?b-24:a+24,y+44+j*(ar?36:33)))});
+}
+function icon(x,kind,cx,top){x.save();const s=1;
+  if(kind==='land'){poly(x,[[cx-48,top-6],[cx,top-30],[cx+48,top-6],[cx,top+18]]);x.fillStyle='#7cc35b';x.fill();x.strokeStyle='#4f9a3a';x.lineWidth=2;x.stroke();
+    [[cx-20,top-12],[cx+14,top-18],[cx+2,top]].forEach(([a,b])=>{x.fillStyle='#6b4a2b';x.fillRect(a-2,b-8,4,10);x.beginPath();x.arc(a,b-16,10,0,7);x.fillStyle='#2f7d3a';x.fill()})}
+  if(kind==='villa'){const w=34,h=30,y=top-4;poly(x,[[cx-w,y-h],[cx,y-h+w*.5],[cx,y+w*.5],[cx-w,y]]);x.fillStyle='#f4f6f8';x.fill();poly(x,[[cx,y-h+w*.5],[cx+w,y-h],[cx+w,y],[cx,y+w*.5]]);x.fillStyle='#d9e0e5';x.fill();
+    poly(x,[[cx-w-6,y-h],[cx-6,y-h-26],[cx+w+6,y-h-6],[cx+6,y-h+22]]);x.fillStyle='#24405a';x.fill();
+    x.fillStyle='#3a6ea5';[[cx-24,y-14],[cx-12,y-8]].forEach(([a,b])=>x.fillRect(a,b-10,7,10));x.fillRect(cx+12,y-16,8,11)}
+  if(kind==='tower'){const w=26,h=96,y=top-6;poly(x,[[cx-w,y-h],[cx,y-h+w*.5],[cx,y+w*.5],[cx-w,y]]);x.fillStyle='#f4f6f8';x.fill();poly(x,[[cx,y-h+w*.5],[cx+w,y-h],[cx+w,y],[cx,y+w*.5]]);x.fillStyle='#d4dce2';x.fill();
+    poly(x,[[cx-w,y-h],[cx,y-h-w*.5],[cx+w,y-h],[cx,y-h+w*.5]]);x.fillStyle='#e9eef2';x.fill();
+    x.fillStyle='#3d7bc0';for(let r=0;r<7;r++)for(let c2=0;c2<2;c2++){x.fillRect(cx-w+5+c2*10,y-h+14+r*12+c2*5,6,7);x.fillRect(cx+5+c2*10,y-h+18+r*12-c2*5,6,7)}}
+  if(kind==='shop'){const w=36,h=26,y=top-4;poly(x,[[cx-w,y-h],[cx,y-h+w*.5],[cx,y+w*.5],[cx-w,y]]);x.fillStyle='#f4f6f8';x.fill();poly(x,[[cx,y-h+w*.5],[cx+w,y-h],[cx+w,y],[cx,y+w*.5]]);x.fillStyle='#d9e0e5';x.fill();
+    for(let k=0;k<6;k++){const a=cx-w+k*(w/3),b=a+w/3;poly(x,[[a,y-h-4+(k<3?k*w/6:(6-k)*w/6)],[b,y-h-4+(k<3?(k+1)*w/6:(5-k)*w/6)],[b,y-h+8+(k<3?(k+1)*w/6:(5-k)*w/6)],[a,y-h+8+(k<3?k*w/6:(6-k)*w/6)]]);x.fillStyle=k%2?'#fff':'#3a7cc3';x.fill()}
+    x.fillStyle='#8fb3d6';x.fillRect(cx-28,y-12,14,10);x.fillRect(cx+12,y-14,14,10)}
+  x.restore()}
+
+/* controls */
+$('src').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.src=b.dataset.v;document.querySelectorAll('#src button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('#metric button').forEach(x=>{x.disabled=S.src==='aqarat'});if(S.src==='aqarat'){S.metric='value';document.querySelectorAll('#metric button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==='value'))}fillPeriods()});
+$('metric').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.metric=b.dataset.v;document.querySelectorAll('#metric button').forEach(x=>x.setAttribute('aria-pressed',x===b));S.edited=false;update()});
+$('period').addEventListener('change',e=>setPeriod(e.target.value));
+['cf','ct'].forEach(k=>$(k).addEventListener('change',()=>setPeriod('custom')));
+['hEn','hAr','b1En','b2En','b1Ar','b2Ar'].forEach(k=>$(k).addEventListener('input',()=>{S.edited=true;$('cap').value=caption();draw(texts())}));
+$('reset').onclick=()=>{S.edited=false;update()};
+$('copyCap').onclick=()=>{(navigator.clipboard?.writeText($('cap').value)||Promise.reject()).then(()=>toast('Caption copied'),()=>{$('cap').select();toast('Select and copy the caption')})};
+function dl(id,name){$(id).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()},'image/png')}
+const fname=l=>`capstone-market_${S.src}_${iso(S.from)}_${iso(Math.min(S.to,idx(D.last)))}_${l}.png`;
+$('dlAr').onclick=()=>dl('cvAr',fname('1-ar'));$('dlEn').onclick=()=>dl('cvEn',fname('2-en'));
+
+(async function(){
+  const F='../brand/assets/fonts/ProximaNova/ProximaNova-';
+  await Promise.all([['Regular',400],['Semibold',600],['Extrabold',800]].map(([n,w])=>new FontFace('PN',`url(${F}${n}.otf)`,{weight:String(w)}).load().then(f=>document.fonts.add(f)).catch(()=>{})));
+  await Promise.all(['500','700','800'].map(w=>document.fonts.load(`${w} 40px Tajawal`,'عقارات').catch(()=>{})));
+  await Promise.all([loadImg('capEn','assets/capstone-en.svg'),loadImg('capAr','assets/capstone-ar.svg'),loadImg('aqarat','assets/aqarat-logo.png'),loadImg('moj','assets/moj-logo.svg')]);
+  D=await (await fetch('../market/data.json?t='+Date.now(),{cache:'no-store'})).json();
+  fillPeriods();
+})();
+</script>
+</body></html>
