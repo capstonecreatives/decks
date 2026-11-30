@@ -1,0 +1,343 @@
+<!doctype html><html lang="en"><head>
+<script src="/decks/auth/gate.js?v=6"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>Market Report — Capstone App</title>
+<link rel="icon" href="../favicon.ico?v=20260924" sizes="256x256" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--surface:#ffffff;--panel:#f4f4f2;--ink:#111111;--ink-2:#5f5f5f;--hair:rgba(17,17,17,.12);--grid:rgba(17,17,17,.07);--navy:#003850;--up:#006c10;--down:#b3261e;--cmp:#a8a8a8;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface:#191919;--panel:#222222;--ink:#efefef;--ink-2:#9c9c9c;--hair:rgba(239,239,239,.14);--grid:rgba(239,239,239,.08);--navy:#5fa8c8;--up:#3ccf5a;--down:#ff8a80;--cmp:#5c5c5c;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}}
+:root[data-theme="dark"]{--surface:#191919;--panel:#222222;--ink:#efefef;--ink-2:#9c9c9c;--hair:rgba(239,239,239,.14);--grid:rgba(239,239,239,.08);--navy:#5fa8c8;--up:#3ccf5a;--down:#ff8a80;--cmp:#5c5c5c;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--surface);color:var(--ink);font:14px/1.5 "Archivo",-apple-system,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{border-bottom:1px solid var(--hair)}.top .in{max-width:1200px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.back{color:var(--ink-2);text-decoration:none}.back:hover{color:var(--ink)}
+.icon-btn{background:transparent;color:var(--ink);border:1px solid var(--hair);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 24px 48px}
+.head{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0 0 4px}
+h1{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:36px;line-height:1.1;margin:0 0 6px}
+.sub{color:var(--ink-2);margin:0;max-width:720px}
+.refresh{display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-size:12.5px;color:var(--ink-2)}
+.btn{font:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:10px 18px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.filters{background:var(--surface);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:14px 0;margin:18px 0 4px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.f{display:grid;gap:4px}.f>label{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+input[type=date],select{font:inherit;font-size:13.5px;color:var(--ink);background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:7px 9px;min-height:36px}
+.seg{display:inline-flex;border:1px solid var(--hair);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:13px;background:transparent;color:var(--ink);border:0;padding:8px 11px;cursor:pointer;min-height:36px}
+.seg button+button{border-left:1px solid var(--hair)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.vs{font-size:13px;color:var(--ink-2);align-self:center;padding-bottom:9px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:12.5px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--hair);background:transparent;color:var(--ink);border-radius:999px;padding:6px 10px;cursor:pointer;min-height:32px}
+.chip i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.chip[aria-pressed="false"]{opacity:.45}.chip[aria-pressed="false"] i{background:transparent!important;outline:1.5px solid var(--ink-2)}
+.note{font-size:12.5px;color:var(--ink-2);margin:8px 0 0}
+.summary{border:1px solid var(--hair);border-radius:16px;padding:18px 20px;margin:18px 0}
+.summary h2{font-size:17px;margin:0 0 4px;font-weight:600}
+.headline{font-size:15px;margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.kpi{background:var(--panel);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .c{font-size:12.5px;color:var(--ink-2)}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--ink-2)}
+.d{font-weight:600;white-space:nowrap}
+.card{border:1px solid var(--hair);border-radius:14px;padding:16px 18px 12px;margin-bottom:18px}
+.card h2{font-size:15.5px;margin:0 0 2px;font-weight:600}.card p.n{margin:0 0 10px;font-size:12.5px;color:var(--ink-2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin:0 0 8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cv{position:relative;height:320px}.cv.s{height:300px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+details{margin-top:8px}summary{cursor:pointer;font-size:13px;color:var(--ink-2);padding:4px 0}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:600;padding:7px 8px;border-bottom:1px solid var(--hair);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--hair);font-variant-numeric:tabular-nums}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.total td{font-weight:600;border-top:2px solid var(--hair)}
+td .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:baseline}
+.muted{color:var(--ink-2)}
+.aq{list-style:none;margin:0;padding:0}.aq li{padding:8px 0;border-bottom:1px solid var(--hair);font-size:13.5px}.aq li span{color:var(--ink-2);font-size:12px;margin-right:8px}
+.foot{font-size:12px;color:var(--ink-2);margin-top:22px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media(max-width:820px){.two{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}h1{font-size:28px}.wrap{padding:18px 16px 40px}.top .in{padding:0 16px}.refresh{align-items:flex-start}}
+</style></head><body>
+<header class="top"><div class="in"><a class="back" href="../app/">← Capstone App</a><button class="icon-btn" id="theme" title="Light / dark">◐</button></div></header>
+<div class="wrap">
+<div class="head">
+  <div><p class="eyebrow">Capstone Property · Market data</p>
+  <h1>Qatar property transactions</h1>
+  <p class="sub">Every sale registered with the Ministry of Justice (weekly real estate bulletin), plus Aqarat updates. Pick a period and what to compare it with.</p></div>
+  <div class="refresh"><button class="btn" id="refresh">↻ Get latest data</button><span id="updated">Loading…</span></div>
+</div>
+
+<div class="filters" role="group" aria-label="Period and filters">
+  <div class="f"><label>Quick compare</label><div class="seg" id="quick">
+    <button data-q="week">Latest week vs week before</button><button data-q="month">This month vs last month</button><button data-q="30">Last 30 days vs 30 before</button><button data-q="ytd">Year to date</button></div></div>
+  <div class="f"><label for="from">Period</label><div style="display:flex;gap:6px"><input type="date" id="from" aria-label="Period from"><input type="date" id="to" aria-label="Period to"></div></div>
+  <span class="vs">vs</span>
+  <div class="f"><label for="cmode">Compare with</label><select id="cmode"><option value="prev">Previous period (same length)</option><option value="month">Same dates, previous month</option><option value="custom">Custom period…</option><option value="none">No comparison</option></select></div>
+  <div class="f" id="cdates" hidden><label for="cfrom">Comparison period</label><div style="display:flex;gap:6px"><input type="date" id="cfrom" aria-label="Compare from"><input type="date" id="cto" aria-label="Compare to"></div></div>
+  <div class="f"><label for="muni">Municipality</label><select id="muni"><option value="">All municipalities</option></select></div>
+  <div class="f"><label>Measure</label><div class="seg" id="measure"><button data-m="value" aria-pressed="true">Value</button><button data-m="deals" aria-pressed="false">Deals</button></div></div>
+  <div class="f" style="flex-basis:100%"><label>Property type</label><div class="chips" id="types"></div></div>
+</div>
+<p class="note" id="cover"></p>
+
+<section class="summary" aria-labelledby="sumH">
+  <h2 id="sumH">Summary</h2>
+  <p class="headline" id="headline"></p>
+  <div class="kpis" id="kpis"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <h3 style="margin:0;font-size:15px" id="sumTitle">Transactions by property type</h3>
+    <div class="seg" id="sumBy"><button data-b="type" aria-pressed="true">By type</button><button data-b="muni" aria-pressed="false">By municipality</button></div>
+  </div>
+  <div class="tbl" id="sumTable"></div>
+</section>
+
+<section class="card" id="aqwCard" hidden><h2>Latest week from Aqarat (preliminary)</h2>
+  <p class="n">Aqarat publishes weekly sales indicators a day or two after the week ends, before the MoJ bulletin. They are summaries only (no per-deal data), run Sunday–Saturday and leave out apartments (residential units), so they are shown here separately and are not mixed into the figures above.</p>
+  <div class="kpis" id="aqw" style="margin:0"></div><p class="note" id="aqwSrc"></p></section>
+
+<section class="card" id="cmpCard"><h2 id="cmpTitle">This period vs comparison, by property type</h2><p class="n" id="cmpNote"></p>
+  <div class="legend" id="cmpLegend"></div><div class="cv s"><canvas id="cCmp" aria-label="Period comparison by property type"></canvas></div></section>
+
+<section class="card"><h2 id="wkTitle">Trading by week</h2><p class="n">Bulletin weeks run Sunday to Thursday. Hover a bar for the breakdown.</p>
+  <div class="legend" id="wkLegend"></div><div class="cv"><canvas id="cWeek" aria-label="Weekly trading by property type"></canvas></div>
+  <details><summary>Show as table</summary><div class="tbl" id="tWeek"></div></details></section>
+
+<div class="two">
+<section class="card"><h2>By municipality</h2><p class="n" id="muniNote"></p>
+  <div class="cv s"><canvas id="cMuni" aria-label="Trading by municipality"></canvas></div></section>
+<section class="card"><h2>Apartments: median price per m², by week</h2><p class="n">Residential units, weeks with at least 3 sales.</p>
+  <div class="cv s"><canvas id="cApt" aria-label="Apartment median price per square metre"></canvas></div></section>
+</div>
+
+<div class="two">
+<section class="card"><h2>Top districts</h2><p class="n">By total value in the period, with the comparison.</p><div class="tbl" id="tDist"></div></section>
+<section class="card"><h2>Apartments by district</h2><p class="n">Districts with at least 3 apartment sales.</p><div class="tbl" id="tAptD"></div></section>
+</div>
+
+<section class="card"><h2>Every MoJ property type</h2><p class="n">The ministry's own type names (grouped above).</p><div class="tbl" id="tType"></div></section>
+<section class="card"><h2>Biggest deals</h2><p class="n">The 10 highest-value sales in the period.</p><div class="tbl" id="tBig"></div>
+  <p style="margin:14px 0 4px"><button class="btn ghost" id="csv">Download the period's deals (CSV)</button></p></section>
+<section class="card"><h2>Aqarat updates</h2><p class="n">Latest news and announcements from the Real Estate Regulatory Authority.</p><ul class="aq" id="aq"></ul></section>
+<p class="foot" id="foot"></p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const REPO='capstonecreatives/decks', WORKFLOW='market-data.yml';
+const $=id=>document.getElementById(id);
+const DAY=864e5,T0=Date.UTC(2026,0,1);
+const iso=n=>new Date(T0+n*DAY).toISOString().slice(0,10);
+const idx=s=>Math.round((Date.parse(s+'T00:00:00Z')-T0)/DAY);
+const fmtD=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const fmtR=(a,b)=>{const A=new Date(T0+a*DAY),B=new Date(T0+b*DAY),o={timeZone:'UTC'};
+  if(a===b)return fmtD(iso(a));
+  if(A.getUTCFullYear()===B.getUTCFullYear()&&A.getUTCMonth()===B.getUTCMonth())return `${A.getUTCDate()}–${B.getUTCDate()} ${B.toLocaleDateString('en-GB',{month:'short',year:'numeric',...o})}`;
+  return `${A.toLocaleDateString('en-GB',{day:'numeric',month:'short',...o})} – ${B.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',...o})}`};
+const nf=new Intl.NumberFormat('en-US');
+const qar=v=>v==null?'–':'QAR '+nf.format(Math.round(v));
+const qarM=v=>v==null?'–':v>=1e9?'QAR '+(v/1e9).toFixed(2)+'B':v>=1e6?'QAR '+(v/1e6).toFixed(1)+'M':'QAR '+nf.format(Math.round(v));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const short=m=>m.replace(' Municipality','');
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const sunday=n=>n-new Date(T0+n*DAY).getUTCDay();
+const pct=(a,b)=>b?(a-b)/b*100:null;
+const chg=p=>p==null?'<span class="flat">–</span>':`<span class="d ${Math.abs(p)<0.05?'flat':p>0?'up':'down'}">${p>0?'▲ +':p<0?'▼ ':''}${p.toFixed(1)}%</span>`;
+function toast(t,ms=3200){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),ms)}
+
+/* theme */
+(function(){const b=$('theme');const get=()=>{try{return localStorage.getItem('deck-theme')}catch(e){return null}};
+ const cur=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+ const apply=v=>{if(v)document.documentElement.dataset.theme=v;b.textContent=cur()==='dark'?'☀':'◐'};
+ apply(get());b.onclick=()=>{const v=cur()==='dark'?'light':'dark';apply(v);try{localStorage.setItem('deck-theme',v)}catch(e){};if(window.D)render()}})();
+
+let D=null;
+const S={from:0,to:0,cmode:'prev',cfrom:0,cto:0,muni:'',measure:'value',by:'type',groups:null,quick:null};
+const G=r=>D.type_group[r[3]];
+const sum=a=>a.reduce((x,r)=>x+r[6],0);
+const meas=rs=>S.measure==='value'?sum(rs):rs.length;
+const fmtMeas=v=>S.measure==='value'?qarM(v):nf.format(v)+' deals';
+const COLORS=()=>D.groups.map((_,i)=>css('--s'+(i+1)));
+function filt(a,b){return D.rows.filter(r=>r[0]>=a&&r[0]<=b&&(S.muni===''||r[1]==+S.muni)&&S.groups.has(G(r)))}
+function groupBy(rs,key){const m=new Map();rs.forEach(r=>{const k=key(r);if(!m.has(k))m.set(k,[]);m.get(k).push(r)});return m}
+function table(head,rows,right=[],totalRow){return `<table><thead><tr>${head.map((h,i)=>`<th class="${right.includes(i)?'r':''}">${h}</th>`).join('')}</tr></thead><tbody>${
+  rows.length?rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${right.includes(i)?'r':''}">${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${head.length}" class="muted">No sales in this selection.</td></tr>`}${
+  totalRow?`<tr class="total">${totalRow.map((c,i)=>`<td class="${right.includes(i)?'r':''}">${c}</td>`).join('')}</tr>`:''}</tbody></table>`}
+const lastIdx=()=>idx(D.last);
+
+/* periods */
+function monthBack(a,b){const A=new Date(T0+a*DAY),B=new Date(T0+b*DAY);
+  const fullMonth=A.getUTCDate()===1&&(new Date(Date.UTC(B.getUTCFullYear(),B.getUTCMonth(),B.getUTCDate()+1)).getUTCDate()===1||b>=lastIdx());
+  if(fullMonth&&A.getUTCMonth()===B.getUTCMonth()){const s=Date.UTC(A.getUTCFullYear(),A.getUTCMonth()-1,1),e=Date.UTC(A.getUTCFullYear(),A.getUTCMonth(),0);return[(s-T0)/DAY,(e-T0)/DAY]}
+  const s=Date.UTC(A.getUTCFullYear(),A.getUTCMonth()-1,A.getUTCDate()),e=Date.UTC(B.getUTCFullYear(),B.getUTCMonth()-1,B.getUTCDate());return[Math.round((s-T0)/DAY),Math.round((e-T0)/DAY)]}
+function cmpRange(){if(S.cmode==='none')return null;const len=S.to-S.from+1;
+  if(S.cmode==='prev')return len<=7?[S.from-7,S.to-7]:[S.from-len,S.from-1];if(S.cmode==='month')return monthBack(S.from,S.to);return[S.cfrom,S.cto]}
+/* like for like: when the period runs past the latest bulletin, trim both to the covered number of days */
+function effective(){const L=lastIdx();let a=S.from,b=Math.min(S.to,L);const c=cmpRange();if(!c)return{a,b,c:null,trimmed:false};
+  let [ca,cb]=c;let trimmed=false;
+  if(S.to>L&&b>=a){const covered=b-a+1,full=S.to-S.from+1;if(covered<full){cb=Math.min(cb,ca+covered-1);trimmed=true}}
+  return{a,b,c:[ca,Math.min(cb,L)],trimmed}}
+
+function setQuick(q){const L=lastIdx();S.quick=q;
+  if(q==='week'){const w=sunday(L);S.from=w;S.to=w+4;S.cmode='prev'}
+  else if(q==='month'){const B=new Date(T0+L*DAY);S.from=(Date.UTC(B.getUTCFullYear(),B.getUTCMonth(),1)-T0)/DAY;S.to=(Date.UTC(B.getUTCFullYear(),B.getUTCMonth()+1,0)-T0)/DAY;S.cmode='month'}
+  else if(q==='30'){const today=Math.max(L,idx(new Date().toISOString().slice(0,10)));S.to=today;S.from=today-29;S.cmode='prev'}
+  else if(q==='ytd'){S.from=0;S.to=L;S.cmode='none'}
+  syncInputs();render()}
+function syncInputs(){$('from').value=iso(Math.max(S.from,0));$('to').value=iso(S.to);$('cmode').value=S.cmode;$('cdates').hidden=S.cmode!=='custom';
+  const c=cmpRange();if(c){$('cfrom').value=iso(Math.max(c[0],0));$('cto').value=iso(c[1])}
+  document.querySelectorAll('#quick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===S.quick))}
+
+/* controls */
+$('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setQuick(b.dataset.q)});
+['from','to'].forEach(id=>$(id).addEventListener('change',()=>{S.from=idx($('from').value);S.to=idx($('to').value);if(S.from>S.to)[S.from,S.to]=[S.to,S.from];S.quick=null;syncInputs();render()}));
+$('cmode').addEventListener('change',e=>{const c=cmpRange();S.cmode=e.target.value;if(S.cmode==='custom'&&c){S.cfrom=c[0];S.cto=c[1]}S.quick=null;syncInputs();render()});
+['cfrom','cto'].forEach(id=>$(id).addEventListener('change',()=>{S.cfrom=idx($('cfrom').value);S.cto=idx($('cto').value);if(S.cfrom>S.cto)[S.cfrom,S.cto]=[S.cto,S.cfrom];render()}));
+$('muni').addEventListener('change',e=>{S.muni=e.target.value;render()});
+$('measure').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.measure=b.dataset.m;document.querySelectorAll('#measure button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('sumBy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.by=b.dataset.b;document.querySelectorAll('#sumBy button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()});
+$('types').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const all=new Set(D.groups.map((_,i)=>i));
+  if(b.dataset.g==='all')S.groups=all;else{const g=+b.dataset.g;if(S.groups.size===all.size)S.groups=new Set([g]);else if(S.groups.has(g)){S.groups.delete(g);if(!S.groups.size)S.groups=all}else S.groups.add(g)}render()});
+
+/* charts */
+Chart.defaults.font.family='"Archivo",-apple-system,"Segoe UI",Arial,sans-serif';Chart.defaults.font.size=12;
+const charts={};function mk(id,cfg){charts[id]?.destroy();charts[id]=new Chart($(id),cfg)}
+function opts(h){const ink2=css('--ink-2'),grid=css('--grid');return{responsive:true,maintainAspectRatio:false,animation:false,indexAxis:h?'y':'x',interaction:{mode:'index',intersect:false,axis:h?'y':'x'},
+  plugins:{legend:{display:false},tooltip:{backgroundColor:css('--ink'),titleColor:css('--surface'),bodyColor:css('--surface'),footerColor:css('--surface'),padding:10,cornerRadius:8,boxPadding:4}},
+  scales:{x:{grid:{color:h?grid:'transparent'},border:{display:false},ticks:{color:ink2}},y:{grid:{color:h?'transparent':grid},border:{display:false},ticks:{color:ink2}}}}}
+const axisFmt=v=>S.measure==='value'?(v>=1e9?(v/1e9).toFixed(1)+'B':v>=1e6?(v/1e6).toFixed(0)+'M':nf.format(v)):nf.format(v);
+
+function render(){
+  const C=COLORS(),surf=css('--surface'),L=lastIdx();
+  $('types').innerHTML=D.groups.map((g,i)=>`<button class="chip" data-g="${i}" aria-pressed="${S.groups.has(i)}"><i style="background:${C[i]}"></i>${esc(g)}</button>`).join('')+`<button class="chip" data-g="all" aria-pressed="true">All types</button>`;
+  const E=effective(), rs=filt(E.a,E.b), cs=E.c?filt(E.c[0],E.c[1]):null;
+  const pName=fmtR(E.a,E.b), cName=E.c?fmtR(Math.max(E.c[0],0),E.c[1]):'';
+  const missingC=E.c&&E.c[0]<idx(D.first);
+  const nb=(D.no_bulletin||[]).filter(n=>idx(n.to)>=E.a&&idx(n.from)<=E.b||E.c&&idx(n.to)>=E.c[0]&&idx(n.from)<=E.c[1]);
+  $('cover').innerHTML=`Data: MoJ bulletins from ${fmtD(D.first)} to <b>${fmtD(D.last)}</b> (latest bulletin).`+
+    (S.to>L?` Your period runs past the latest bulletin, so it covers <b>${pName}</b>${E.trimmed?` and the comparison is trimmed to the same number of days (<b>${cName}</b>) so the two are like for like`:''}.`:'')+
+    (missingC?' The comparison period starts before the data does, so changes are not shown.':'')+
+    (nb.length?` ${nb.map(n=>`No bulletin was published for ${fmtR(idx(n.from),idx(n.to))}.`).join(' ')}`:'');
+  const cmpOK=cs&&!missingC;
+
+  // headline + KPIs
+  const dv=pct(sum(rs),cmpOK?sum(cs):0), dd=pct(rs.length,cmpOK?cs.length:0);
+  const scope=(S.muni!==''?short(D.munis[+S.muni])+', ':'')+(S.groups.size===D.groups.length?'all property types':[...S.groups].map(g=>D.groups[g].toLowerCase()).join(', '));
+  $('headline').innerHTML=`<b>${pName}</b>${cmpOK?` vs <b>${cName}</b>`:''} · ${esc(scope)}: <b>${nf.format(rs.length)} transactions</b>${cmpOK?` (${chg(dd)})`:''} worth <b>${qarM(sum(rs))}</b>${cmpOK?` (${chg(dv)})`:''}.`;
+  const apt=a=>a.filter(r=>D.types[r[3]]==='Residential Unit'&&r[5]>0).map(r=>r[5]);
+  const K=[[nf.format(rs.length),'Transactions',cmpOK?nf.format(cs.length):null,cmpOK?pct(rs.length,cs.length):null],
+    [qarM(sum(rs)),'Total value',cmpOK?qarM(sum(cs)):null,cmpOK?pct(sum(rs),sum(cs)):null],
+    [qarM(med(rs.map(r=>r[6]))),'Median deal',cmpOK?qarM(med(cs.map(r=>r[6]))):null,cmpOK?pct(med(rs.map(r=>r[6]))||0,med(cs.map(r=>r[6]))):null],
+    [apt(rs).length?qar(med(apt(rs))):'–','Apartments: median per m²',cmpOK&&apt(cs).length?qar(med(apt(cs))):null,cmpOK?pct(med(apt(rs))||0,med(apt(cs))):null]];
+  $('kpis').innerHTML=K.map(([v,l,c,p])=>`<div class="kpi"><span class="c">${l}</span><b>${v}</b><span class="c">${c!=null?`${chg(p)} vs ${c}`:'&nbsp;'}</span></div>`).join('');
+
+  // summary table by type or municipality
+  const key=S.by==='type'?G:(r=>r[1]), label=S.by==='type'?(k=>`<span class="sw" style="background:${C[k]}"></span>${esc(D.groups[k])}`):(k=>esc(short(D.munis[k])));
+  $('sumTitle').textContent=S.by==='type'?'Transactions by property type':'Transactions by municipality';
+  const a=groupBy(rs,key),b=cs?groupBy(cs,key):new Map();
+  const keys=[...new Set([...a.keys(),...(cmpOK?b.keys():[])])].sort((x,y)=>sum(a.get(y)||[])-sum(a.get(x)||[]));
+  const head=cmpOK?[S.by==='type'?'Type':'Municipality','Transactions',`vs ${cName}`,'Change','Value',`vs ${cName}`,'Change','Median deal','Change','Share of value']
+                  :[S.by==='type'?'Type':'Municipality','Transactions','Value','Median deal','Share of value'];
+  const tot=sum(rs);
+  const row=k=>{const x=a.get(k)||[],y=b.get(k)||[];const share=tot?(sum(x)/tot*100).toFixed(1)+'%':'–';
+    return cmpOK?[label(k),nf.format(x.length),nf.format(y.length),chg(pct(x.length,y.length)),qarM(sum(x)),qarM(sum(y)),chg(pct(sum(x),sum(y))),qarM(med(x.map(r=>r[6]))),chg(pct(med(x.map(r=>r[6]))||0,med(y.map(r=>r[6])))),share]
+                 :[label(k),nf.format(x.length),qarM(sum(x)),qarM(med(x.map(r=>r[6]))),share]};
+  const totRow=cmpOK?['Total',nf.format(rs.length),nf.format(cs.length),chg(pct(rs.length,cs.length)),qarM(sum(rs)),qarM(sum(cs)),chg(pct(sum(rs),sum(cs))),qarM(med(rs.map(r=>r[6]))),chg(pct(med(rs.map(r=>r[6]))||0,med(cs.map(r=>r[6])))),'100%']
+                  :['Total',nf.format(rs.length),qarM(sum(rs)),qarM(med(rs.map(r=>r[6]))),'100%'];
+  $('sumTable').innerHTML=table(head,keys.map(row),cmpOK?[1,2,3,4,5,6,7,8,9]:[1,2,3,4],totRow);
+
+  // comparison chart
+  $('cmpCard').hidden=!cmpOK;
+  if(cmpOK){const gs=D.groups.map((g,i)=>i).filter(i=>S.groups.has(i)&&((a.get(i)||[]).length||(b.get(i)||[]).length));
+    const ga=groupBy(rs,G),gb=groupBy(cs,G);
+    $('cmpTitle').textContent=`${pName} vs ${cName}, by property type`;
+    $('cmpNote').textContent=S.measure==='value'?'Total value of sales in each period.':'Number of sales in each period.';
+    $('cmpLegend').innerHTML=`<span><i style="background:${css('--s1')}"></i>${esc(pName)}</span><span><i style="background:${css('--cmp')}"></i>${esc(cName)}</span>`;
+    const o=opts(true);o.scales.x.ticks.callback=axisFmt;
+    o.plugins.tooltip.callbacks={label:c=>` ${c.dataset.label}: ${fmtMeas(c.raw)}`,footer:i=>{const x=i.find(c=>c.datasetIndex===0)?.raw,y=i.find(c=>c.datasetIndex===1)?.raw;const p=pct(x||0,y);return p==null?'':`Change: ${p>0?'+':''}${p.toFixed(1)}%`}};
+    mk('cCmp',{type:'bar',data:{labels:gs.map(i=>D.groups[i]),datasets:[
+      {label:pName,data:gs.map(i=>meas(ga.get(i)||[])),backgroundColor:css('--s1'),borderRadius:4,borderSkipped:'start',barPercentage:.8,categoryPercentage:.7},
+      {label:cName,data:gs.map(i=>meas(gb.get(i)||[])),backgroundColor:css('--cmp'),borderRadius:4,borderSkipped:'start',barPercentage:.8,categoryPercentage:.7}]},options:o});}
+
+  // weekly stacked
+  const wk=new Map();for(let w=sunday(E.a);w<=Math.max(E.b,S.to);w+=7)wk.set(w,D.groups.map(()=>[]));
+  rs.forEach(r=>{const w=sunday(r[0]);if(wk.has(w))wk.get(w)[G(r)].push(r)});const weeks=[...wk.keys()];
+  const ds=D.groups.map((g,i)=>({label:g,data:weeks.map(w=>meas(wk.get(w)[i])),backgroundColor:C[i],borderColor:surf,borderWidth:{top:2},borderRadius:4,borderSkipped:'start',stack:'s',i})).filter(d=>S.groups.has(d.i));
+  $('wkTitle').textContent=S.measure==='value'?`Trading value by week, ${pName}`:`Transactions by week, ${pName}`;
+  $('wkLegend').innerHTML=ds.map(d=>`<span><i style="background:${d.backgroundColor}"></i>${esc(d.label)}</span>`).join('');
+  const o1=opts(false);o1.scales.x.stacked=o1.scales.y.stacked=true;o1.scales.y.ticks.callback=axisFmt;
+  o1.plugins.tooltip.callbacks={title:i=>'Week of '+fmtD(iso(weeks[i[0].dataIndex])),label:c=>c.raw?` ${c.dataset.label}: ${fmtMeas(c.raw)}`:null,footer:i=>'Total: '+fmtMeas(i.reduce((s,c)=>s+(c.raw||0),0))};
+  mk('cWeek',{type:'bar',data:{labels:weeks.map(w=>new Date(T0+w*DAY).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})),datasets:ds},options:o1});
+  $('tWeek').innerHTML=table(['Week of',...ds.map(d=>esc(d.label)),'Total'],weeks.map((w,j)=>[fmtD(iso(w)),...ds.map(d=>fmtMeas(d.data[j])),fmtMeas(ds.reduce((s,d)=>s+d.data[j],0))]),ds.map((_,i)=>i+1).concat(ds.length+1));
+
+  // municipality chart
+  const byM=[...groupBy(rs,r=>r[1])].sort((x,y)=>meas(y[1])-meas(x[1])),pM=cs?groupBy(cs,r=>r[1]):new Map();
+  const o3=opts(true);o3.scales.x.ticks.callback=axisFmt;o3.interaction={mode:'nearest',intersect:true,axis:'y'};
+  o3.plugins.tooltip.callbacks={label:c=>{const x=byM[c.dataIndex][1],y=pM.get(byM[c.dataIndex][0])||[];return[` ${fmtMeas(c.raw)} (${x.length} sales)`].concat(cmpOK?[` vs ${cName}: ${fmtMeas(meas(y))}`]:[])}};
+  mk('cMuni',{type:'bar',data:{labels:byM.map(([m])=>short(D.munis[m])),datasets:[{data:byM.map(([,x])=>meas(x)),backgroundColor:css('--s1'),borderRadius:4,borderSkipped:'start',barPercentage:.7}]},options:o3});
+  $('muniNote').textContent=S.measure==='value'?'Total value of sales in the period.':'Number of sales in the period.';
+
+  // apartments per m2 by week
+  const aw=[...groupBy(rs.filter(r=>D.types[r[3]]==='Residential Unit'&&r[5]>0),r=>sunday(r[0]))].filter(([,x])=>x.length>=3).sort((x,y)=>x[0]-y[0]);
+  const o4=opts(false);o4.scales.y.ticks.callback=v=>nf.format(v);
+  o4.plugins.tooltip.callbacks={title:i=>'Week of '+fmtD(iso(aw[i[0].dataIndex][0])),label:c=>` Median ${qar(c.raw)} per m² (${aw[c.dataIndex][1].length} sales)`};
+  mk('cApt',{type:'line',data:{labels:aw.map(([w])=>new Date(T0+w*DAY).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})),
+    datasets:[{data:aw.map(([,x])=>Math.round(med(x.map(r=>r[5])))),borderColor:css('--s2'),backgroundColor:css('--s2'),borderWidth:2,pointRadius:4,pointHoverRadius:6,pointBorderColor:surf,pointBorderWidth:2,tension:.25}]},options:o4});
+
+  // tables
+  const pD=cs?groupBy(cs,r=>r[2]):new Map();
+  const byD=[...groupBy(rs,r=>r[2])].sort((x,y)=>sum(y[1])-sum(x[1])).slice(0,15);
+  $('tDist').innerHTML=table(cmpOK?['District','Deals','Value','Change']:['District','Deals','Value','Median deal'],
+    byD.map(([d,x])=>cmpOK?[esc(D.dists[d]),x.length,qarM(sum(x)),chg(pct(sum(x),sum(pD.get(d)||[])))]:[esc(D.dists[d]),x.length,qarM(sum(x)),qarM(med(x.map(r=>r[6])))]),[1,2,3]);
+  const ad=[...groupBy(rs.filter(r=>D.types[r[3]]==='Residential Unit'),r=>r[2])].filter(([,x])=>x.length>=3).sort((x,y)=>y[1].length-x[1].length).slice(0,15);
+  $('tAptD').innerHTML=table(['District','Sales','Median price','Median /m²'],ad.map(([d,x])=>[esc(D.dists[d]),x.length,qarM(med(x.map(r=>r[6]))),qar(med(x.filter(r=>r[5]>0).map(r=>r[5])))]),[1,2,3]);
+  const byT=[...groupBy(rs,r=>r[3])].sort((x,y)=>sum(y[1])-sum(x[1]));
+  $('tType').innerHTML=table(['MoJ type','Group','Deals','Value','Median deal','Median /m²'],byT.map(([t,x])=>[esc(D.types[t]),`<span class="sw" style="background:${C[D.type_group[t]]}"></span>${esc(D.groups[D.type_group[t]])}`,
+    nf.format(x.length),qarM(sum(x)),qarM(med(x.map(r=>r[6]))),qar(med(x.filter(r=>r[5]>0).map(r=>r[5])))]),[2,3,4,5]);
+  const big=[...rs].sort((x,y)=>y[6]-x[6]).slice(0,10);
+  $('tBig').innerHTML=table(['Date','Type','District','Municipality','Area m²','Value'],big.map(r=>[fmtD(iso(r[0])),esc(D.types[r[3]]),esc(D.dists[r[2]]),esc(short(D.munis[r[1]])),nf.format(r[4]),qar(r[6])+(r[7]?' *':'')]),[4,5]);
+  $('csv').onclick=()=>{const L2=[['Date','Municipality','District','Type','Group','Area m2','Price per m2','Value QAR','Estimated'].join(',')]
+    .concat(rs.map(r=>[iso(r[0]),D.munis[r[1]],D.dists[r[2]],D.types[r[3]],D.groups[G(r)],r[4],r[5],r[6],r[7]?'yes':''].map(v=>/[",]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v).join(',')));
+    const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['﻿'+L2.join('\n')],{type:'text/csv'}));el.download=`qatar-property-transactions_${iso(E.a)}_to_${iso(E.b)}.csv`;el.click()};
+}
+
+/* data + refresh */
+function showUpdated(){const g=new Date(D.generated);$('updated').innerHTML=`Data updated ${g.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · latest bulletin ${fmtD(D.last)}`}
+function paintStatic(){
+  $('muni').innerHTML='<option value="">All municipalities</option>'+D.munis.map((m,i)=>`<option value="${i}">${esc(short(m))}</option>`).join('');
+  $('aq').innerHTML=(D.aqarat||[]).map(x=>`<li><span>${fmtD(x.date)} · ${x.lang.toUpperCase()}</span><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`).join('')||'<li class="muted">No items.</li>';
+  $('foot').innerHTML=`Source: <a href="${esc(D.source_url)}" target="_blank" rel="noopener">Ministry of Justice weekly real estate bulletin</a> (open data) and <a href="https://www.aqarat.gov.qa" target="_blank" rel="noopener">Aqarat</a>. `+
+   `Weekly totals match the ministry's published figures. "House" and "Residence" are the same Arabic type (مسكن) and are grouped as Houses. * = value cut off in the source file, estimated as area × price per m². `+
+   `Refreshed automatically on Sunday and Wednesday mornings, or with “Get latest data”. Built by the Capstone Content Engine.`;
+  const W=(D.aqarat_weekly||[]).filter(w=>w.to>D.last).sort((a,b)=>b.from<a.from?-1:1);
+  $('aqwCard').hidden=!W.length;
+  $('aqw').innerHTML=W.slice(0,2).map(w=>`<div class="kpi"><span class="c">Week ${w.week}: ${fmtR(idx(w.from),idx(w.to))}</span><b>${qarM(w.sales_qar)}</b>`+
+    `<span class="c">${w.transactions?nf.format(w.transactions)+' transactions · ':''}${chg(w.change_week_pct)} week on week${w.change_year_pct!=null?' · '+chg(w.change_year_pct)+' vs last year':''}</span>`+
+    (w.breakdown?`<span class="c" style="display:block;margin-top:4px">${w.breakdown.map(([t,v])=>`${esc(t)} ${qarM(v)}`).join(' · ')}</span>`:'')+`</div>`).join('');
+  $('aqwSrc').innerHTML='Sources: '+W.slice(0,2).flatMap(w=>w.sources.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">week ${w.week}${w.sources.length>1?' ('+(i+1)+')':''}</a>`)).join(', ');
+  showUpdated()}
+async function load(first){const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});const d=await r.json();const changed=!D||d.generated!==D.generated;D=d;
+  if(first){S.groups=new Set(D.groups.map((_,i)=>i));paintStatic();setQuick('month')}else if(changed){paintStatic();syncInputs();render()}return changed}
+$('refresh').addEventListener('click',async()=>{
+  window.open(`https://github.com/${REPO}/actions/workflows/${WORKFLOW}`,'_blank','noopener');
+  toast('On GitHub, press “Run workflow”. This page updates by itself when the new data is published (about 2–4 minutes).',7000);
+  const btn=$('refresh');btn.disabled=true;btn.textContent='Waiting for new data…';const start=D.generated;let n=0;
+  const t=setInterval(async()=>{n++;try{await load(false)}catch(e){}if(D.generated!==start){clearInterval(t);btn.disabled=false;btn.textContent='↻ Get latest data';toast('New data loaded: latest bulletin '+fmtD(D.last))}
+    else if(n>=40){clearInterval(t);btn.disabled=false;btn.textContent='↻ Get latest data';toast('No new data yet. The ministry may not have published a new bulletin.')}},30000)});
+load(true).catch(()=>{$('updated').textContent='Could not load the data file.'});
+</script>
+</body></html>

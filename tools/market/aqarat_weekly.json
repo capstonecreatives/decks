@@ -1,0 +1,12 @@
+[
+ {"week": 48, "from": "2026-11-22", "to": "2026-11-28", "sales_qar": 490500000, "transactions": null,
+  "change_week_pct": 21.0, "change_year_pct": -30.2, "breakdown": null,
+  "sources": ["http://thepeninsulaqatar.com/article/29/11/2026/qatar-real-estate-sales-climb-21-to-qr4905-million-aqarat",
+              "https://www.arabianbusiness.com/real-estate/qatar-real-estate-sales-rise-21-to-135m-in-a-week-despite-annual-decline"]},
+ {"week": 47, "from": "2026-11-15", "to": "2026-11-21", "sales_qar": 337100000, "transactions": 105,
+  "change_week_pct": -39.1, "change_year_pct": -53.9,
+  "breakdown": [["Villas", 164700000], ["Vacant land", 123100000], ["Apartment buildings", 22500000], ["Other", 21400000]],
+  "rentals": {"contracts": 432, "value_qar": 4030000},
+  "sources": ["https://www.qatar-tribune.com/article/265803/latest-news/qatars-property-sales-fall-39-in-a-week",
+              "https://www.indexbox.io/blog/qatar-property-sales-drop-391-in-week-47-of-2026/"]}
+]
