@@ -1,0 +1,250 @@
+<!doctype html><html lang="en"><head>
+<script src="/decks/auth/gate.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<title>Content Engine — Capstone App</title>
+<link rel="icon" href="../favicon.ico?v=20260924" sizes="256x256" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Archivo:wght@400;500;600&family=Noto+Kufi+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FFFFFF;--panel:#F4F4F2;--ink:#111111;--ink-soft:#6B6B6B;--hair:rgba(17,17,17,.12);--navy:#003850;--teal:#0E7C86;--amber:#C98B2A;--green:#2E7D4F;--red:#B3261E;--r:12px}
+html[data-theme="dark"]{--paper:#111111;--panel:#1C1C1C;--ink:#F2F2F2;--ink-soft:#9A9A9A;--hair:rgba(242,242,242,.14);--navy:#5FA8C8}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]){--paper:#111111;--panel:#1C1C1C;--ink:#F2F2F2;--ink-soft:#9A9A9A;--hair:rgba(242,242,242,.14);--navy:#5FA8C8}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Archivo",-apple-system,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.container{max-width:1180px;margin:0 auto;padding:0 24px}
+.top{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--hair)}
+.top .container{height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.back{color:var(--ink-soft);text-decoration:none;font-size:14px}.back:hover{color:var(--ink)}
+.theme-btn{font-size:14px;background:transparent;color:inherit;border:1px solid var(--hair);border-radius:6px;padding:4px 9px;cursor:pointer}
+.hero{padding:34px 0 18px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
+h1{font-family:"Fraunces",Georgia,serif;font-weight:400;font-size:40px;line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+.lead{max-width:720px;color:var(--ink-soft);font-size:15.5px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:24px 0 8px}
+.stat{background:var(--panel);border-radius:var(--r);padding:14px 16px}
+.stat b{display:block;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--ink-soft)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--hair);margin:18px 0 22px;padding-bottom:12px}
+.tab{appearance:none;border:1px solid var(--hair);background:var(--paper);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:13.5px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+section[hidden]{display:none}
+.note{background:var(--panel);border-radius:var(--r);padding:12px 16px;color:var(--ink-soft);font-size:13.5px;margin:0 0 18px}
+.note b{color:var(--ink)}
+/* pipeline cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;margin-bottom:40px}
+.card{border:1px solid var(--hair);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:var(--paper)}
+.card img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--panel)}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--ink-soft)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:500;background:var(--panel);color:var(--ink)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.9}
+.pill.ready{color:var(--green)}.pill.needs_input{color:var(--amber)}.pill.live{color:var(--teal)}.pill.missed{color:var(--red)}.pill.upcoming{color:var(--ink-soft)}
+.card h3{margin:0;font-size:17px;line-height:1.3;font-weight:600}
+.ar{font-family:"Noto Kufi Arabic","Archivo",sans-serif;direction:rtl;text-align:right;color:var(--ink-soft);font-size:13.5px;margin:0}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.score{background:var(--panel);border-radius:10px;padding:10px 12px}
+.score .lbl{font-size:11.5px;color:var(--ink-soft);display:flex;justify-content:space-between}
+.score .val{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.bar{height:5px;border-radius:3px;background:var(--hair);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--green)}
+.people{font-size:13px;color:var(--ink-soft)}.people b{color:var(--ink);font-weight:500}
+.open{margin:0;padding-left:18px;font-size:13px;color:var(--ink-soft)}
+.open li{margin:2px 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.btn{font:inherit;font-size:13.5px;font-weight:600;border-radius:999px;padding:9px 16px;border:1px solid var(--navy);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+/* calendar */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{appearance:none;border:1px solid var(--hair);background:var(--paper);color:var(--ink);border-radius:6px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cal{width:100%;border-collapse:collapse;margin-bottom:40px}
+.cal th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--hair)}
+.cal td{padding:11px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+.cal td.d{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.cal .t{font-weight:500}.cal .k{font-size:12px;color:var(--ink-soft)}
+.month{background:var(--panel);font-weight:600;font-size:13px}
+/* request form */
+.form{display:grid;gap:16px;max-width:760px;margin-bottom:40px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row{display:grid;gap:6px}
+.row label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.row .hint{font-size:12.5px;color:var(--ink-soft)}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--hair);border-radius:10px;font:inherit;font-size:14.5px;background:var(--panel);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+/* standard */
+.std{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:40px}
+.std .box{border:1px solid var(--hair);border-radius:14px;padding:16px 18px}
+.std h4{margin:0 0 8px;font-size:15px}
+.std ul{margin:0;padding-left:18px;color:var(--ink-soft);font-size:13.5px}
+.std li{margin:3px 0}
+.pts{float:right;font-size:12px;color:var(--ink-soft);font-weight:500}
+.foot{color:var(--ink-soft);font-size:12px;text-align:center;padding:10px 0 34px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}h1{font-size:32px}.cal .k,.cal th.kc,.cal td.kc{display:none}.container{padding:0 16px}}
+</style></head><body>
+<header class="top"><div class="container">
+  <a class="back" href="../app/">← Capstone App</a>
+  <button class="theme-btn" id="themeBtn" title="Toggle dark mode">◐</button>
+</div></header>
+
+<main class="container">
+  <div class="hero">
+    <p class="eyebrow">Capstone Content Engine</p>
+    <h1>Blog posts, built to our standard</h1>
+    <p class="lead">Bilingual posts (English &amp; Arabic) that score 90+ on rank-readiness, cite official Qatari sources, use our own photos and carry a named author and expert reviewer. Drafts go to Contentful; nothing is published without Marketing's green light.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="pipeline" aria-selected="true">Pipeline</button>
+    <button class="tab" role="tab" data-t="calendar" aria-selected="false">Calendar</button>
+    <button class="tab" role="tab" data-t="request" aria-selected="false">Request a blog</button>
+    <button class="tab" role="tab" data-t="standard" aria-selected="false">Our standard</button>
+  </div>
+
+  <section id="t-pipeline">
+    <p class="note"><b>Drafts waiting for review.</b> Scores are rank-readiness (minimum 90 in both languages). Marketing does the final check and gives the green light; the post is then published in Contentful.</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section id="t-calendar" hidden>
+    <div class="filters" id="filters"></div>
+    <table class="cal"><thead><tr><th>Date</th><th>Post</th><th class="kc">Category</th><th>Status</th></tr></thead><tbody id="calBody"></tbody></table>
+  </section>
+
+  <section id="t-request" hidden>
+    <p class="note"><b>Ask for a new blog post.</b> Pick a topic from the calendar or describe your own. Marketing reviews each request; the engine then drafts it to the Capstone standard and sends it back for approval.</p>
+    <form class="form" id="reqForm">
+      <div class="row"><label for="rPick">Start from the calendar (optional)</label>
+        <select id="rPick"><option value="">— New topic —</option></select></div>
+      <div class="row"><label for="rTopic">Topic or working title</label>
+        <input id="rTopic" required placeholder="e.g. Townhouses for rent in Lusail: prices by district"></div>
+      <div class="two">
+        <div class="row"><label for="rCat">Category</label>
+          <select id="rCat"><option>Rent</option><option>Sales</option><option>Property Management</option><option>Valuation</option><option>Market Insights</option><option>Aqarat Insights</option><option>Legal</option><option>Achievements &amp; Collaborations</option><option>Brand Ambassadors</option></select></div>
+        <div class="row"><label for="rDate">Needed by</label><input id="rDate" type="date"></div>
+      </div>
+      <div class="row"><label for="rKw">Search phrase people use (optional)</label>
+        <input id="rKw" placeholder="e.g. townhouse for rent lusail"><span class="hint">Marketing checks search volume and the Arabic phrase.</span></div>
+      <div class="row"><label for="rNotes">Facts, listings or angle to include</label>
+        <textarea id="rNotes" placeholder="Listings to feature, prices you know, who the post is for, anything the post must say…"></textarea></div>
+      <div class="two">
+        <div class="row"><label for="rName">Your name</label><input id="rName" required></div>
+        <div class="row"><label for="rTeam">Team</label><select id="rTeam"><option>Leasing</option><option>Sales</option><option>Property Management</option><option>Valuation</option><option>Marketing</option><option>Management</option><option>Other</option></select></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="submit" data-via="mail">Send by email</button>
+        <button class="btn" type="submit" data-via="wa">Send on WhatsApp</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="t-standard" hidden>
+    <p class="note"><b>Every post must reach 90/100 in English and in Arabic</b> before it goes to Marketing for the green light. On-page SEO is only 30 of the 100 points.</p>
+    <div class="std" id="std"></div>
+  </section>
+</main>
+<p class="foot" id="foot">Capstone Creatives · Content Engine</p>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  const btn=document.getElementById('themeBtn');
+  const get=()=>{try{return localStorage.getItem('deck-theme')}catch(e){return null}};
+  const store=v=>{try{localStorage.setItem('deck-theme',v)}catch(e){}};
+  const apply=v=>{document.documentElement.dataset.theme=v;btn.textContent=v==='dark'?'☀':'◐'};
+  apply(get()||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));
+  btn.addEventListener('click',()=>{const v=document.documentElement.dataset.theme==='dark'?'light':'dark';apply(v);store(v)});
+})();
+
+const MARKETING_EMAIL='marketing@capstoneproperty.com', MARKETING_WA='97477996919';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABEL={ready:'Ready for green light',needs_input:'Needs input',live:'Live',missed:'Missed',upcoming:'Upcoming'};
+const fmt=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2600)}
+
+/* tabs */
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='t-'+b.dataset.t);
+  try{localStorage.setItem('ce-tab',b.dataset.t)}catch(e){}
+}));
+try{const t=localStorage.getItem('ce-tab');if(t){const b=document.querySelector(`.tab[data-t="${t}"]`);b&&b.click()}}catch(e){}
+
+/* standard */
+const STD=[
+ ['On-page SEO',30,['Exact keyword in title, H1, In short box, a heading and the slug','1,200–1,800 words (EN), FAQ with 5–7 questions','Meta title 30–60 and description 120–155 characters','2–5 official source links; Arabic links the Arabic pages']],
+ ['Named people',11,['Named author with a one-line bio (from our team pages)','Expert reviewer on posts that explain laws','Author approves the byline; reviewer signs off']],
+ ['Trust & freshness',6,['Byline, publish and updated dates match','Every Capstone figure carries a date (e.g. November 2026)','Prices rechecked on live listings before publishing']],
+ ['Links',10,['6+ different internal pages linked','Price-table areas link to their listing searches','No misleading links (a post title never opens a listing page)','Keyword in 2+ headings, all secondary keywords used']],
+ ['Unique assets',10,['An original chart of the post\'s own data (EN + AR)','Hero is Capstone\'s own photo where possible','No photo ever repeated; no people; alt text tells the truth','A number in the In short box (price, fee, deadline)']],
+ ['Editorial review',30,['Matches what searchers actually want (10)','Answers the follow-up questions with real numbers (10)','Keywords read naturally in both languages (5)','Sources, dates and specifics in the text (5)']],
+];
+$('std').innerHTML=STD.map(([h,p,l])=>`<div class="box"><span class="pts">${p} pts</span><h4>${esc(h)}</h4><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+
+/* data */
+fetch('status.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(data=>{
+  const P=data.posts, n=s=>P.filter(p=>p.status===s).length;
+  $('stats').innerHTML=[['live','Live on the website'],['ready','Ready for green light'],['needs_input','Need input'],['missed','Missed dates'],['upcoming','Upcoming']]
+    .map(([k,l])=>`<div class="stat"><b>${n(k)}</b><span>${l}</span></div>`).join('');
+  $('foot').textContent=`Capstone Creatives · Content Engine · data updated ${fmt(data.updated)}`;
+
+  const drafts=P.filter(p=>p.status==='ready'||p.status==='needs_input');
+  $('cards').innerHTML=drafts.length?drafts.map(p=>{
+    const sc=(l,v)=>`<div class="score"><div class="lbl"><span>${l}</span><span>SEO ${p.seo?.[l==='English'?'en':'ar']??'–'}</span></div><div class="val">${v??'–'}<small style="font-size:12px;color:var(--ink-soft);font-weight:400"> /100</small></div><div class="bar"><i style="width:${v||0}%;background:${(v||0)>=data.min_rank?'var(--green)':'var(--amber)'}"></i></div></div>`;
+    return `<article class="card">${p.hero?`<img src="${esc(p.hero)}" alt="">`:''}<div class="body">
+      <div class="meta"><span class="pill ${p.status}">${LABEL[p.status]}</span><span>${esc(p.category)}</span><span>· slot ${fmt(p.date)}</span></div>
+      <h3>${esc(p.title_en)}</h3><p class="ar" lang="ar">${esc(p.title_ar)}</p>
+      <div class="scores">${sc('English',p.rank?.en)}${sc('Arabic',p.rank?.ar)}</div>
+      <div class="people">By <b>${esc(p.author||'Capstone Property')}</b>${p.reviewer?` · reviewed by <b>${esc(p.reviewer)}</b>`:''}</div>
+      ${p.open_items?.length?`<ul class="open">${p.open_items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+      <div class="actions"><button class="btn" disabled title="Available once the Contentful connection is live">Open in Contentful</button>
+      <button class="btn primary" data-gl="${esc(p.title_en)}">Give green light</button></div></div></article>`;
+  }).join(''):'<p class="note">No drafts waiting right now.</p>';
+  document.querySelectorAll('[data-gl]').forEach(b=>b.addEventListener('click',()=>{
+    const msg=`Green light: ${b.dataset.gl}`;
+    (navigator.clipboard?.writeText(msg)||Promise.reject()).then(()=>toast('Copied: paste it in the Claude chat to publish'),()=>toast(msg));
+  }));
+
+  const filters=['all','ready','live','missed','upcoming'];let f='all';
+  const renderCal=()=>{
+    let last='',rows='';
+    P.filter(p=>f==='all'||p.status===f||(f==='ready'&&p.status==='needs_input')).forEach(p=>{
+      const m=new Date(p.date+'T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+      if(m!==last){rows+=`<tr><td class="month" colspan="4">${m}</td></tr>`;last=m}
+      rows+=`<tr><td class="d">${fmt(p.date)}</td><td><div class="t">${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title_en)}</a>`:esc(p.title_en)}</div><div class="ar" lang="ar">${esc(p.title_ar)}</div></td><td class="kc">${esc(p.category)}</td><td><span class="pill ${p.status}">${LABEL[p.status]}</span></td></tr>`;
+    });
+    $('calBody').innerHTML=rows||'<tr><td colspan="4">Nothing here.</td></tr>';
+  };
+  $('filters').innerHTML=filters.map(k=>`<button class="chip${k===f?' on':''}" data-f="${k}">${k==='all'?'All':LABEL[k]}</button>`).join('');
+  $('filters').addEventListener('click',e=>{const k=e.target.dataset.f;if(!k)return;f=k;$('filters').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.f===k));renderCal()});
+  renderCal();
+
+  $('rPick').insertAdjacentHTML('beforeend',P.filter(p=>p.status==='upcoming'||p.status==='missed')
+    .map(p=>`<option value="${esc(p.date)}">${fmt(p.date)} · ${esc(p.title_en)}</option>`).join(''));
+  $('rPick').addEventListener('change',e=>{const p=P.find(x=>x.date===e.target.value);if(!p)return;
+    $('rTopic').value=p.title_en;$('rKw').value=p.keyword||'';$('rDate').value=p.date>=new Date().toISOString().slice(0,10)?p.date:'';
+    const o=[...$('rCat').options].find(o=>o.text===p.category);if(o)$('rCat').value=o.value});
+}).catch(()=>{$('cards').innerHTML='<p class="note">Could not load the status file.</p>'});
+
+/* request: email or WhatsApp to Marketing */
+let via='mail';
+document.querySelectorAll('#reqForm [type=submit]').forEach(b=>b.addEventListener('click',()=>via=b.dataset.via));
+$('reqForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=id=>$(id).value.trim();
+  const lines=[`Blog request (Content Engine)`,``,`Topic: ${v('rTopic')}`,`Category: ${v('rCat')}`,`Needed by: ${v('rDate')||'not set'}`,
+    `Search phrase: ${v('rKw')||'—'}`,`Facts / angle: ${v('rNotes')||'—'}`,``,`Requested by: ${v('rName')} (${v('rTeam')})`];
+  const body=lines.join('\n');
+  if(via==='wa') window.open(`https://wa.me/${MARKETING_WA}?text=${encodeURIComponent(body)}`,'_blank','noopener');
+  else location.href=`mailto:${MARKETING_EMAIL}?subject=${encodeURIComponent('Blog request: '+v('rTopic'))}&body=${encodeURIComponent(body)}`;
+  toast('Request ready to send');
+});
+</script>
+</body></html>
