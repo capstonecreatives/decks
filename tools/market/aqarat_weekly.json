@@ -277,7 +277,7 @@
   "sources": [
    "https://al-sharq.com/article/26/10/2026/8138-مليون-ريال-مبيعات-العقارات-محلياً"
   ],
-  "note": "Single source (Al Sharq)"
+  "note": "Not carried by QNA (English or Arabic); figures from Al Sharq only, so no % changes or mortgages"
  },
  {
   "week": 44,
@@ -341,17 +341,30 @@
    [
     "Residential apartments",
     65900000
+   ],
+   [
+    "Other types",
+    22900000
    ]
   ],
-  "top_municipality": null,
-  "mortgages": null,
+  "top_municipality": [
+   "Umm Salal",
+   146400000
+  ],
+  "mortgages": {
+   "count": 35,
+   "value_qar": 405000000
+  },
   "rentals": {
    "contracts": 818,
    "value_qar": 7420000
   },
   "sources": [
-   "https://al-sharq.com/article/08/11/2026/عقارات-انخفاض-قيمة-المبيعات-العقارية-الأسبوع-الماضي"
-  ]
+   "https://al-sharq.com/article/08/11/2026/عقارات-انخفاض-قيمة-المبيعات-العقارية-الأسبوع-الماضي",
+   "https://qna.org.qa/ar-QA/News-Area/News/2026-11/8/عقارات-انخفاض-قيمة-المبيعات-العقارية-الاسبوع-الماضي"
+  ],
+  "change_week_pct": -65.0,
+  "change_year_pct": 51.6
  },
  {
   "week": 46,
@@ -360,7 +373,7 @@
   "sales_qar": null,
   "transactions": null,
   "sources": [],
-  "note": "Not published / not found"
+  "note": "No Aqarat release found for this week (QNA English and Arabic, and the press); the MoJ bulletin covers it"
  },
  {
   "week": 47,

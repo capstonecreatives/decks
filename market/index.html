@@ -94,6 +94,11 @@ td.r,th.r{text-align:right;white-space:nowrap}
 tr.total td{font-weight:700;border-top:2px solid var(--hair)}
 td .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:baseline}
 .muted{color:var(--ink-2)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:6px}
+.cat{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:13px}
+.cat h3{font-size:14px;margin:0 0 2px;display:flex;gap:7px;align-items:center}.cat h3 i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cat .tot{color:var(--ink-2);font-size:12px;margin:0 0 6px}
+.cat ul{margin:0;padding:0;list-style:none}.cat li{display:flex;justify-content:space-between;gap:8px;padding:2px 0;color:var(--ink-2)}.cat li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
 .aq{list-style:none;margin:0;padding:0}.aq li{padding:8px 0;border-bottom:1px solid var(--hair);font-size:14px}.aq li span{color:var(--ink-2);font-size:12px;margin-right:8px}
 .foot{font-size:12.5px;color:var(--ink-2);margin-top:22px;line-height:1.6;border-top:1px solid var(--hair);padding-top:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:90vw;text-align:center}
@@ -151,6 +156,10 @@ td .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:
   <details><summary>Show full comparison (both periods, median deal)</summary><div class="tbl" id="sumFull"></div></details>
 </section>
 
+<section class="card" id="catCard"><div class="ch"><h2>What each category includes</h2><span class="src moj"><i></i>MoJ</span></div>
+  <p class="n">The ministry registers many property type names; the dashboard groups them into five categories. Houses (“House”, “Residence”, مسكن) count as villas. Numbers are deals in the selected period.</p>
+  <div class="cats" id="cats"></div></section>
+
 <section class="card" id="cmpCard"><div class="ch"><h2 id="cmpTitle">This period vs comparison, by property type</h2><span class="src moj"><i></i>MoJ</span></div><p class="n" id="cmpNote"></p>
   <div class="legend" id="cmpLegend"></div><div class="cv s"><canvas id="cCmp" aria-label="Period comparison by property type"></canvas></div></section>
 
@@ -196,7 +205,10 @@ td .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:
   <div class="cv s"><canvas id="cAqs" aria-label="Aqarat weekly sales"></canvas></div></section>
 <section class="card"><div class="ch"><h2>What sold, by week</h2><span class="src aq"><i></i>Aqarat weekly release</span></div>
   <p class="n">Sales value by property type, as Aqarat itemises it. “Not itemised” is the part of the week's total that the release doesn't break down.</p>
-  <div class="legend" id="aqsTypeLegend"></div><div class="cv"><canvas id="cAqsType" aria-label="Aqarat weekly sales value by property type"></canvas></div></section>
+  <div class="legend" id="aqsTypeLegend"></div><div class="cv"><canvas id="cAqsType" aria-label="Aqarat weekly sales value by property type"></canvas></div>
+  <details><summary>Show as table</summary><div class="tbl" id="tAqsType"></div></details>
+  <h3 style="font-size:15px;margin:16px 0 2px">What each category includes</h3><p class="n">Aqarat's own type names in its releases, and the category each one is counted in. Values are for the selected period.</p>
+  <div class="cats" id="aqCats"></div></section>
 <section class="card"><div class="ch"><h2>Every week, with mortgages</h2><span class="src aq"><i></i>Aqarat weekly release</span></div>
   <p class="n">Weeks in the selected period. Changes are as Aqarat published them. Mortgages are the mortgage contracts registered that week.</p>
   <div class="tbl" id="tAqs"></div></section>
@@ -403,6 +415,11 @@ function render(){
   const bigD=[...rs].sort((x,y)=>y[6]-x[6])[0];if(bigD)T.push(`Largest single sale: ${qarM(bigD[6])}, ${esc(D.types[bigD[3]].toLowerCase())} in ${esc(D.dists[bigD[2]])}.`);
   $('take').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
 
+  // what each category includes (MoJ type names, deals in the period)
+  const tg=groupBy(rs,r=>r[3]);
+  $('cats').innerHTML=D.groups.map((g,i)=>{const ts=[...tg].filter(([t])=>D.type_group[t]===i).sort((a,b)=>b[1].length-a[1].length);const n=ts.reduce((t,[,x])=>t+x.length,0);
+    return `<div class="cat"><h3><i style="background:${C[i]}"></i>${esc(g)}</h3><p class="tot">${nf.format(n)} deals · ${ts.length} type name${ts.length===1?'':'s'}</p><ul>`+
+      (ts.length?ts.slice(0,8).map(([t,x])=>`<li><span>${esc(D.types[t])}</span><span>${nf.format(x.length)}</span></li>`).join('')+(ts.length>8?`<li><span>and ${ts.length-8} more</span><span>${nf.format(ts.slice(8).reduce((t,[,x])=>t+x.length,0))}</span></li>`:''):'<li><span>No deals in this period</span></li>')+'</ul></div>'}).join('');
   // comparison chart
   $('cmpCard').hidden=!cmpOK;
   if(cmpOK){const gs=D.groups.map((g,i)=>i).filter(i=>S.groups.has(i)&&((a.get(i)||[]).length||(b.get(i)||[]).length));
@@ -611,6 +628,14 @@ function renderAqSales(){
   o2.plugins.tooltip.callbacks={title:i=>{const w=W[i[0].dataIndex];return `Week ${w.week}: ${fmtR(idx(w.from),idx(w.to))}`},label:c=>c.raw?` ${c.dataset.label}: ${qarM(c.raw)}`:null,
     footer:i=>{const w=W[i[0].dataIndex];return w.sales_qar?'Total: '+ap(w):'Not published'}};
   mk('cAqsType',{type:'bar',data:{labels:W.map(wkLabel),datasets:ds},options:o2});
+  $('tAqsType').innerHTML=table(['Week','Dates',...ds.map(d=>esc(d.label)),'Total'],W.slice().reverse().map(w=>{const j=W.indexOf(w);
+    return w.sales_qar?[w.week,fmtR(idx(w.from),idx(w.to)),...ds.map(d=>d.data[j]?qarM(d.data[j]):'–'),ap(w)]:[w.week,fmtR(idx(w.from),idx(w.to)),...ds.map(()=>'–'),'<span class="muted">not published</span>']}),ds.map((_,i)=>i+2).concat(ds.length+2),
+    P.length>1?['Total','',...ds.map(d=>{const v=d.data.reduce((t,x)=>t+(x||0),0);return v?qarM(v):'–'}),(approx?'≈ ':'')+qarM(sv(P))]:null);
+  const lab2=new Map();P.forEach(w=>(w.breakdown||[]).forEach(([n,v])=>{const k=n.trim();const o=lab2.get(k)||{v:0,w:0};o.v+=v;o.w++;lab2.set(k,o)}));
+  $('aqCats').innerHTML=order.map(g=>{const ls=[...lab2].filter(([n])=>AQTYPE(n)===g).sort((a,b)=>b[1].v-a[1].v);const tot=ls.reduce((t,[,o])=>t+o.v,0);
+    return `<div class="cat"><h3><i style="background:${Cl[g]}"></i>${esc(AQTYPES[g])}</h3><p class="tot">${tot?qarM(tot)+' itemised':'Nothing itemised in this period'}</p><ul>`+
+      ls.map(([n,o])=>`<li><span>“${esc(n)}”</span><span>${qarM(o.v)}</span></li>`).join('')+'</ul></div>'}).join('')+
+    `<div class="cat"><h3><i style="background:${css('--cmp')}"></i>Not itemised</h3><p class="tot">The part of a week's total the release doesn't break down by type.</p></div>`;
   const src=w=>(w.sources||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(' ');
   $('tAqs').innerHTML=table(['Week','Dates','Value','Week on week','vs last year','Deals','Mortgages','Mortgage value','Source'],
     W.slice().reverse().map(w=>w.sales_qar?[w.week,fmtR(idx(w.from),idx(w.to)),ap(w),w.change_week_pct!=null?chg(w.change_week_pct):'–',w.change_year_pct!=null?chg(w.change_year_pct):'–',
