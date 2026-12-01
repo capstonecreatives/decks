@@ -85,7 +85,7 @@ const CAT=[{en:'Lands',subj:'Vacant land',enLow:'vacant land',ar:'أراضي',ar
 // MoJ groups -> template categories
 const GMAP={'Land':0,'Houses':1,'Villas':1,'Apartments':2,'Residential buildings':3,'Commercial & other':3};
 // Aqarat breakdown names -> categories
-const AMAP=n=>/land/i.test(n)?0:/villa/i.test(n)?1:/(residential apartments|^apartments)/i.test(n)?2:3;
+const AMAP=n=>/land/i.test(n)?0:/villa/i.test(n)?1:/(residential apartments|^apartments|^residential units)/i.test(n)?2:3;
 
 let D=null;const S={src:'moj',period:'week',metric:'count',from:0,to:0,edited:false};
 const IMG={};
@@ -170,7 +170,7 @@ function update(){const T=texts();
   if(!S.edited){['hEn','hAr','b1En','b2En','b1Ar','b2Ar'].forEach(k=>$(k).value=T[k])}
   const w=[];if(T.s.partial)w.push(`The period runs past the latest MoJ bulletin (${D.last}); shares cover ${fmtRange(S.from,T.s.covered,'en')}.`);
   if(T.s.n!=null&&T.s.n<40&&S.src==='moj')w.push(`Only ${T.s.n} transactions in this period: percentages can swing a lot.`);
-  if(S.src==='aqarat')w.push('Aqarat weekly figures leave out apartments sold as residential units and give value only; "Others" is the remainder of the total.');
+  if(S.src==='aqarat')w.push('Aqarat weekly figures appear to leave out most individual apartment sales and give value only by type; "Others" includes any part of the total the release doesn\'t itemise.');
   $('warn').hidden=!w.length;$('warn').textContent=w.join(' ');
   $('srcNote').innerHTML=S.src==='moj'?`Figures: MoJ weekly bulletin (deal-level open data), ${T.s.n} transactions. Villas = MoJ "House/Residence" and villa types; Others = residential buildings, commercial and other.`:
     `Figures: Aqarat weekly release (week ${S.aq.week}) as carried by QNA/press: <a href="${S.aq.sources[0]}" target="_blank" rel="noopener">source</a>.`;

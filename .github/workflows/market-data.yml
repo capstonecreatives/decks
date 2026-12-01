@@ -1,6 +1,7 @@
 name: Market data (MoJ + Aqarat)
 
-# Refreshes /decks/market/data.json from the Ministry of Justice weekly real estate bulletin and Aqarat.
+# Refreshes /decks/market/data.json from the Ministry of Justice weekly real estate bulletin and Aqarat
+# (weekly sales/mortgages/rentals via QNA's sitemap, quarterly figures from Aqarat's homepage).
 # Runs Sunday and Wednesday mornings (Doha) and on demand ("Get latest data" on the Market Report page,
 # or Actions > Market data > Run workflow).
 on:
@@ -29,6 +30,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r tools/market/requirements.txt
+      - name: Aqarat weekly sales, mortgages and rentals (from QNA)
+        continue-on-error: true
+        run: python tools/market/aqarat_weekly.py
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -44,7 +48,7 @@ jobs:
         run: |
           git config user.name "capstone-market-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add market/data.json tools/market/moj tools/market/aqarat_quarterly.json
+          git add market/data.json tools/market/moj tools/market/aqarat_quarterly.json tools/market/aqarat_weekly.json
           if git diff --cached --quiet; then echo "No new data"; exit 0; fi
           git commit -m "Market data: $(date -u +%F) (MoJ bulletin + Aqarat)"
           git push

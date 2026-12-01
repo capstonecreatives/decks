@@ -38,7 +38,9 @@
   "sources": [
    "https://qna.org.qa/en/News-Area/News/2026-9/13/aqarat-property-sales-value-declines-in-37th-week-of-2026",
    "https://www.qatar-tribune.com/article/253651/business/qatar-real-estate-market-records-118-deals-worth-qr3545-mn"
-  ]
+  ],
+  "change_week_pct": -52.8,
+  "change_year_pct": -32.2
  },
  {
   "week": 38,
@@ -54,6 +56,14 @@
    [
     "Vacant land",
     178500000
+   ],
+   [
+    "Apartments",
+    27000000
+   ],
+   [
+    "Other property types",
+    2600000
    ]
   ],
   "top_municipality": [
@@ -61,7 +71,7 @@
    137900000
   ],
   "mortgages": {
-   "count": null,
+   "count": 37,
    "value_qar": 805420000
   },
   "rentals": {
@@ -70,7 +80,9 @@
   },
   "sources": [
    "https://qna.org.qa/en/News-Area/News/2026-9/20/aqarat-property-sales-value-rises-during-38th-week-of-2026"
-  ]
+  ],
+  "change_week_pct": 12.3,
+  "change_year_pct": -14.9
  },
  {
   "week": 39,
@@ -90,6 +102,10 @@
    [
     "Buildings",
     65500000
+   ],
+   [
+    "Other property types",
+    28900000
    ]
   ],
   "top_municipality": [
@@ -106,7 +122,9 @@
   },
   "sources": [
    "https://qna.org.qa/en/News-Area/News/2026-9/27/aqarat-qatar-real-estate-sales-value-rises-in-39th-week-of-2026"
-  ]
+  ],
+  "change_week_pct": 21.5,
+  "change_year_pct": 3.7
  },
  {
   "week": 40,
@@ -122,6 +140,14 @@
    [
     "Vacant land",
     197700000
+   ],
+   [
+    "Buildings",
+    29800000
+   ],
+   [
+    "Other property types",
+    30200000
    ]
   ],
   "top_municipality": [
@@ -138,7 +164,9 @@
   },
   "sources": [
    "https://qna.org.qa/en/News-Area/News/2026-10/4/aqarat-real-estate-sales-value-drops-in-40th-week"
-  ]
+  ],
+  "change_week_pct": -30.9,
+  "change_year_pct": -20.0
  },
  {
   "week": 41,
@@ -156,8 +184,12 @@
     121200000
    ],
    [
-    "Residential apartments",
+    "Apartments",
     37700000
+   ],
+   [
+    "Other property types",
+    78000000
    ]
   ],
   "top_municipality": [
@@ -174,7 +206,9 @@
   },
   "sources": [
    "https://qna.org.qa/en/News-Area/News/2026-10/11/aqarat-real-estate-sales-value-falls-in-41st-week-of-2026"
-  ]
+  ],
+  "change_week_pct": -14.0,
+  "change_year_pct": -28.1
  },
  {
   "week": 42,
@@ -182,13 +216,30 @@
   "to": "2026-10-17",
   "sales_qar": 696500000,
   "transactions": 131,
-  "breakdown": null,
+  "breakdown": [
+   [
+    "Villas",
+    197600000
+   ],
+   [
+    "Vacant land",
+    190500000
+   ],
+   [
+    "Residential units",
+    162800000
+   ],
+   [
+    "Other property types",
+    145600000
+   ]
+  ],
   "top_municipality": [
    "Al Daayen",
    239500000
   ],
   "mortgages": {
-   "count": null,
+   "count": 18,
    "value_qar": 861700000
   },
   "rentals": {
@@ -197,7 +248,9 @@
   },
   "sources": [
    "https://qna.org.qa/en/News-Area/News/2026-10/18/aqarat-real-estate-sales-value-rises-in-42nd-week-of-2026"
-  ]
+  ],
+  "change_week_pct": 15.6,
+  "change_year_pct": -12.3
  },
  {
   "week": 43,
@@ -235,8 +288,20 @@
   "approx": true,
   "breakdown": [
    [
+    "Apartment buildings",
+    535200000
+   ],
+   [
+    "Other property types",
+    525100000
+   ],
+   [
     "Villas",
     330100000
+   ],
+   [
+    "Residential complexes",
+    127600000
    ]
   ],
   "top_municipality": [
@@ -254,7 +319,9 @@
   "sources": [
    "https://qna.org.qa/en/News-Area/News/2026-11/1/aqarat-real-estate-sales-value-rises-in-44th-week-of-2026"
   ],
-  "note": "Published as 'QR1.5 billion' (rounded)"
+  "note": "Published as 'QR1.5 billion' (rounded)",
+  "change_week_pct": 70.3,
+  "change_year_pct": 48.8
  },
  {
   "week": 45,
@@ -319,7 +386,10 @@
     21400000
    ]
   ],
-  "top_municipality": null,
+  "top_municipality": [
+   "Doha",
+   107500000
+  ],
   "mortgages": {
    "count": 19,
    "value_qar": 266800000
@@ -330,8 +400,11 @@
   },
   "sources": [
    "https://www.qatar-tribune.com/article/265803/latest-news/qatars-property-sales-fall-39-in-a-week",
-   "https://www.indexbox.io/blog/qatar-property-sales-drop-391-in-week-47-of-2026/"
-  ]
+   "https://www.indexbox.io/blog/qatar-property-sales-drop-391-in-week-47-of-2026/",
+   "https://qna.org.qa/en/News-Area/News/2026-11/22/qatars-property-sales-fall-39-in-a-week-official-data-shows"
+  ],
+  "change_week_pct": -39.1,
+  "change_year_pct": -53.9
  },
  {
   "week": 48,
@@ -349,8 +422,12 @@
     182300000
    ],
    [
-    "Residential apartments",
+    "Apartments",
     44300000
+   ],
+   [
+    "Other property types",
+    17400000
    ]
   ],
   "top_municipality": [
@@ -367,7 +444,10 @@
   },
   "sources": [
    "http://thepeninsulaqatar.com/article/29/11/2026/qatar-real-estate-sales-climb-21-to-qr4905-million-aqarat",
-   "https://www.arabianbusiness.com/real-estate/qatar-real-estate-sales-rise-21-to-135m-in-a-week-despite-annual-decline"
-  ]
+   "https://www.arabianbusiness.com/real-estate/qatar-real-estate-sales-rise-21-to-135m-in-a-week-despite-annual-decline",
+   "https://qna.org.qa/en/News-Area/News/2026-11/29/aqarat-qatar-real-estate-sales-climb-21-percent-to-qar-4905-million"
+  ],
+  "change_week_pct": 21.0,
+  "change_year_pct": -30.2
  }
 ]
