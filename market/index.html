@@ -572,8 +572,8 @@ function renderLease(){
 }
 
 /* Aqarat weekly sales (totals as published) */
-const AQTYPE=n=>{const x=n.toLowerCase();if(/land/.test(x))return 0;if(/residential unit|apartments$|^apartments|residential apartments/.test(x)&&!/building/.test(x))return 1;if(/villa/.test(x))return 3;if(/building|complex|tower/.test(x))return 4;return 5};
-const AQTYPES=['Vacant land','Apartments / residential units',null,'Villas','Buildings & complexes','Other types'];
+const AQTYPE=n=>{const x=n.toLowerCase();if(/land/.test(x))return 0;if(/residential unit|apartments$|^apartments|residential apartments/.test(x)&&!/building/.test(x))return 1;if(/villa|house/.test(x))return 2;if(/building|complex|tower/.test(x))return 3;return 4};
+const AQTYPES=['Vacant land','Apartments / residential units','Villas','Buildings & complexes','Other types'];
 function renderAqSales(){
   if(!AQF.from)return;
   const Pd=aqPeriod(),W=Pd.W,P=W.filter(w=>w.sales_qar),C=Pd.C;
@@ -602,7 +602,7 @@ function renderAqSales(){
     label:c=>{const w=W[c.dataIndex];if(!w.sales_qar)return ' Not published';return[` ${ap(w)} · ${w.transactions!=null?nf.format(w.transactions)+' sales':'deals not given'}`]
       .concat(w.change_week_pct!=null?[` Week on week: ${w.change_week_pct>0?'+':''}${w.change_week_pct}%`]:[]).concat(w.change_year_pct!=null?[` vs same week last year: ${w.change_year_pct>0?'+':''}${w.change_year_pct}%`]:[])}};
   mk('cAqs',{type:'bar',data:{labels:W.map(wkLabel),datasets:[{data:W.map(val),backgroundColor:css('--aq'),borderRadius:4,borderSkipped:'start',barPercentage:.7,maxBarThickness:64}]},options:o});
-  const Cl=COLORS(),order=[0,1,3,4,5];
+  const Cl=COLORS(),order=[0,1,2,3,4];
   const ds=order.map(g=>({label:AQTYPES[g],data:W.map(w=>w.sales_qar&&w.breakdown?w.breakdown.filter(b=>AQTYPE(b[0])===g).reduce((t,b)=>t+b[1],0)||null:null),backgroundColor:Cl[g]}))
     .concat([{label:'Not itemised',data:W.map(w=>{if(!w.sales_qar)return null;const r=w.sales_qar-(w.breakdown||[]).reduce((t,b)=>t+b[1],0);return r>w.sales_qar*0.005?r:null}),backgroundColor:css('--cmp')}])
     .map(d=>({...d,borderColor:css('--surface'),borderWidth:{top:2},borderRadius:4,borderSkipped:'start',stack:'s',maxBarThickness:64})).filter(d=>d.data.some(v=>v));
@@ -650,7 +650,7 @@ function paintStatic(){
   $('muni').innerHTML='<option value="">All municipalities</option>'+D.munis.map((m,i)=>`<option value="${i}">${esc(short(m))}</option>`).join('');
   $('aq').innerHTML=(D.aqarat||[]).map(x=>`<li><span>${fmtD(x.date)} · ${x.lang.toUpperCase()}</span><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`).join('')||'<li class="muted">No items.</li>';
   $('foot').innerHTML=`Sources: <span class="src moj"><i></i>MoJ</span> <a href="${esc(D.source_url)}" target="_blank" rel="noopener">Ministry of Justice weekly real estate bulletin</a> (open data) · <span class="src aq"><i></i>Aqarat</span> <a href="https://www.aqarat.gov.qa" target="_blank" rel="noopener">Real Estate Regulatory Authority</a> (rental contracts from the Ministry of Municipality). `+
-   `Weekly totals match the ministry's published figures. "House" and "Residence" are the same Arabic type (مسكن) and are grouped as Houses. * = value cut off in the source file, estimated as area × price per m². `+
+   `Weekly totals match the ministry's published figures. Villas include the MoJ's villa types and houses ("House" / "Residence", مسكن). * = value cut off in the source file, estimated as area × price per m². `+
    `Refreshed automatically on Sunday and Wednesday mornings, or with “Get latest data”. Built by the Capstone Content Engine.`;
   showUpdated()}
 async function load(first){const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});const d=await r.json();const changed=!D||d.generated!==D.generated;D=d;

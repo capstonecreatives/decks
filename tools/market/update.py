@@ -37,7 +37,7 @@ BASE = "https://www.moj.gov.qa"
 LIST_URL = BASE + "/en/real-estate-bulletin"
 AQARAT = "https://www.aqarat.gov.qa/wp-json/wp/v2"
 T0 = date(2026, 1, 1)
-GROUPS = ["Land", "Apartments", "Houses", "Villas", "Residential buildings", "Commercial & other"]
+GROUPS = ["Land", "Apartments", "Villas", "Residential buildings", "Commercial & other"]
 
 
 # ---------------------------------------------------------------- http
@@ -191,8 +191,8 @@ def group(t: str) -> str:
         return "Land"
     if x == "residential unit":
         return "Apartments"
-    if x in ("house", "2 residential houses", "residence"):  # same Arabic type (مسكن), translated both ways
-        return "Houses"
+    if x in ("house", "2 residential houses", "residence"):  # houses (مسكن) count as villas
+        return "Villas"
     if any(k in x for k in ("villa", "palace", "majlis", "annex")) and "commercial" not in x:
         return "Villas"
     if (x.startswith("residential building") and "shop" not in x) or x == "residential complex":
