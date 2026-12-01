@@ -4,6 +4,7 @@ Run by .github/workflows/market-data.yml (twice a week and on demand from the Ma
 or locally:  python tools/market/update.py
 - Downloads new MoJ bulletin CSVs (open data) into tools/market/moj/ (incremental; --days N to look back further)
 - Reads Aqarat news / announcements (public WordPress REST API; the media library is never touched)
+- Leasing: aqarat_home.js reads the quarterly rental figures from Aqarat's homepage (the MoJ has no rent data)
 - Writes market/data.json for /decks/market/
 
 Polite: identifying User-Agent, 1.5 s between requests. TLS verification stays on; moj.gov.qa omits its
@@ -228,8 +229,17 @@ def build(rows: list, aq: list) -> dict:
         "aqarat": aq, "source_url": LIST_URL,
         # Aqarat's weekly indicators (Sun–Sat weeks, sale contracts excluding residential units, summary only).
         # Published within a day or two, before the MoJ bulletin; entered from Aqarat's release as carried by QNA/press.
-        "aqarat_weekly": json.loads((HERE / "aqarat_weekly.json").read_text(encoding="utf-8")) if (HERE / "aqarat_weekly.json").exists() else [],
+        "aqarat_weekly": _json("aqarat_weekly.json"),
+        # Quarterly figures shown on Aqarat's homepage (rental contracts from the Ministry of Municipality, sales,
+        # building permits). Collected by aqarat_home.js; the page only shows the latest period, so history builds up.
+        # The MoJ bulletin has no rent data: leases are registered with the Ministry of Municipality.
+        "aqarat_quarterly": _json("aqarat_quarterly.json"),
     }
+
+
+def _json(name: str) -> list:
+    f = HERE / name
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
 
 
 def main() -> int:
