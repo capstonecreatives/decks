@@ -114,6 +114,14 @@ td .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:
   <div class="legend" id="srcLegend"></div><div class="cv s"><canvas id="cSrc" aria-label="Weekly sales value, Aqarat compared with the Ministry of Justice"></canvas></div>
   <div class="tbl" id="tSrc"></div><p class="note" id="srcNote"></p></section>
 
+<section class="card" id="leaseCard"><h2>Leasing (rental contracts)</h2>
+  <p class="n">The Ministry of Justice bulletin covers sales only; leases are registered with the <b>Ministry of Municipality</b>, and Aqarat publishes its figures. The quarterly total comes from Aqarat's homepage; the weekly counts come from Aqarat's weekly releases. The two are counted differently (the quarterly total is far larger than 13 weeks of the weekly figure), so don't add the weeks up to get a quarter. All of Qatar; the filters above don't apply.</p>
+  <div class="kpis" id="leaseKpis" style="margin:0 0 14px"></div>
+  <div class="legend"><span><i style="background:var(--s3)"></i>Rental contracts per week (Aqarat)</span></div>
+  <div class="cv s"><canvas id="cLease" aria-label="Rental contracts registered per week, from Aqarat"></canvas></div>
+  <details><summary>Show as table</summary><div class="tbl" id="tLease"></div></details>
+  <div class="tbl" id="tLeaseQ" style="margin-top:12px"></div><p class="note" id="leaseNote"></p></section>
+
 <section class="card" id="cmpCard"><h2 id="cmpTitle">This period vs comparison, by property type</h2><p class="n" id="cmpNote"></p>
   <div class="legend" id="cmpLegend"></div><div class="cv s"><canvas id="cCmp" aria-label="Period comparison by property type"></canvas></div></section>
 
@@ -231,6 +239,7 @@ function opts(h){const ink2=css('--ink-2'),grid=css('--grid');return{responsive:
 const axisFmt=v=>S.measure==='value'?(v>=1e9?(v/1e9).toFixed(1)+'B':v>=1e6?(v/1e6).toFixed(0)+'M':nf.format(v)):nf.format(v);
 
 function render(){
+  renderLease();
   const C=COLORS(),surf=css('--surface'),L=lastIdx();
   $('types').innerHTML=D.groups.map((g,i)=>`<button class="chip" data-g="${i}" aria-pressed="${S.groups.has(i)}"><i style="background:${C[i]}"></i>${esc(g)}</button>`).join('')+`<button class="chip" data-g="all" aria-pressed="true">All types</button>`;
   const E=effective(), rs=filt(E.a,E.b), cs=E.c?filt(E.c[0],E.c[1]):null;
@@ -343,6 +352,30 @@ function render(){
   $('csv').onclick=()=>{const L2=[['Date','Municipality','District','Type','Group','Area m2','Price per m2','Value QAR','Estimated'].join(',')]
     .concat(rs.map(r=>[iso(r[0]),D.munis[r[1]],D.dists[r[2]],D.types[r[3]],D.groups[G(r)],r[4],r[5],r[6],r[7]?'yes':''].map(v=>/[",]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v).join(',')));
     const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['﻿'+L2.join('\n')],{type:'text/csv'}));el.download=`qatar-property-transactions_${iso(E.a)}_to_${iso(E.b)}.csv`;el.click()};
+}
+
+/* leasing: Aqarat (Ministry of Municipality) — not affected by the filters */
+function renderLease(){
+  const Q=(D.aqarat_quarterly||[]).filter(x=>x.rent).sort((a,b)=>(a.rent.year-b.rent.year)||((a.rent.quarter||0)-(b.rent.quarter||0)));
+  const W=(D.aqarat_weekly||[]).slice().sort((x,y)=>x.from<y.from?-1:1);const R=W.filter(w=>w.rentals);
+  if(!Q.length&&!R.length){$('leaseCard').hidden=true;return}
+  const q=Q[Q.length-1],pq=Q.length>1?Q[Q.length-2]:null,lw=R[R.length-1],pw=R.length>1?R[R.length-2]:null;
+  const per=(v,n)=>n?qar(Math.round(v/n)):'–';
+  $('leaseKpis').innerHTML=(q?`<div class="kpi"><span class="c">Rental contracts, ${esc(q.rent.label)}</span><b>${nf.format(q.rent.contracts)}</b><span class="c">${pq?chg(pct(q.rent.contracts,pq.rent.contracts))+' vs '+esc(pq.rent.label):'Quarterly total from Aqarat'}</span></div>`+
+    `<div class="kpi"><span class="c">Value of rental contracts, ${esc(q.rent.label)}</span><b>${qarM(q.rent.value_qar)}</b><span class="c">${per(q.rent.value_qar,q.rent.contracts)} per contract on average</span></div>`:'')+
+    (lw?`<div class="kpi"><span class="c">Latest week (${lw.week}): ${fmtR(idx(lw.from),idx(lw.to))}</span><b>${nf.format(lw.rentals.contracts)} contracts</b><span class="c">${qarM(lw.rentals.value_qar)} · ${pw?chg(pct(lw.rentals.contracts,pw.rentals.contracts))+' vs week '+pw.week:''}</span></div>`:'');
+  const o=opts(false);o.scales.y.ticks.callback=v=>nf.format(v);
+  o.plugins.tooltip.callbacks={title:i=>{const w=W[i[0].dataIndex];return `Week ${w.week}: ${fmtR(idx(w.from),idx(w.to))}`},
+    label:c=>{const w=W[c.dataIndex];return w.rentals?[` ${nf.format(w.rentals.contracts)} contracts`,` ${qarM(w.rentals.value_qar)} (${per(w.rentals.value_qar,w.rentals.contracts)} each)`]:' Not published'}};
+  mk('cLease',{type:'bar',data:{labels:W.map(w=>`Wk ${w.week} · `+new Date(Date.parse(w.from+'T00:00:00Z')).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})),
+    datasets:[{label:'Rental contracts',data:W.map(w=>w.rentals?w.rentals.contracts:null),backgroundColor:css('--s3'),borderRadius:4,borderSkipped:'start',barPercentage:.7}]},options:o});
+  $('tLease').innerHTML=table(['Week','Dates','Contracts','Value','Average per contract','Change in contracts'],
+    W.slice().reverse().map((w,j,a)=>{const prev=a.slice(j+1).find(x=>x.rentals);return w.rentals?[w.week,fmtR(idx(w.from),idx(w.to)),nf.format(w.rentals.contracts),qarM(w.rentals.value_qar),per(w.rentals.value_qar,w.rentals.contracts),prev?chg(pct(w.rentals.contracts,prev.rentals.contracts)):'–']
+      :[w.week,fmtR(idx(w.from),idx(w.to)),'<span class="muted">not published</span>','–','–','–']}),[2,3,4,5]);
+  $('tLeaseQ').innerHTML=Q.length?table(['Quarter','Rental contracts','Value','Average per contract','Read from Aqarat on'],
+    Q.slice().reverse().map(x=>[esc(x.rent.label),nf.format(x.rent.contracts),qarM(x.rent.value_qar),per(x.rent.value_qar,x.rent.contracts),fmtD(x.fetched)]),[1,2,3]):'';
+  $('leaseNote').innerHTML=`Quarterly: <a href="https://www.aqarat.gov.qa/en/" target="_blank" rel="noopener">Aqarat homepage</a> (“Indicators and Figures”, source: Ministry of Municipality). Aqarat shows only the latest quarter, so earlier quarters appear here as they are collected. `+
+    `Weekly: Aqarat's weekly releases as carried by QNA and the Qatari press. Aqarat doesn't say whether a contract's value is the monthly or the full-term rent, so the average is shown as published.`;
 }
 
 /* social post: send the dashboard period to the generator */
