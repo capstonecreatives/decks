@@ -121,8 +121,21 @@ canvas#cv.dragging{cursor:grabbing}
   </fieldset>
   <fieldset>
     <legend id="imgLegend">Aerial view</legend>
+    <div id="pinBox">
+      <div class="row2">
+        <div class="f">
+          <label class="l" for="pin">Plot PIN</label>
+          <input type="text" id="pin" placeholder="71250009" autocomplete="off" inputmode="numeric" maxlength="12">
+        </div>
+        <div class="f" style="display:flex;align-items:flex-end">
+          <button type="button" class="btn primary" id="findPin" style="width:100%">Find plot</button>
+        </div>
+      </div>
+      <p class="hint" style="margin:6px 0 12px">Loads the official boundary and area from CGIS QMAPE.</p>
+      <div class="or">or</div>
+    </div>
     <div id="coordBox">
-      <button type="button" class="btn primary" id="pickMap" style="width:100%;min-height:46px">Pick on the map</button>
+      <button type="button" class="btn" id="pickMap" style="width:100%;min-height:46px">Pick on the map</button>
       <p class="hint" style="margin:6px 0 12px">Find the land on the satellite map, centre it and capture the view.</p>
       <div class="f">
         <label class="l" for="coords">Coordinates or Google Maps link</label>
@@ -252,7 +265,7 @@ const L={
   }
 };
 const st={tpl:"sat",fmt:"social",img:{sat:null,photo:null},gray:null,sky:null,src:"placeholder",mpp:null,views:{},corners:null,rot:0,
-  loc:"Huzoom Lusail",wa:"7444 8503",F:16,D:30,area:"480",areaAuto:true,sbFB:5,sbS:1.5,showSB:true,showCard:true,mode:"rect",poly:[],drawing:false,calib:null};
+  loc:"Huzoom Lusail",wa:"7444 8503",F:16,D:30,area:"480",areaAuto:true,sbFB:5,sbS:1.5,showSB:true,showCard:true,mode:"rect",poly:[],drawing:false,calib:null,pin:null};
 const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
 let logo=null, ready=false, lastPath=null;
 const $=id=>document.getElementById(id);
@@ -324,16 +337,12 @@ function rotateCorners(deg){
   const c=st.corners.reduce((a,p)=>[a[0]+p[0]/4,a[1]+p[1]/4],[0,0]); const a=deg*Math.PI/180, co=Math.cos(a), si=Math.sin(a);
   st.corners=st.corners.map(([x,y])=>[c[0]+(x-c[0])*co-(y-c[1])*si, c[1]+(x-c[0])*si+(y-c[1])*co]);
 }
-function freshPlot(){
-  st.corners=defaultCorners(); const d=plotDepthImg();
-  ["sat","vec"].forEach(t=>["social","pf"].forEach(f=>{ const v=view(t,f); v.px=0; v.py=0;
-    v.zoom=Math.max(1,Math.min(4,L[t][f].plotDepth*0.8/(d*baseScale(t,f)))); centerOn(t,f); }));
-}
+function freshPlot(){ st.corners=defaultCorners(); fitViews(plotDepthImg()); }
 
 /* ---------- text ---------- */
 function fmtN(n){ return Number(n).toLocaleString("en-US",{maximumFractionDigits:1}); }
 function polyAreaM2(){ const P=st.poly; if(st.mode!=="poly"||st.drawing||P.length<3||!st.mpp) return null; let a=0; for(let i=0;i<P.length;i++){ const [x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length]; a+=x1*y2-x2*y1; } return Math.abs(a)/2*st.mpp*st.mpp; }
-function areaTxt(){ if(st.mode==="poly"){ const a=polyAreaM2(); return a?Math.round(a).toLocaleString("en-US"):"—"; } return fmtN(num(st.area, st.F*st.D)); }
+function areaTxt(){ if(st.mode==="poly"){ if(st.pin&&!st.drawing) return Math.round(st.pin.area).toLocaleString("en-US"); const a=polyAreaM2(); return a?Math.round(a).toLocaleString("en-US"):"—"; } return fmtN(num(st.area, st.F*st.D)); }
 function arSize(g,target){ g.save(); g.font="700 100px "+FONT_AR; g.direction="rtl"; const w=g.measureText(AR_SALE).width; g.restore(); return 100*target/w; }
 function headline(g,cx,top,s,row1Logo,color,leftX){
   const enPx=84*s; g.font="600 "+enPx+"px "+FONT_EN; const eW=g.measureText("Land For Sale").width; if(leftX!=null) cx=leftX+eW/2;
@@ -405,7 +414,7 @@ function drawSat(g,f,handles){
   centredRow(g,cx,l.locTop,(x,y)=>icon(g,PIN,x,y,42*s,56*s,24,32),42*s,56*s,16*s,(st.loc.trim()||" "),"600 "+l.locPx+"px "+FONT_EN,l.locPx);
   if(st.wa.trim()) centredRow(g,cx,l.waTop,(x,y)=>waIcon(g,x,y,l.waIcon),l.waIcon,l.waIcon,14*s,st.wa.trim(),"500 "+l.waPx+"px "+FONT_EN,l.waPx);
   if(logo){ const w=l.logoW, h=w*logo.height/logo.width; g.drawImage(logo,cx-w/2,l.logoTop,w,h); }
-  if(st.src==="esri"){ g.font="500 "+Math.round(15*s)+"px "+FONT_EN; g.fillStyle="rgba(255,255,255,0.55)"; g.textAlign="right"; g.textBaseline="alphabetic"; g.fillText("Imagery © Esri, Maxar",W-14*s,H-12*s); }
+  if(st.src==="esri"){ g.font="500 "+Math.round(15*s)+"px "+FONT_EN; g.fillStyle="rgba(255,255,255,0.55)"; g.textAlign="right"; g.textBaseline="alphabetic"; g.fillText(credit(),W-14*s,H-12*s); }
   if(handles&&st.calib) drawCalib(g,tf,s);
   if(handles&&P){ P.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],13*s+3,0,Math.PI*2); g.fillStyle="rgba(255,255,255,.95)"; g.fill(); g.lineWidth=4; g.strokeStyle="#45828C"; g.stroke(); }); }
   g.restore(); return outer;
@@ -470,7 +479,7 @@ function drawVec(g,f,handles){
   const l=L.vec[f], s=l.s, W=l.W, H=l.H;
   g.save(); g.fillStyle="#CFE3EA"; g.fillRect(0,0,W,H);
   const tf=transform("vec",f);
-  if(st.src!=="placeholder") g.drawImage(st.img.sat,tf.x,tf.y,tf.dw,tf.dh);
+  if(st.src==="upload") g.drawImage(st.img.sat,tf.x,tf.y,tf.dw,tf.dh); // satellite tiles stay off the clean plan
   const usePoly=st.mode==="poly"; const src=usePoly?st.poly:st.corners; const P=src.map(p=>toCanvas(p,tf)); let path=null;
   if(usePoly&&(st.drawing||P.length<3)){ drawPoly(g,tf,s,handles); }
   else if(P.length>=3){
@@ -497,6 +506,7 @@ function drawVec(g,f,handles){
   g.font="600 "+48*s+"px "+FONT_EN; g.fillText(st.loc.trim()||" ",x0+pw+16*s,y0+ph/2+2*s);
   if(st.wa.trim()){ waIcon(g,x0,y0+ph+gap,ws); g.font="500 "+42*s+"px "+FONT_EN; g.fillText(st.wa.trim(),x0+pw+16*s,y0+ph+gap+ws/2+2*s); }
   if(logo){ const w=l.logoW, h=w*logo.height/logo.width; g.drawImage(logo,W-l.bandPad+12*s-w,l.bandTop+(H-l.bandTop-h)/2,w,h); }
+  if(st.pin){ g.font="500 "+Math.round(15*s)+"px "+FONT_EN; g.fillStyle="rgba(255,255,255,0.55)"; g.textAlign="right"; g.textBaseline="alphabetic"; g.direction="ltr"; g.fillText("Parcel © CGIS Qatar",W-14*s,H-12*s); }
   if(handles&&st.calib) drawCalib(g,tf,s);
   g.restore(); return path;
 }
@@ -577,8 +587,8 @@ function render(){
 }
 function polyInfo(){
   if(st.mode!=="poly") return; const a=polyAreaM2();
-  $("polyArea").textContent= a? Math.round(a).toLocaleString("en-US")+" m²" : (st.poly.length<3||st.drawing? "Close the shape to measure" : "Set the scale to measure");
-  $("scaleInfo").textContent= st.calib? "Click two points a known distance apart (e.g. the ends of Google’s scale bar)…" :
+  $("polyArea").textContent= st.pin&&!st.drawing? Math.round(st.pin.area).toLocaleString("en-US")+" m²" : a? Math.round(a).toLocaleString("en-US")+" m²" : (st.poly.length<3||st.drawing? "Close the shape to measure" : "Set the scale to measure");
+  $("scaleInfo").textContent= st.pin&&!st.drawing&&!st.calib? "Official area and boundary for PIN "+st.pin.pin+" from CGIS QMAPE. Side lengths are measured from the boundary. Moving a dot switches back to the measured area." : st.calib? "Click two points a known distance apart (e.g. the ends of Google’s scale bar)…" :
     st.mpp? "Scale: "+(st.mpp<1?st.mpp.toFixed(3):st.mpp.toFixed(2))+" m per pixel · "+(st.src==="esri"&&!st.calibSet?"from the satellite view":"set by you") :
     "No scale yet. For a screenshot, press Set scale and click both ends of Google’s scale bar (or any length you know).";
   $("drawBtn").textContent= st.drawing? "Finish shape" : (st.poly.length? "Redraw outline" : "Draw outline");
@@ -593,7 +603,7 @@ function syncUI(){
   $("imgLegend").textContent=vec?"Plan background":sat?"Aerial view":"Project photo";
   const poly=st.mode==="poly";
   document.querySelectorAll("#modeSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===st.mode)));
-  $("coordBox").hidden=st.tpl!=="sat"; $("rotBox").hidden=!sat||poly; $("resetPlot").hidden=!sat||poly; $("cardChk").hidden=sat;
+  $("coordBox").hidden=st.tpl!=="sat"; $("pinBox").hidden=!sat; $("rotBox").hidden=!sat||poly; $("resetPlot").hidden=!sat||poly; $("cardChk").hidden=sat;
   $("rectBox").hidden=poly; $("polyBox").hidden=!poly;
   $("dropTitle").textContent=vec?"Upload a plan screenshot (optional)":sat?"Upload a Google Maps screenshot":"Upload the project photo";
   $("dropSub").textContent=vec?"QMAPE parcel map or site plan · or drop it here":sat?"Satellite view, labels off · or drop it here":"Aerial render or drone shot · or drop it here";
@@ -617,19 +627,19 @@ $("sbFB").addEventListener("input",e=>{ st.sbFB=num(e.target.value,0)||0; if(e.t
 $("sbS").addEventListener("input",e=>{ st.sbS=num(e.target.value,0)||0; render(); });
 $("cardOn").addEventListener("change",e=>{ st.showCard=e.target.checked; render(); });
 $("modeSeg").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; st.mode=b.dataset.v; if(st.mode==="poly"&&!st.poly.length){ st.drawing=true; if(st.tpl==="photo"){ st.tpl="sat"; } } syncUI(); });
-$("drawBtn").addEventListener("click",()=>{ if(st.drawing){ if(st.poly.length>=3){ st.drawing=false; } else toast("Click at least three corners"); } else { st.poly=[]; st.drawing=true; if(st.tpl==="photo") st.tpl="sat"; } syncUI(); });
-$("undoPt").addEventListener("click",()=>{ if(st.poly.length){ st.poly.pop(); st.drawing=true; } render(); });
-$("clearPoly").addEventListener("click",()=>{ st.poly=[]; st.drawing=true; render(); });
+$("drawBtn").addEventListener("click",()=>{ if(st.drawing){ if(st.poly.length>=3){ st.drawing=false; } else toast("Click at least three corners"); } else { st.pin=null; st.poly=[]; st.drawing=true; if(st.tpl==="photo") st.tpl="sat"; } syncUI(); });
+$("undoPt").addEventListener("click",()=>{ if(st.poly.length){ st.pin=null; st.poly.pop(); st.drawing=true; } render(); });
+$("clearPoly").addEventListener("click",()=>{ st.pin=null; st.poly=[]; st.drawing=true; render(); });
 $("setScale").addEventListener("click",()=>{ if(st.tpl==="photo"){ st.tpl="sat"; syncUI(); } st.calib=[]; render(); toast("Click both ends of a known length on the preview"); });
 function finishCalib(){
   const [a,b]=st.calib, d=Math.hypot(b[0]-a[0],b[1]-a[1]); const ans=window.prompt("How many metres between the two points?","");
   const m=num(ans,0); st.calib=null;
-  if(m>0&&d>2){ st.mpp=m/d; st.calibSet=true; toast("Scale set · areas and lengths now in metres"); } else toast("Scale not changed");
+  if(m>0&&d>2){ st.pin=null; st.mpp=m/d; st.calibSet=true; toast("Scale set · areas and lengths now in metres"); } else toast("Scale not changed");
   render();
 }
 
 function useSatImage(im,src,mpp){
-  st.img.sat=im; st.gray=grayCopy(im); st.src=src; st.mpp=mpp||null; st.calibSet=false; st.calib=null; st.poly=[]; st.drawing=st.mode==="poly"; freshPlot(); syncUI();
+  st.pin=null; st.img.sat=im; st.gray=grayCopy(im); st.src=src; st.mpp=mpp||null; st.calibSet=false; st.calib=null; st.poly=[]; st.drawing=st.mode==="poly"; freshPlot(); syncUI();
 }
 function loadFile(file){
   if(!file||!/^image\//.test(file.type)){ toast("Please choose an image file"); return; }
@@ -656,22 +666,67 @@ async function grab(){
   const c=parseCoords($("coords").value); if(!c){ toast("Paste coordinates like 25.352676, 51.510598, or use Pick on the map"); return; }
   return grabAt(c[0],c[1],Number($("mz").value));
 }
-async function grabAt(lat,lng,z){
-  const n=2**z, size=1800, sn=Math.sin(lat*Math.PI/180);
-  const wx=(lng+180)/360*n*256, wy=(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n*256, x0=wx-size/2, y0=wy-size/2;
+function worldPx(lat,lng,z){ // Web Mercator world pixels at zoom z (256 px tiles)
+  const n=2**z*256, sn=Math.sin(lat*Math.PI/180); return [(lng+180)/360*n, (0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*n];
+}
+function credit(){ const a=[]; if(st.src==="esri") a.push("Imagery © Esri, Maxar"); if(st.pin) a.push("Parcel © CGIS Qatar"); return a.join(" · "); }
+async function grabAt(lat,lng,z,quiet){ // returns the canvas origin in world px, or null
+  const n=2**z, size=1800, [wx,wy]=worldPx(lat,lng,z), x0=wx-size/2, y0=wy-size/2;
   const btn=$("grab"); btn.disabled=true; btn.textContent="Loading tiles…";
   try{
     const out=document.createElement("canvas"); out.width=size; out.height=size; const g=out.getContext("2d"); const jobs=[];
-    for(let tx=Math.floor(x0/256); tx<=Math.floor((x0+size)/256); tx++) for(let ty=Math.floor(y0/256); ty<=Math.floor((y0+size)/256); ty++)
-      jobs.push(tile(z,((tx%n)+n)%n,ty).then(im=>g.drawImage(im,tx*256-x0,ty*256-y0)));
+    // Esri imagery stops at 19 in many areas, so zoom 20 uses zoom-19 tiles drawn at twice the size
+    const tz=Math.min(z,19), tn=2**tz, ts=256*2**(z-tz);
+    for(let tx=Math.floor(x0/ts); tx<=Math.floor((x0+size)/ts); tx++) for(let ty=Math.floor(y0/ts); ty<=Math.floor((y0+size)/ts); ty++)
+      jobs.push(tile(tz,((tx%tn)+tn)%tn,ty).then(im=>g.drawImage(im,tx*ts-x0,ty*ts-y0,ts,ts)));
     await Promise.all(jobs);
     g.getImageData(0,0,1,1); // throws if the tiles can’t be exported
     useSatImage(out,"esri",156543.03392*Math.cos(lat*Math.PI/180)/n);
-    toast("Satellite view loaded · plot drawn to scale");
-  }catch(e){ console.warn(e); toast("Couldn’t load the satellite view · upload a screenshot instead"); }
+    if(!quiet) toast("Satellite view loaded · plot drawn to scale");
+    return [x0,y0];
+  }catch(e){ console.warn(e); toast("Couldn’t load the satellite view · upload a screenshot instead"); return null; }
   finally{ btn.disabled=false; btn.textContent="Grab satellite view"; }
 }
 $("grab").addEventListener("click",grab);
+
+/* PIN → official parcel boundary + area (CGIS QMAPE cadastre, ArcGIS REST) */
+const CADASTRE="https://services.gisqatar.org.qa/server/rest/services/Vector/CadastrePlots/MapServer/0/query";
+function ringArea(r){ let a=0; for(let i=0;i<r.length;i++){ const p=r[i], q=r[(i+1)%r.length]; a+=p[0]*q[1]-q[0]*p[1]; } return Math.abs(a)/2; }
+function fitViews(d){ // zoom every map layout so a plot d image-px across fits, then centre it
+  ["sat","vec"].forEach(t=>["social","pf"].forEach(f=>{ const v=view(t,f); v.px=0; v.py=0;
+    v.zoom=Math.max(1,Math.min(4,L[t][f].plotDepth*0.8/(d*baseScale(t,f)))); centerOn(t,f); }));
+}
+async function findPin(){
+  const pin=$("pin").value.replace(/\D/g,""); if(pin.length<5||pin.length>12){ toast("Enter the plot’s PIN, e.g. 71250009"); return; }
+  const btn=$("findPin"); btn.disabled=true; btn.textContent="Finding…";
+  try{
+    let d;
+    try{ const r=await fetch(CADASTRE+"?"+new URLSearchParams({where:"PIN="+pin,outFields:"PIN,PDAREA",returnGeometry:"true",outSR:"4326",f:"json"}).toString()); d=await r.json(); }
+    catch(e){ console.warn(e); toast("Couldn’t reach the CGIS parcel service · try again"); return; }
+    if(d.error){ toast("CGIS couldn’t look up that PIN · check the number"); return; }
+    const ft=d.features&&d.features[0], rings=ft&&ft.geometry&&ft.geometry.rings;
+    if(!rings||!rings.length){ toast("No plot found with PIN "+pin); return; }
+    let ring=rings.reduce((a,r)=>ringArea(r)>ringArea(a)?r:a);
+    if(ring.length>1&&ring[0][0]===ring[ring.length-1][0]&&ring[0][1]===ring[ring.length-1][1]) ring=ring.slice(0,-1);
+    const lats=ring.map(p=>p[1]), lngs=ring.map(p=>p[0]);
+    const clat=(Math.min(...lats)+Math.max(...lats))/2, clng=(Math.min(...lngs)+Math.max(...lngs))/2;
+    let z=20; for(; z>15; z--){ const a=worldPx(Math.max(...lats),Math.min(...lngs),z), b=worldPx(Math.min(...lats),Math.max(...lngs),z); if(Math.max(b[0]-a[0],b[1]-a[1])<=800) break; }
+    btn.textContent="Loading tiles…";
+    const o=await grabAt(clat,clng,z,true); if(!o) return;
+    const mpp=st.mpp; let pts=ring.map(([lng,lat])=>{ const w=worldPx(lat,lng,z); return [w[0]-o[0],w[1]-o[1]]; });
+    pts=pts.filter((p,i)=>{ const q=pts[(i+1)%pts.length]; return Math.hypot(q[0]-p[0],q[1]-p[1])*mpp>=0.25; }); // drop near-duplicate vertices
+    if(pts.length<3){ toast("That plot’s boundary couldn’t be drawn"); return; }
+    const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+    st.mode="poly"; st.poly=pts; st.drawing=false; st.calib=null;
+    st.pin={pin, area:Number(ft.attributes&&ft.attributes.PDAREA)||Math.round(ringArea(pts)*mpp*mpp)};
+    fitViews(Math.max(Math.max(...ys)-Math.min(...ys),(Math.max(...xs)-Math.min(...xs))*0.8));
+    if(String(z)!==$("mz").value&&$("mz").querySelector('option[value="'+z+'"]')) $("mz").value=String(z);
+    $("coords").value=clat.toFixed(6)+", "+clng.toFixed(6); $("coords").dispatchEvent(new Event("input"));
+    syncUI(); toast("PIN "+pin+" · "+st.pin.area.toLocaleString("en-US")+" m² · boundary from CGIS");
+  } finally { btn.disabled=false; btn.textContent="Find plot"; }
+}
+$("findPin").addEventListener("click",findPin);
+$("pin").addEventListener("keydown",e=>{ if(e.key==="Enter") findPin(); });
 $("coords").addEventListener("keydown",e=>{ if(e.key==="Enter") grab(); });
 
 /* map picker (Leaflet + Esri World Imagery) */
@@ -731,7 +786,7 @@ cv.addEventListener("pointerdown",e=>{
 cv.addEventListener("pointermove",e=>{
   if(!drag) return; const p=cvPoint(e);
   const arr=st.mode==="poly"?"poly":"corners";
-  if(drag.mode==="corner"){ st[arr][drag.i]=toImage(p,transform(st.tpl,st.fmt)); }
+  if(drag.mode==="corner"){ if(arr==="poly") st.pin=null; st[arr][drag.i]=toImage(p,transform(st.tpl,st.fmt)); }
   else if(drag.mode==="poly"){ const tf=transform(st.tpl,st.fmt); const dx=(p[0]-drag.last[0])/tf.sc, dy=(p[1]-drag.last[1])/tf.sc; st[arr]=st[arr].map(c=>[c[0]+dx,c[1]+dy]); drag.last=p; }
   else { const v=view(st.tpl,st.fmt); v.px+=p[0]-drag.last[0]; v.py+=p[1]-drag.last[1]; drag.last=p; }
   render();
