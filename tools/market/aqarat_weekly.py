@@ -157,8 +157,8 @@ def main() -> int:
             continue
         rec["sources"] = [u]
         old = known.get(rec["week"])
-        if not old or "sales_qar" not in old:
-            known[rec["week"]] = {**(old or {}), **rec}
+        if not old or "sales_qar" not in old or old.get("qrep"):  # a published release replaces a week filled from QREP
+            known[rec["week"]] = rec if old and old.get("qrep") else {**(old or {}), **rec}
             known[rec["week"]].pop("note", None) if old and old.get("note", "").startswith("Not published") else None
             print("new week", rec["week"], rec["sales_qar"])
             found += 1
