@@ -370,10 +370,35 @@
   "week": 46,
   "from": "2026-11-08",
   "to": "2026-11-14",
-  "sales_qar": null,
-  "transactions": null,
-  "sources": [],
-  "note": "No Aqarat release found for this week (QNA English and Arabic, and the press); the MoJ bulletin covers it"
+  "sales_qar": 552100902,
+  "properties": 118,
+  "qrep": true,
+  "breakdown": [
+   [
+    "Vacant land",
+    200897643
+   ],
+   [
+    "Villas",
+    199421161
+   ],
+   [
+    "Buildings",
+    122282098
+   ],
+   [
+    "Residential complexes",
+    29500000
+   ]
+  ],
+  "top_municipality": [
+   "Doha",
+   252928317
+  ],
+  "sources": [
+   "https://qrep.aqarat.gov.qa/sell-indicators"
+  ],
+  "note": "No weekly release was published; figures from Aqarat's QREP platform (sales list, 8–14 Nov), without apartments to match the weekly releases and without four Lusail 69 land records of 11 Nov (QR 216B, not market sales). Counts properties, not contracts; no mortgage or rental figures"
  },
  {
   "week": 47,
