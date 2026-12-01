@@ -235,9 +235,16 @@ td .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:
 
 <!-- ============ AQARAT vs MoJ ============ -->
 <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="t-compare" hidden>
-<p class="intro">A cross-check of the two sources, week by week. Aqarat publishes a day or two after the week ends; the MoJ bulletin follows about a week later. Use Aqarat for the newest week, and the MoJ for analysis and anything quoted publicly.</p>
+<p class="intro">A cross-check of the two sources, week by week. Aqarat publishes a day or two after the week ends; the MoJ bulletin follows about a week later. Use Aqarat for the newest week, and the MoJ for analysis and anything quoted publicly. The period filter is shared with the Aqarat Sales and Leasing tabs.</p>
+<div class="filters" role="group" aria-label="Aqarat period" data-aqf="c">
+  <div class="f"><label>Quick</label><div class="seg" data-aqq>
+    <button data-q="1">Latest week</button><button data-q="4">Last 4 weeks</button><button data-q="8">Last 8 weeks</button><button data-q="m">This month</button><button data-q="pm">Last month</button><button data-q="all">All weeks</button></div></div>
+  <div class="f"><label>Weeks ending between</label><div style="display:flex;gap:6px"><input type="date" data-aqfrom aria-label="Weeks ending from"><input type="date" data-aqto aria-label="Weeks ending to"></div></div>
+</div>
+<p class="note" data-aqnote data-nocmp></p>
 <section class="card" id="srcCard"><div class="ch"><h2>Aqarat vs MoJ, week by week</h2><span><span class="src aq"><i></i>Aqarat</span> <span class="src moj"><i></i>MoJ</span></span></div>
-  <p class="n">Both count the same registered sales. To compare like for like, the MoJ figure here <b>leaves out apartments</b> (residential units): Aqarat's weekly deal counts match the MoJ's count without them, so Aqarat appears to leave out most individual apartment sales. Deal counts are close; values differ more, and Aqarat is usually higher. All of Qatar; the Sales filters don't apply.</p>
+  <p class="n">Both count the same registered sales. To compare like for like, the MoJ figure here <b>leaves out apartments</b> (residential units): Aqarat's weekly deal counts match the MoJ's count without them, so Aqarat appears to leave out most individual apartment sales. Deal counts are close; values differ more, and Aqarat is usually higher. All of Qatar; the Sales (MoJ) filters don't apply.</p>
+  <div class="kpis" id="srcKpis"></div>
   <div class="legend" id="srcLegend"></div><div class="cv s"><canvas id="cSrc" aria-label="Weekly sales value, Aqarat compared with the Ministry of Justice"></canvas></div>
   <div class="tbl" id="tSrc"></div><p class="note" id="srcNote"></p></section>
 <section class="card"><div class="ch"><h2>Aqarat news</h2><span class="src aq"><i></i>Aqarat</span></div><p class="n">Latest news and announcements from the Real Estate Regulatory Authority.</p><ul class="aq" id="aq"></ul></section>
@@ -410,25 +417,7 @@ function render(){
       {label:cName,data:gs.map(i=>meas(gb.get(i)||[])),backgroundColor:css('--cmp'),borderRadius:4,borderSkipped:'start',barPercentage:.8,categoryPercentage:.7}]},options:o});}
 
   clearTimeout(window.__sp);window.__sp=setTimeout(sendPeriod,300);
-  // Aqarat vs MoJ
-  const AW=(D.aqarat_weekly||[]).slice().sort((x,y)=>x.from<y.from?-1:1);
-  const mojW=w=>{const a=idx(w.from),b=idx(w.to);const all=D.rows.filter(r=>r[0]>=a&&r[0]<=b);const ex=all.filter(r=>D.types[r[3]]!=='Residential Unit');
-    return {covered:b<=L||a<=L,partial:a<=L&&b>L&&false,all,ex}};
-  const rowsS=AW.map(w=>{const m=mojW(w);const has=idx(w.from)<=L;return{w,has,mv:has?sum(m.ex):null,mn:has?m.ex.length:null,ma:has?sum(m.all):null}});
-  const labS=rowsS.map(x=>`Wk ${x.w.week} · ${new Date(Date.parse(x.w.from+'T00:00:00Z')).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}`);
-  $('srcLegend').innerHTML=`<span><i style="background:${css('--aq')}"></i>Aqarat (weekly indicators)</span><span><i style="background:${css('--moj')}"></i>MoJ bulletin, excluding apartments</span>`;
-  const o5=opts(false);o5.scales.y.ticks.callback=v=>v>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M';
-  o5.plugins.tooltip.callbacks={title:i=>{const x=rowsS[i[0].dataIndex];return `Week ${x.w.week}: ${fmtR(idx(x.w.from),idx(x.w.to))}`},label:c=>c.raw==null?` ${c.dataset.label}: not available`:` ${c.dataset.label}: ${qarM(c.raw)}`,
-    footer:i=>{const x=rowsS[i[0].dataIndex];const p=x.w.sales_qar&&x.mv?pct(x.w.sales_qar,x.mv):null;return p==null?'':`Aqarat vs MoJ: ${p>0?'+':''}${p.toFixed(1)}%`}};
-  mk('cSrc',{type:'bar',data:{labels:labS,datasets:[
-    {label:'Aqarat',data:rowsS.map(x=>x.w.sales_qar),backgroundColor:css('--aq'),borderRadius:4,borderSkipped:'start',barPercentage:.85,categoryPercentage:.7},
-    {label:'MoJ excl. apartments',data:rowsS.map(x=>x.mv),backgroundColor:css('--moj'),borderRadius:4,borderSkipped:'start',barPercentage:.85,categoryPercentage:.7}]},options:o5});
-  $('tSrc').innerHTML=table(['Week','Dates','Aqarat value','Aqarat deals','MoJ value (excl. apartments)','MoJ deals','Difference','MoJ incl. apartments'],
-    rowsS.slice().reverse().map(x=>[x.w.week,fmtR(idx(x.w.from),idx(x.w.to)),x.w.sales_qar?(x.w.approx?'≈ ':'')+qarM(x.w.sales_qar):'<span class="muted">not published</span>',x.w.transactions??'–',
-      x.has?qarM(x.mv):'<span class="muted">bulletin not out yet</span>',x.has?x.mn:'–',x.w.sales_qar&&x.has?(p=>`<span class="d flat">${p>0?'+':''}${p.toFixed(1)}%</span>`)(pct(x.w.sales_qar,x.mv)):'–',x.has?qarM(x.ma):'–']),[2,3,4,5,6,7]);
-  $('srcNote').innerHTML='Aqarat weeks run Sunday to Saturday; the MoJ registers sales Sunday to Thursday, so the same week is compared. Aqarat figures come from its weekly releases as carried by QNA and the Qatari press. '+
-    'Use the MoJ for analysis and anything quoted publicly; use Aqarat for the newest week until the MoJ bulletin is out. '+
-    AW.filter(w=>w.note).map(w=>`Week ${w.week}: ${esc(w.note)}.`).join(' ');
+  renderSrc();
 
   // weekly stacked
   const wk=new Map();for(let w=sunday(E.a);w<=Math.max(E.b,S.to);w+=7)wk.set(w,D.groups.map(()=>[]));
@@ -499,21 +488,55 @@ function aqCompare(W,C,get){ // totals when both periods are complete; otherwise
   const full=pw.length===W.length&&pc.length===C.length;
   return full?{p:pct(sw,sc),basis:'total'}:{p:pct(sw/pw.length,sc/pc.length),basis:'avg'}}
 function aqSync(){document.querySelectorAll('[data-aqf]').forEach(f=>{f.querySelector('[data-aqfrom]').value=AQF.from;f.querySelector('[data-aqto]').value=AQF.to;
-  f.querySelector('[data-aqcmp]').value=AQF.cmp;const [mn,mx]=aqSpan();f.querySelectorAll('input').forEach(i=>{i.min=iso(idx(mn)-6);i.max=mx});
+  const cs=f.querySelector('[data-aqcmp]');if(cs)cs.value=AQF.cmp;const [mn,mx]=aqSpan();f.querySelectorAll('input').forEach(i=>{i.min=iso(idx(mn)-6);i.max=mx});
   f.querySelectorAll('[data-aqq] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===AQF.quick))});
   const P=aqPeriod(),miss=P.W.filter(w=>!w.sales_qar).map(w=>w.week),cmiss=P.C&&!P.C.short?P.C.filter(w=>!w.sales_qar).map(w=>w.week):[];
   const txt=!P.W.length?'No Aqarat weeks end in this period. Aqarat\'s weekly figures start at week 37 (6–12 Sep 2026).':
     `Showing ${P.label}`+(AQF.cmp==='prev'?(P.C&&!P.C.short?` vs ${P.clabel}`:'. No comparison: Aqarat\'s weekly figures start at week 37, so there is no earlier period of the same length'):'')+'.'+
     (P.C&&!P.C.short&&(miss.length||cmiss.length)?` Week ${[...new Set([...miss,...cmiss])].join(', ')} was not published, so changes compare the <b>average per published week</b>.`:miss.length?` Week ${miss.join(', ')} was not published.`:'')+
     ' A week counts in the period its last day (Saturday) falls in.';
-  document.querySelectorAll('[data-aqnote]').forEach(n=>n.innerHTML=txt)}
-function aqRender(){aqSync();renderAqSales();renderLease()}
+  const txt2=!P.W.length?txt:`Showing ${P.label}.`+(miss.length?` Week ${miss.join(', ')} was not published by Aqarat.`:'')+' A week counts in the period its last day (Saturday) falls in.';
+  document.querySelectorAll('[data-aqnote]').forEach(n=>n.innerHTML=n.hasAttribute('data-nocmp')?txt2:txt)}
+function aqRender(){aqSync();renderAqSales();renderLease();renderSrc()}
 document.querySelectorAll('[data-aqf]').forEach(f=>{
   f.querySelector('[data-aqq]').addEventListener('click',e=>{const b=e.target.closest('button');if(b)aqQuick(b.dataset.q)});
   f.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{let a=f.querySelector('[data-aqfrom]').value,b=f.querySelector('[data-aqto]').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];AQF.from=a;AQF.to=b;AQF.quick=null;aqRender()}));
-  f.querySelector('[data-aqcmp]').addEventListener('change',e=>{AQF.cmp=e.target.value;aqRender()})});
+  f.querySelector('[data-aqcmp]')?.addEventListener('change',e=>{AQF.cmp=e.target.value;aqRender()})});
 const cmpTxt=(c,what)=>c==null?'':`${chg(c.p)} vs ${c.basis==='total'?'previous period':'previous period, per published week'}`;
 const wkLabel=w=>`Wk ${w.week} · `+new Date(Date.parse(w.from+'T00:00:00Z')).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+
+/* Aqarat vs MoJ, week by week: follows the shared Aqarat period filter */
+function renderSrc(){
+  if(!AQF.from)return;const L=lastIdx();
+  const AW=aqPeriod().W.slice().sort((x,y)=>x.from<y.from?-1:1);
+  const mojW=w=>{const a=idx(w.from),b=idx(w.to);const all=D.rows.filter(r=>r[0]>=a&&r[0]<=b);const ex=all.filter(r=>D.types[r[3]]!=='Residential Unit');
+    return {covered:b<=L||a<=L,partial:a<=L&&b>L&&false,all,ex}};
+  const rowsS=AW.map(w=>{const m=mojW(w);const has=idx(w.from)<=L;return{w,has,mv:has?sum(m.ex):null,mn:has?m.ex.length:null,ma:has?sum(m.all):null}});
+  const labS=rowsS.map(x=>`Wk ${x.w.week} · ${new Date(Date.parse(x.w.from+'T00:00:00Z')).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}`);
+  // totals for the weeks both sources cover
+  const both=rowsS.filter(x=>x.w.sales_qar&&x.has),av=both.reduce((t,x)=>t+x.w.sales_qar,0),mv=both.reduce((t,x)=>t+x.mv,0);
+  const ad=both.reduce((t,x)=>t+(x.w.transactions||0),0),md=both.reduce((t,x)=>t+x.mn,0),pend=rowsS.filter(x=>x.w.sales_qar&&!x.has).length;
+  $('srcKpis').innerHTML=both.length?[
+    [`Aqarat, ${both.length} week${both.length>1?'s':''} both cover`,(both.some(x=>x.w.approx)?'≈ ':'')+qarM(av),nf.format(ad)+' deals'],
+    ['MoJ, same weeks, excl. apartments',qarM(mv),nf.format(md)+' deals'],
+    ['Difference (Aqarat vs MoJ)',`<span class="flat">${pct(av,mv)>0?'+':''}${pct(av,mv).toFixed(1)}%</span>`,`Deals: ${pct(ad,md)>0?'+':''}${pct(ad,md).toFixed(1)}%`],
+    ['Aqarat weeks not in the MoJ yet',nf.format(pend),pend?'Bulletin not out yet':'&nbsp;']].map(([l,v,c])=>`<div class="kpi"><span class="c">${l}</span><b>${v}</b><span class="c">${c}</span></div>`).join('')
+    :`<p class="muted" style="grid-column:1/-1;margin:0">No week in this period has figures from both sources yet.</p>`;
+  $('srcLegend').innerHTML=`<span><i style="background:${css('--aq')}"></i>Aqarat (weekly indicators)</span><span><i style="background:${css('--moj')}"></i>MoJ bulletin, excluding apartments</span>`;
+  const o5=opts(false);o5.scales.y.ticks.callback=v=>v>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M';
+  o5.plugins.tooltip.callbacks={title:i=>{const x=rowsS[i[0].dataIndex];return `Week ${x.w.week}: ${fmtR(idx(x.w.from),idx(x.w.to))}`},label:c=>c.raw==null?` ${c.dataset.label}: not available`:` ${c.dataset.label}: ${qarM(c.raw)}`,
+    footer:i=>{const x=rowsS[i[0].dataIndex];const p=x.w.sales_qar&&x.mv?pct(x.w.sales_qar,x.mv):null;return p==null?'':`Aqarat vs MoJ: ${p>0?'+':''}${p.toFixed(1)}%`}};
+  mk('cSrc',{type:'bar',data:{labels:labS,datasets:[
+    {label:'Aqarat',data:rowsS.map(x=>x.w.sales_qar),backgroundColor:css('--aq'),borderRadius:4,borderSkipped:'start',barPercentage:.85,categoryPercentage:.7},
+    {label:'MoJ excl. apartments',data:rowsS.map(x=>x.mv),backgroundColor:css('--moj'),borderRadius:4,borderSkipped:'start',barPercentage:.85,categoryPercentage:.7}]},options:o5});
+  $('tSrc').innerHTML=table(['Week','Dates','Aqarat value','Aqarat deals','MoJ value (excl. apartments)','MoJ deals','Difference','MoJ incl. apartments'],
+    rowsS.slice().reverse().map(x=>[x.w.week,fmtR(idx(x.w.from),idx(x.w.to)),x.w.sales_qar?(x.w.approx?'≈ ':'')+qarM(x.w.sales_qar):'<span class="muted">not published</span>',x.w.transactions??'–',
+      x.has?qarM(x.mv):'<span class="muted">bulletin not out yet</span>',x.has?x.mn:'–',x.w.sales_qar&&x.has?(p=>`<span class="d flat">${p>0?'+':''}${p.toFixed(1)}%</span>`)(pct(x.w.sales_qar,x.mv)):'–',x.has?qarM(x.ma):'–']),[2,3,4,5,6,7]);
+  $('srcNote').innerHTML='Aqarat weeks run Sunday to Saturday; the MoJ registers sales Sunday to Thursday, so the same week is compared. Aqarat figures come from its weekly releases as carried by QNA and the Qatari press. '+
+    'Use the MoJ for analysis and anything quoted publicly; use Aqarat for the newest week until the MoJ bulletin is out. '+
+    AW.filter(w=>w.note).map(w=>`Week ${w.week}: ${esc(w.note)}.`).join(' ');
+
+}
 
 /* leasing: Aqarat (Ministry of Municipality); the Sales (MoJ) filters don't apply */
 function renderLease(){
