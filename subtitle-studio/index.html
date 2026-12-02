@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="/decks/auth/gate.js?v=6"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Subtitle Studio · Capstone Property</title>
+<link rel="icon" href="../favicon.ico?v=20260924">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Playfair+Display:wght@600&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"PN";font-weight:400;font-style:normal;src:url("../brand/assets/fonts/ProximaNova/ProximaNova-Regular.otf") format("opentype")}
+@font-face{font-family:"PN";font-weight:700;font-style:normal;src:url("../brand/assets/fonts/ProximaNova/ProximaNova-Bold.otf") format("opentype")}
+@font-face{font-family:"PN";font-weight:700;font-style:italic;src:url("../brand/assets/fonts/ProximaNova/ProximaNova-BoldIt.otf") format("opentype")}
+:root{
+  --bg:#EDF0F3;--panel:#FFFFFF;--ink:#212721;--muted:#5D6973;--line:#D7DDE2;--field:#F6F8F9;
+  --navy:#003850;--teal:#45828C;--chip:#E3EDEF;--focus:#45828C;--warn:#9A5B00;--bad:#A3242A;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#06161E;--panel:#0B2430;--ink:#EEF2F4;--muted:#9DB0BA;--line:#1E3D4B;--field:#0F2D3A;
+  --navy:#0B4A66;--teal:#5B9AA4;--chip:#123643;--focus:#7FB7C0;--warn:#E3B35C;--bad:#F08A8F;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#06161E;--panel:#0B2430;--ink:#EEF2F4;--muted:#9DB0BA;--line:#1E3D4B;--field:#0F2D3A;
+  --navy:#0B4A66;--teal:#5B9AA4;--chip:#123643;--focus:#7FB7C0;--warn:#E3B35C;--bad:#F08A8F;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 "Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:#003850;color:#fff;padding:18px clamp(16px,4vw,36px);display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header img{height:34px;width:auto;display:block}
+header h1{margin:0;font:600 22px/1.2 "Playfair Display",Georgia,serif;padding-left:18px;border-left:1px solid rgba(255,255,255,.25)}
+header p{margin:0 0 0 auto;color:#C0C2CB;font-size:14px}
+main{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:22px;padding:22px clamp(16px,3vw,36px) 48px;max-width:1500px;margin:0 auto;align-items:start}
+@media (max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px}
+aside.panel{padding:6px 20px 20px}
+fieldset{border:0;margin:0;padding:16px 0 6px;border-bottom:1px solid var(--line);min-width:0}
+fieldset:last-child{border-bottom:0}
+legend{font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);padding:0;margin-bottom:10px}
+label.f{display:block;font-size:13px;color:var(--muted);margin:0 0 10px}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:0 12px}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 12px}
+.seg button{border:0;background:var(--field);padding:10px 6px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:0 0 10px;cursor:pointer}
+.chk input{margin-top:3px;width:16px;height:16px;accent-color:var(--teal);flex:none}
+.chk small{display:block;color:var(--muted);font-size:12.5px}
+.drop{display:block;border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;background:var(--field);color:var(--muted);font-size:14px}
+.drop b{color:var(--ink)}
+.drop.has{border-style:solid;border-color:var(--teal)}
+.drop input{display:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-weight:700;cursor:pointer;margin:0 0 10px}
+.btn.alt{background:var(--chip);color:var(--ink)}
+.btn[disabled]{opacity:.5;cursor:default}
+.status{font-size:13.5px;color:var(--muted);min-height:20px;margin:4px 0 10px;overflow-wrap:anywhere}
+.status.bad{color:var(--bad)}.status.warn{color:var(--warn)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:0 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s}
+details{font-size:13.5px;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600;color:var(--ink);margin-bottom:8px}
+.stage{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:1240px){.stage{grid-template-columns:minmax(0,1fr)}}
+.preview{padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#cv{width:min(380px,100%);aspect-ratio:9/16;height:auto;border-radius:12px;background:#000;display:block}
+.transport{display:flex;align-items:center;gap:10px;width:min(380px,100%)}
+.transport button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--navy);color:#fff;cursor:pointer;display:grid;place-items:center}
+.transport input{flex:1;min-width:0;accent-color:var(--teal)}
+.transport span{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted);min-width:86px;text-align:right}
+.empty{color:var(--muted);text-align:center;padding:40px 16px;font-size:14px}
+.editor{padding:16px;min-width:0}
+.editor h2{margin:0 0 4px;font-size:16px}
+.editor .hint{margin:0 0 14px;color:var(--muted);font-size:13px}
+.ph{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:var(--field)}
+.ph.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.ph-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.ph-h .tm{font-variant-numeric:tabular-nums;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ph-h label{display:flex;gap:6px;align-items:center;cursor:pointer;margin-left:auto}
+.ph-h input{accent-color:var(--teal)}
+.ph textarea{width:100%;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:8px 10px;resize:vertical;font-size:15px}
+.ph textarea[dir="rtl"]{font-family:"Tajawal",sans-serif}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.words .br{flex-basis:100%;height:0}
+.wd{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 11px;cursor:pointer;font-size:13.5px}
+.wd.m{font-weight:700}
+.wd.b{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:700;font-style:italic}
+.legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <a href="../app/" aria-label="Back to the Capstone App" style="display:block"><img src="data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHZpZXdCb3g9IjQ4IDM4NSA5ODQgMjY4Ij4KICAKICA8ZGVmcz4KICAgIDxzdHlsZT4KICAgICAgLnN0MCB7CiAgICAgICAgZmlsbDogI2ZmZjsKICAgICAgfQoKICAgICAgLnN0MSB7CiAgICAgICAgZmlsbDogIzAwMzg0ZjsKICAgICAgfQogICAgPC9zdHlsZT4KICA8L2RlZnM+CiAgCiAgPGc+CiAgICA8Zz4KICAgICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTY4OS40Niw2NTAuNDR2LTMxLjA1aDEzLjY0YzYuNTIsMCwxMC4xNSw0LjQ3LDEwLjE1LDkuNzNzLTMuNjgsOS43My0xMC4xNSw5LjczaC04LjE5djExLjU5aC01LjQ1Wk03MDIuMzUsNjI0LjE5aC03LjQ1djkuODdoNy40NWMzLjA3LDAsNS4zMS0xLjk1LDUuMzEtNC45M3MtMi4yMy00LjkzLTUuMzEtNC45M1oiLz4KICAgICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTc0Ni45LDY1MC40NGwtNi44OS0xMS41OWgtNS40djExLjU5aC01LjQ1di0zMS4wNWgxMy42NGM2LjE0LDAsMTAuMTUsNCwxMC4xNSw5Ljczcy0zLjYzLDguNTItNy4zNSw5LjEybDcuNTksMTIuMmgtNi4yOFpNNzQyLjA2LDYyNC4xOWgtNy40NXY5Ljg3aDcuNDVjMy4wNywwLDUuMzEtMS45NSw1LjMxLTQuOTNzLTIuMjMtNC45My01LjMxLTQuOTNaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik03ODQuMjgsNjE4Ljg4YzkuMzEsMCwxNS44Nyw2LjgsMTUuODcsMTYuMDZzLTYuNTYsMTYuMDYtMTUuODcsMTYuMDYtMTUuODctNi44LTE1Ljg3LTE2LjA2LDYuNTYtMTYuMDYsMTUuODctMTYuMDZaTTc4NC4yOCw2MjMuNzJjLTYuMjgsMC0xMC4yOSw0Ljc5LTEwLjI5LDExLjIyczQsMTEuMjIsMTAuMjksMTEuMjIsMTAuMjktNC44NCwxMC4yOS0xMS4yMi00LjA1LTExLjIyLTEwLjI5LTExLjIyWiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNODE2LjgyLDY1MC40NHYtMzEuMDVoMTMuNjRjNi41MiwwLDEwLjE1LDQuNDcsMTAuMTUsOS43M3MtMy42OCw5LjczLTEwLjE1LDkuNzNoLTguMTl2MTEuNTloLTUuNDVaTTgyOS43MSw2MjQuMTloLTcuNDV2OS44N2g3LjQ1YzMuMDcsMCw1LjMxLTEuOTUsNS4zMS00Ljkzcy0yLjIzLTQuOTMtNS4zMS00LjkzWiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNODU2LjUyLDY1MC40NHYtMzEuMDVoMjEuMjd2NC43OWgtMTUuODN2OC4wNWgxNS41djQuNzloLTE1LjV2OC42MWgxNS44M3Y0Ljc5aC0yMS4yN1oiLz4KICAgICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTkxMi41Miw2NTAuNDRsLTYuODktMTEuNTloLTUuNHYxMS41OWgtNS40NXYtMzEuMDVoMTMuNjRjNi4xNCwwLDEwLjE1LDQsMTAuMTUsOS43M3MtMy42Myw4LjUyLTcuMzUsOS4xMmw3LjU5LDEyLjJoLTYuMjhaTTkwNy42OCw2MjQuMTloLTcuNDV2OS44N2g3LjQ1YzMuMDcsMCw1LjMxLTEuOTUsNS4zMS00Ljkzcy0yLjIzLTQuOTMtNS4zMS00LjkzWiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNOTQyLjM2LDY1MC40NHYtMjYuMjVoLTkuNHYtNC43OWgyNC4yNXY0Ljc5aC05LjR2MjYuMjVoLTUuNDVaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik05ODIuMDIsNjUwLjQ0di0xMi44OWwtMTIuMDYtMTguMTVoNi4yNGw4LjU2LDEzLjMxLDguNDctMTMuMzFoNi4yNGwtMTIuMDEsMTguMTV2MTIuODloLTUuNDVaIi8+CiAgICA8L2c+CiAgICA8Zz4KICAgICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTMwNy45Niw0NTUuMDljLTcuMjgsMC0xMy45MSw1LjEzLTE5Ljc5LDE1LjUtNS44OCwxMC4zNi04Ljg3LDI2LjQyLTguODcsNDguMjdzMi44OSwzOCw4Ljc4LDQ4LjkyYzUuODgsMTAuOTMsMTIuNTEsMTYuNDMsMTkuODksMTYuNDMsNi42MywwLDE0LjE5LTQuMywyMi42LTEyLjk4LDguNC04LjY4LDE2LjI1LTE4LjY4LDIzLjUzLTMwLjA2aDEuMzFsLTMuODMsNDMuNmMtMTUuOTcsMy44My0zMS4wOSw1Ljc5LTQ1LjM4LDUuODgtOS4xNSwwLTE3LjY1LTEuMjEtMjUuNTgtMy42NC03Ljk0LTIuNDMtMTUuMjItNi4yNi0yMS45NC0xMS4zOS02LjcyLTUuMTQtMTIuMDQtMTIuMzMtMTUuOTctMjEuNTctMy45Mi05LjI0LTUuODgtMjAuMTctNS44OC0zMi42OCwwLTIzLjYyLDYuNTQtNDEuNjQsMTkuNjEtNTMuOTcsMTMuMDctMTIuMzIsMjkuODgtMTguNDksNTAuNDItMTguNDksMTEuODYsMCwyNi44LDEuODcsNDQuODIsNS43bDMuODMsNDIuNjdoLTEuMzFjLTE4Ljg2LTI4LjEtMzQuMjctNDIuMi00Ni4zMS00Mi4yaC4wOVoiLz4KICAgICAgPHBhdGggY2xhc3M9InN0MCIgZD0iTTQzOC45OCw1OTAuMTJjLTcuMTcsMC0xMi4yNi0yLTE1LjI2LTUuOTktMy00LTQuMzYtOC43Mi00LjA5LTE0LjE3aC0uMzZjLTIuNjMsNS40NS02LjgxLDEwLjE3LTEyLjUzLDE0LjE3LTUuNzIsNC0xMi4zNSw1Ljk5LTE5Ljg5LDUuOTlzLTEzLjktMi4wOS0xOC41My02LjI3Yy00LjYzLTQuMTgtNi45LTkuNDUtNi45LTE1Ljg5LDAtOS41Myw1LjA5LTE3LjQ0LDE1LjI2LTIzLjYxLDEwLjE3LTYuMTcsMjQuNDMtMTEuNTMsNDIuNzctMTUuOThsLjE4LTE2LjE2YzAtMy4wOS0uNzMtNS44MS0yLjE4LTguMDgtMS40NS0yLjI3LTMuODItMy40NS02Ljk5LTMuNDUtNC44MSwwLTguNzIsMy4xOC0xMS43MSw5LjUzLTMsNi4zNi01LjA5LDEzLjgxLTYuMjcsMjIuMjVsLTEuMDkuMTgtMjIuNy0xMi41M2MzLjA5LTYuNDUsOC41NC0xMi4wOCwxNi4zNS0xNi45OCw3LjgxLTQuOSwxOC4wNy03LjM2LDMwLjctNy4zNiw2LjYzLDAsMTIuMzUuODIsMTcuMTYsMi40NSw0LjgyLDEuNjMsOC40NSwzLjYzLDEwLjk5LDUuOTksMi41NCwyLjM2LDQuNTQsNS4yNyw1Ljk5LDguNzIsMS40NSwzLjQ1LDIuMzYsNi41NCwyLjYzLDkuMjYuMjcsMi43Mi4zNiw1LjgxLjI3LDkuMjZsLS45MSwzOS44N2MwLDQuMDksMS40NSw2LjA5LDQuNDUsNS45OSwzLjA5LDAsNS43Mi0yLjM2LDcuODEtNy4wOGwxLjQ1LjgyYy0xLjcyLDUuMTgtNC44MSw5LjYzLTkuMTcsMTMuMzUtNC4zNiwzLjcyLTEwLjA4LDUuNjMtMTcuMTYsNS42M2wtLjI3LjA5Wk00MDYuNzQsNTcwLjk1YzQuNjMsMCw4LjcyLTIuNDUsMTIuMjYtNy4yN2wuNzMtMzEuMjRjLTE0Ljk4LDQuMjctMjIuNTIsMTIuNTMtMjIuNTIsMjQuNzksMCw0LjQ1LjkxLDcuOSwyLjYzLDEwLjI2LDEuNzIsMi4zNiwzLjk5LDMuNTQsNi44MSwzLjU0bC4wOS0uMDlaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik01MzQuOTEsNDk1LjY3YzkuNzIsMCwxOC4xNiwzLjcyLDI1LjQzLDExLjE3LDcuMjcsNy40NSwxMC45LDE4Ljk4LDEwLjksMzQuNnMtMy45OSwyOC41MS0xMS45OSwzNi42Yy03Ljk5LDguMDgtMTcuMTYsMTIuMDgtMjcuNjEsMTIuMDgtOC44MSwwLTE2LjgtMi41NC0yMy45Ny03LjU0aC0uMzd2MzAuNTZjMCw2LjYzLjgyLDExLjA4LDIuNDUsMTMuMzUsMS42MywyLjI3LDUuMjcsNC42MywxMC44MSw3LjA4djEuMzZoLTU3LjMxdi0xLjM2YzQtMi42Myw2LjU0LTUuMDksNy43Mi03LjI3LDEuMTgtMi4xOCwxLjczLTYuNjMsMS43My0xMy4yNnYtOTUuMzFjMC0zLjQ1LS42NC02LjA5LTEuOTEtNy44MS0xLjI3LTEuNzItMy44MS0zLjcyLTcuNjMtNS45OXYtMS4wOWMxNS4yNi0xLDI5LjctMy41NCw0My4zMi03LjYzbC0uMTgsMTUuOTguMzYuMThjNy41NC0xMC41MywxNi44OS0xNS44LDI4LjA2LTE1LjhsLjE4LjA5Wk01MzUuMzYsNTQ5LjQzYzAtMjcuMTUtNS00MC43OC0xNS4wOC00MC43OC00LjM2LDAtOC42MywyLjkxLTEyLjksOC42M3YzOS41OWMxLjM2LDcuMDgsMy40NSwxMy4xNyw2LjE4LDE4LjM1LDIuNzIsNS4xOCw2LjE3LDcuNzIsMTAuMjYsNy43Miw3LjcyLDAsMTEuNTMtMTEuMTcsMTEuNTMtMzMuNTFaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik02MTcuOTMsNTkwLjc1Yy04LjksMC0yMC4zNC0xLjkxLTM0LjQyLTUuODFsLTMuNTQtMzEuMDYsMS4zNi0uMThjMTQuNTMsMjEuMzQsMjYuNywzMS45NywzNi40MiwzMS45NywyLjgyLDAsNS4xNy0uODIsNi45OS0yLjQ1LDEuODItMS42NCwyLjcyLTMuOTEsMi43Mi02LjcyLDAtMy41NC0xLjU1LTYuODEtNC43Mi05Ljcycy04LjYzLTYuNTQtMTYuMzUtMTAuODFjLTMtMS43Mi01LjA4LTMtNi4zNi0zLjcyLTEuMjctLjczLTMuMjctMi02LTMuODEtMi43Mi0xLjgyLTQuNzItMy40NS01Ljk5LTQuOTEtMS4yNy0xLjQ1LTIuNzItMy4yNy00LjM2LTUuNDUtMS42My0yLjE4LTIuODItNC41NC0zLjU0LTcuMDgtLjczLTIuNTQtMS4wOS01LjI3LTEuMDktOC4wOCwwLTguNjMsMy4xOC0xNS4zNSw5LjQ1LTIwLjE2LDYuMjctNC44MSwxNC4zNS03LjE3LDI0LjE2LTcuMTcsNy44MSwwLDE4LjI1LDEuNjMsMzEuNDIsNC44MmwyLjgyLDI4Ljg4LTEuMzYuMzdjLTEzLjYyLTE5LjE2LTI0Ljc5LTI4Ljc5LTMzLjQyLTI4Ljg4LTIuNjMsMC00LjcyLjgyLTYuMzYsMi4zNi0xLjY0LDEuNTQtMi40NSwzLjYzLTIuNDUsNi4yNywwLDMuOTksMS44Miw3LjM2LDUuMzYsMTAuMDgsMy41NCwyLjcyLDkuMjYsNS45OSwxNy4wNyw5LjksOC41NCw0LjM2LDE1LjE3LDguOTksMTkuODksMTMuOTgsNC43Miw1LDcuMDgsMTEuMzUsNy4wOCwxOS4wNywwLDguNTQtMy4wOSwxNS4zNS05LjI2LDIwLjUyLTYuMTcsNS4xOC0xNC43MSw3LjcyLTI1LjcsNy43MmwuMTguMDlaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik02ODkuMzgsNTg5LjkzYy03LjU0LDAtMTMuNzEtMi4xOC0xOC42Mi02LjU0LTQuOS00LjM2LTcuMzYtMTAuOS03LjM2LTE5LjUzdi01OS41N2gtOC40NXYtOC43MmMyMC44LTExLjUzLDM0LjI0LTIxLjUyLDQwLjMyLTMxLjIxaDIuMTh2MzAuOTRoMjAuODlsLS45MSw4Ljk5aC0xOS41MmwtLjY0LDUzLjk0Yy0uMDksMTAuNjMsMy44MiwxNS45OCwxMS43MSwxNS45OCw0LjI3LDAsOC4yNy0xLjkxLDExLjk5LTUuNzJsMS4wOSwxLjA5Yy04LjA4LDEzLjYyLTE4Ljk4LDIwLjQzLTMyLjY5LDIwLjQzdi0uMDlaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik03NzAuODEsNTkwLjEyYy0xNC45OCwwLTI2Ljk3LTMuOS0zNi4wNS0xMS44MS05LjA4LTcuOS0xMy42Mi0xOS4zNC0xMy42Mi0zNC40MnM0LjYzLTI3LjE1LDEzLjg5LTM1LjZjOS4yNi04LjQ1LDIxLjctMTIuNzEsMzcuMzMtMTIuNzFzMjYuOTcsMy45MSwzNS45NiwxMS44MWM4Ljk5LDcuOSwxMy41MywxOS40NCwxMy41MywzNC42OXMtNC41NCwyNy4wNi0xMy43MSwzNS40MmMtOS4xNyw4LjM1LTIxLjUyLDEyLjUzLTM3LjE0LDEyLjUzbC0uMTguMDlaTTc3Ni4xNyw1ODQuODVjMy4wOSwwLDUuNjMtMS44Miw3LjU0LTUuMzYsMS45MS0zLjU0LDIuOTEtOC45OSwyLjkxLTE2LjI2LDAtNi40NS0uNDYtMTMuOTktMS40NS0yMi43LTEtOC43Mi0zLjA5LTE3LjUzLTYuMjctMjYuMzQtMy4xOC04LjgxLTcuMTctMTMuMjYtMTEuOS0xMy4yNi0zLjA5LDAtNS42MywxLjgyLTcuNjMsNS40NS0yLDMuNjMtMyw5LjE3LTMsMTYuNjIsMCw2LjQ1LjU0LDEzLjk5LDEuNTQsMjIuNjEsMSw4LjYzLDMuMDksMTcuMzUsNi4yNywyNi4wNiwzLjE4LDguNzIsNy4xNywxMy4wOCwxMS45OSwxMy4wOHYuMDlaIi8+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik05MjkuMDYsNTY2LjQxYzAsNi42My41NCwxMS4wOCwxLjYzLDEzLjM1LDEuMDksMi4yNywzLjcyLDQuNjMsNy44MSw3LjA4djEuMjdoLTUzLjU4di0xLjI3YzQuMjctMi43Miw2LjktNS4xNyw3LjktNy4zNiwxLTIuMTgsMS42My02LjU0LDEuOTEtMTMuMTcuMDktNS40NS4xOC0xOC4yNS4xOC0zOC41MSwwLTUuMzYtMS4wOS05LjM1LTMuMzYtMTEuOTlzLTUuMTgtMy45LTguNzItMy45Yy00LjgxLDAtOS41NCwzLjA5LTE0LjA4LDkuMTd2NDUuMTNjMCw2LjYzLjY0LDExLjA4LDEuODIsMTMuMzUsMS4xOCwyLjI3LDMuNzIsNC43Miw3LjYzLDcuMzZ2MS4yN2gtNTMuNTh2LTEuMjdjNC4wOS0yLjQ1LDYuNzItNC44MSw3LjgxLTcuMDgsMS4wOS0yLjI3LDEuNjMtNi43MiwxLjYzLTEzLjM1di0zNi45NmMwLTguMTctLjU0LTEzLjYyLTEuNjMtMTYuMzUtMS4wOS0yLjcyLTMuNjMtNS43Mi03LjYzLTguOTl2LTEuMjdjMTQuMDgtLjczLDI4LjUyLTMuMjcsNDMuMzItNy42M3YxOS4zNGMzLjE4LTQuODEsNy41NC05LjE3LDEyLjk5LTEzLjA4LDUuNDUtMy45LDExLjgxLTUuOSwxOS4xNi01LjksMi44MiwwLDUuNjMuMzcsOC40NSwxLjA5LDIuODIuNzMsNS45LDIsOS4xNywzLjgyLDMuMjcsMS44Miw1LjksNC44MSw3LjksOC45OSwyLDQuMTgsMyw5LjE3LDMsMTUuMDd2NDEuNzhoLjI3WiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTAzMC40NCw1NTQuNDNjLTUuMDgsMjMuNy0xOC45OCwzNS41MS00MS42OCwzNS41MS0xMy43MSwwLTI1LjE2LTQuMjctMzQuMjQtMTIuNzEtOS4wOC04LjQ0LTEzLjYyLTIwLjE2LTEzLjYyLTM1LjE0czQuNTQtMjYuNDMsMTMuNjItMzQuNTFjOS4wOC04LjA4LDIwLjYxLTEyLjE3LDM0LjUxLTEyLjE3czIzLjc5LDMuNjMsMzAuNzksMTAuOWM2Ljk5LDcuMjcsMTAuNTMsMTUuNjIsMTAuNTMsMjQuOTd2Mi4wOWgtNTguMDN2MS42M2MwLDExLjM1LDMuMDksMTkuNjIsOS4yNiwyNC44OCw2LjE3LDUuMjcsMTMuNjIsNy45LDIyLjQzLDcuOSwxMS41MywwLDIwLjA3LTQuNjMsMjUuNTItMTMuOTlsLjkxLjY0Wk05ODUuNzYsNTAwLjY2Yy04LjA4LDAtMTIuNTMsOS4xNy0xMy4zNSwyNy42MWgyNy4xNWMtLjQ1LTE4LjQ0LTUuMDgtMjcuNjEtMTMuODktMjcuNjFoLjA5WiIvPgogICAgPC9nPgogICAgPGc+CiAgICAgIDxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik0xMjMuNDcsNjMxLjg5bC0uMDctLjExLS42NCwzLjE1LTEuODMtLjM4Yy0zLjQtOS4xNi0xMi45Mi0xOS44NS0yOC4zLTMzLjEybDEuNTEtNy4yOSwxMS4zOS01NC43N3MwLS4wMi4wMS0uMDVsMzEuNjUtMTUyLjIxLjAyLS4xMSwxLjgxLjM4YzMuNCw5LjE2LDEyLjkyLDE5Ljg2LDI4LjMyLDMzLjEzbC0xLjUxLDcuMjktLjQ3LDIuMjYuMDYuMDktNDEuOTQsMjAxLjc1WiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTAwLjU3LDUxNC40NWwtNi41MiwzMS42Ni0xLjI0LS4yNmMtLjU3LTEuNTQtMS40MS0zLjE2LTIuNS00Ljg0LS4yNy0uNDEtLjU1LS44NS0uODctMS4yOS0uOTEtMS4yOS0xLjk1LTIuNjMtMy4xNS00LjAzLTMuMi0zLjctNy40Mi03Ljc1LTEyLjYxLTEyLjI0bDguMzctNDAuMjFzLjA2LS4xNy4xNi0uNTFsMTQuMTItNjcuOTYuNjQtMy4wMiw0LjA1LTE5Ljg0LDEuMjUuMjZjLjQzLDEuMTYsMSwyLjM2LDEuNzEsMy41OSwzLjEyLDUuMzcsOC45MywxMS41LDE3LjQsMTguOGwtMi4xOCwxMC40OC0zLjczLDE4cy0uMDcuMjUtLjIxLjYzbC0xNC4xOSw2OC4xOHYuMDJzLS41MiwyLjU2LS41MiwyLjU2WiIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNODIuMTQsNTQyLjkybC02LjAyLDI4Ljk0LTI2LjU2LTQwLjUsMTMuNDYtNjQuNzEsOS44NywxNS4wNSwxLjM4LDEuOTYtOC45Niw0My4xMSwzLjkzLDMuNDNjNS43Myw0LjkyLDEwLjA0LDkuMTcsMTIuOSwxMi43MyIvPgogICAgICA8cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTYxLjczLDYxOS40NmwtMS4yNC0uMjZjLTIuMzUtNi4zMy04LjkxLTEzLjctMTkuNTItMjIuODVsLjY2LTMuMjUuNy0zLjMyLDcuMTYtMzQuNDVzMC0uMDIsMC0uMDRsMTguOTgtOTEuMywxLjI2LjI2YzIuMzUsNi4zMyw4LjkxLDEzLjcsMTkuNTIsMjIuODVsLTEuMDYsNS4wMi00Ljk5LDI0LjA1cy0uMTIuMzgtLjM0Ljk4di4wNXMtMTAuMDgsNDguNDEtMTAuMDgsNDguNDFjMCwwLDAsLjAyLDAsLjA0LS4xLjU1LS4xOCwxLjAzLS4yNSwxLjRsLTEwLjgsNTIuNDFaIi8+CiAgICA8L2c+CiAgPC9nPgo8L3N2Zz4=" alt="Capstone Property"></a>
+  <h1>Subtitle studio</h1>
+  <p>Auto captions in the Capstone style · English or Arabic</p>
+</header>
+<main>
+<aside class="panel">
+  <fieldset>
+    <legend>1 · Video</legend>
+    <label class="drop" id="drop"><input type="file" id="file" accept="video/*"><b>Choose a talking-head video</b><br><span id="fileInfo">MP4 or MOV · vertical or horizontal</span></label>
+    <label class="f" id="frameWrap" hidden>Horizontal framing<input type="range" id="frameX" min="-1" max="1" step="0.01" value="0"></label>
+  </fieldset>
+  <fieldset>
+    <legend>2 · Captions</legend>
+    <div class="seg" role="group" aria-label="Caption language">
+      <button type="button" data-lang="en" aria-pressed="true">English</button>
+      <button type="button" data-lang="ar" aria-pressed="false">العربية</button>
+    </div>
+    <label class="f">Position
+      <select id="pos"><option value="lower">Lower third</option><option value="middle">Middle</option><option value="upper">Upper · behind the speaker</option></select>
+    </label>
+    <label class="chk"><input type="checkbox" id="optDiff" checked><span>Difference blend on key words<small>The look from Premiere: big words invert what is behind them</small></span></label>
+    <label class="chk"><input type="checkbox" id="optHero" checked><span>Blur the background on hero lines<small>The speaker stays sharp; numbers count up</small></span></label>
+    <label class="chk"><input type="checkbox" id="optBehind"><span>Key words go behind the speaker<small>Needs the speaker cut-out (loads automatically)</small></span></label>
+  </fieldset>
+  <fieldset>
+    <legend>3 · Detect</legend>
+    <button type="button" class="btn" id="detect" disabled>Detect captions</button>
+    <div class="bar" id="bar1" hidden><i></i></div>
+    <div class="status" id="st1" role="status"></div>
+    <details id="keys">
+      <summary>API keys</summary>
+      <label class="f">ElevenLabs key (speech to text)<input type="password" id="elKey" autocomplete="off" placeholder="Required"></label>
+      <label class="f">Anthropic key (phrasing + translation)<input type="password" id="anKey" autocomplete="off" placeholder="Optional"></label>
+      <p style="margin:0 0 8px">Keys are saved in this browser only. Without an Anthropic key the app groups words by pauses and cannot translate.</p>
+    </details>
+  </fieldset>
+  <fieldset>
+    <legend>4 · Export</legend>
+    <label class="f">Frame rate<select id="fps"><option value="auto">Same as the video</option><option>23.976</option><option>24</option><option>25</option><option>29.97</option><option>30</option></select></label>
+    <button type="button" class="btn" id="export" disabled>Export MP4 · 1080×1920</button>
+    <button type="button" class="btn alt" id="srt" disabled>Download .srt</button>
+    <div class="bar" id="bar2" hidden><i></i></div>
+    <div class="status" id="st2" role="status"></div>
+  </fieldset>
+</aside>
+<section class="stage">
+  <div class="panel preview">
+    <canvas id="cv" width="540" height="960" aria-label="Caption preview"></canvas>
+    <div class="transport">
+      <button type="button" id="play" aria-label="Play"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M4 2l10 6-10 6z"/></svg></button>
+      <input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="Position">
+      <span id="tc">0:00.0 / 0:00.0</span>
+    </div>
+    <video id="vid" playsinline preload="auto" class="sr" muted></video>
+  </div>
+  <div class="panel editor">
+    <h2>Captions</h2>
+    <p class="hint">Edit the words, put <b>/</b> where a new line should start, click a word to change its size: small → medium → <b><i>key</i></b>. Key words get the Difference look. Tick <b>Hero</b> for the lines that deserve the blur moment.</p>
+    <div class="legend"><span class="wd">small</span><span class="wd m">medium</span><span class="wd b">key</span></div>
+    <div id="list"><div class="empty">Choose a video and press <b>Detect captions</b>.</div></div>
+  </div>
+</section>
+</main>
+
+<script type="module">
+/* ---------- constants: the approved Capstone caption look (v3 EN / v4) ---------- */
+const W = 1080, H = 1920;
+const CX = 500, MAXW = 860;                     // Reels safe zone: left 60, right 930
+const POS = { lower: { bottom: 1430 }, middle: { center: 1000 }, upper: { top: 470 } };
+const STYLE = {
+  en: { s: ['400', 'normal', 56, 'PN'], m: ['700', 'normal', 78, 'PN'], b: ['700', 'italic', 116, 'PN'] },
+  ar: { s: ['500', 'normal', 62, 'Tajawal'], m: ['700', 'normal', 82, 'Tajawal'], b: ['900', 'normal', 126, 'Tajawal'] },
+};
+const COUNT_SCALE = 2.4;                        // the "70" moment: much bigger, tabular digits
+const REVEAL = 0.24, FADE = 0.24;               // smooth word build / phrase fade (no zooms)
+const CLAUDE_MODEL = 'claude-opus-5-5';
+const SDK_URL = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.10.0/+esm';
+const MUX_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/+esm';
+const MP_VER = '0.10.14';
+const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/+esm`;
+const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
+
+const $ = id => document.getElementById(id);
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const smooth = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const smoother = x => { x = clamp01(x); return x * x * x * (x * (6 * x - 15) + 10); };
+const fmt = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60); return `${m}:${(t - m * 60).toFixed(1).padStart(4, '0')}`; };
+
+/* ---------- state ---------- */
+const S = { file: null, url: '', dur: 0, fps: 30, vw: 0, vh: 0, words: null, srcLang: '', audio: null,
+            capLang: 'en', phrases: [], busy: false, frameX: 0 };
+const store = (() => { try { return JSON.parse(localStorage.getItem('cp-subtitle-studio') || '{}'); } catch (e) { return {}; } })();
+const save = () => { try { localStorage.setItem('cp-subtitle-studio', JSON.stringify(store)); } catch (e) {} };
+$('elKey').value = store.el || ''; $('anKey').value = store.an || '';
+if (!store.el) $('keys').open = true;
+$('elKey').onchange = () => { store.el = $('elKey').value.trim(); save(); };
+$('anKey').onchange = () => { store.an = $('anKey').value.trim(); save(); };
+for (const id of ['optDiff', 'optHero', 'optBehind']) { if (id in store) $(id).checked = store[id]; $(id).onchange = () => { store[id] = $(id).checked; save(); if (id !== 'optDiff') needMatte(); draw(); }; }
+if (store.pos) $('pos').value = store.pos;
+$('pos').onchange = () => { store.pos = $('pos').value; if ($('pos').value === 'upper' && !('optBehind' in store)) $('optBehind').checked = true; save(); needMatte(); draw(); };
+if (store.capLang) S.capLang = store.capLang;
+const langBtns = [...document.querySelectorAll('[data-lang]')];
+const syncLang = () => langBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.capLang)));
+syncLang();
+langBtns.forEach(b => b.onclick = async () => {
+  if (S.capLang === b.dataset.lang) return;
+  S.capLang = b.dataset.lang; store.capLang = S.capLang; save(); syncLang();
+  if (S.words && !S.busy) await buildPhrases();      // re-phrase / translate from the cached transcript
+});
+
+function status(el, msg, kind) { const s = $(el); s.textContent = msg || ''; s.className = 'status' + (kind ? ' ' + kind : ''); }
+function bar(id, f) { const b = $(id); if (f == null) { b.hidden = true; return; } b.hidden = false; b.firstElementChild.style.width = (f * 100).toFixed(1) + '%'; }
+
+/* ---------- video loading ---------- */
+const vid = $('vid');
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (S.url) URL.revokeObjectURL(S.url);
+  Object.assign(S, { file: f, url: URL.createObjectURL(f), words: null, audio: null, phrases: [] });
+  $('drop').classList.add('has');
+  $('fileInfo').textContent = `${f.name} · ${(f.size / 1048576).toFixed(0)} MB`;
+  vid.src = S.url;
+  await new Promise((ok, no) => { vid.onloadedmetadata = ok; vid.onerror = () => no(new Error('This browser cannot play the file. Export an H.264 MP4 and try again.')); })
+    .catch(err => { status('st1', err.message, 'bad'); throw err; });
+  S.dur = vid.duration; S.vw = vid.videoWidth; S.vh = vid.videoHeight;
+  $('frameWrap').hidden = !(S.vw / S.vh > W / H + 0.01);
+  $('seek').max = S.dur;
+  S.fps = await detectFps();
+  $('fps').options[0].textContent = `Same as the video (${S.fps})`;
+  $('detect').disabled = false; renderList(); await seekTo(0); draw();
+  status('st1', `Ready · ${fmt(S.dur)} · ${S.vw}×${S.vh}`);
+};
+$('frameX').oninput = () => { S.frameX = +$('frameX').value; draw(); };
+
+async function detectFps() {
+  if (!('requestVideoFrameCallback' in HTMLVideoElement.prototype)) return 30;
+  const times = [];
+  const done = new Promise(res => {
+    const cb = (now, md) => { times.push(md.mediaTime); if (times.length < 14) vid.requestVideoFrameCallback(cb); else res(); };
+    vid.requestVideoFrameCallback(cb); setTimeout(res, 2500);
+  });
+  vid.muted = true; try { await vid.play(); } catch (e) { return 30; }
+  await done; vid.pause();
+  let d = Infinity; for (let i = 1; i < times.length; i++) { const x = times[i] - times[i - 1]; if (x > 0.004) d = Math.min(d, x); }
+  if (!isFinite(d)) return 30;
+  const rates = [23.976, 24, 25, 29.97, 30, 50, 59.94, 60];
+  return rates.reduce((a, r) => Math.abs(1 / r - d) < Math.abs(1 / a - d) ? r : a, 30);
+}
+function seekTo(t) {
+  return new Promise(res => {
+    t = Math.min(Math.max(0, t), Math.max(0, S.dur - 0.001));
+    if (Math.abs(vid.currentTime - t) < 1e-4 && vid.readyState >= 2) return res();
+    const on = () => { vid.removeEventListener('seeked', on); res(); };
+    vid.addEventListener('seeked', on); vid.currentTime = t;
+  });
+}
+
+/* ---------- 1. speech to text (ElevenLabs Scribe, word timings) ---------- */
+async function decodeAudio(file) {
+  const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
+  try { return await ac.decodeAudioData(await file.arrayBuffer()); } finally { ac.close(); }
+}
+async function wav16k(ab) {
+  const n = Math.ceil(ab.duration * 16000), oc = new OfflineAudioContext(1, n, 16000);
+  const s = oc.createBufferSource(); s.buffer = ab; s.connect(oc.destination); s.start();
+  const r = (await oc.startRendering()).getChannelData(0);
+  const buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
+  const str = (o, x) => [...x].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, 'data'); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, r[i])) * 32767, true);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+async function transcribe() {
+  const key = $('elKey').value.trim();
+  if (!key) { $('keys').open = true; throw new Error('Add your ElevenLabs key under API keys.'); }
+  status('st1', 'Reading the audio…'); bar('bar1', 0.1);
+  let upload = S.file, name = S.file.name;
+  try { S.audio = await decodeAudio(S.file); upload = await wav16k(S.audio); name = 'audio.wav'; }
+  catch (e) { S.audio = null; console.warn('audio decode failed, sending the video file', e); }
+  status('st1', 'Listening (ElevenLabs Scribe)…'); bar('bar1', 0.3);
+  const fd = new FormData();
+  fd.append('model_id', 'scribe_v1'); fd.append('timestamps_granularity', 'word'); fd.append('tag_audio_events', 'false');
+  fd.append('file', upload, name);
+  const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': key }, body: fd });
+  if (!r.ok) { const t = await r.text(); throw new Error(`ElevenLabs ${r.status}: ${t.slice(0, 200)}`); }
+  const j = await r.json();
+  S.srcLang = (j.language_code || '').slice(0, 2).toLowerCase();
+  S.words = (j.words || []).filter(w => w.type === 'word' && String(w.text).trim())
+    .map(w => ({ w: String(w.text).trim(), t: +w.start, e: +w.end }));
+  if (!S.words.length) throw new Error('No speech found in this video.');
+}
+
+/* ---------- 2. phrasing: Claude (key words, hero lines, translation) or rules ---------- */
+const NUM = /^[\p{Sc}]?[\d٠-٩][\d٠-٩,.٬٫]*[%٪+kKmM]?$/u;
+const isNum = w => NUM.test(w.replace(/[؟?!.,،:;"“”]+$/u, ''));
+
+const STOP = new Set(('the a an and or but to of in on at for with is are was were be it this that these those you your we our i my me so if then just very really ' +
+  'في من على إلى الى عن مع و ف ما لا ولا هذا هذه ذلك تلك هيك إذا اذا وإذا اللي التي الذي هو هي انت إنت نحن عم كان كانت يعني بس قبل بعد كل وفي').split(' '));
+function rulePhrases(words) {
+  const groups = []; let cur = [];
+  words.forEach((w, i) => {
+    if (cur.length) {
+      const gap = w.t - words[i - 1].e, span = w.e - words[cur[0]].t, endP = /[.?!؟,،]$/.test(words[i - 1].w);
+      if (gap > 0.32 || cur.length >= 5 || span > 2.4 || (endP && cur.length >= 2)) { groups.push(cur); cur = []; }
+    }
+    cur.push(i);
+  });
+  if (cur.length) groups.push(cur);
+  return groups.map(g => {
+    const ws = g.map(i => ({ w: words[i].w, at: i, st: 's' }));
+    const len = w => STOP.has(w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')) ? 0 : w.replace(/[^\p{L}\p{N}]/gu, '').length;
+    let k = ws.findIndex(x => isNum(x.w));
+    if (k < 0) k = ws.reduce((a, x, i) => len(x.w) + i * 0.3 > len(ws[a].w) + a * 0.3 ? i : a, 0);
+    ws[k].st = 'b';
+    if (isNum(ws[k].w) && ws[k + 1]) ws[k + 1].st = 'b';
+    const lines = []; let line = [];
+    ws.forEach((x, i) => {
+      const prev = ws[i - 1];
+      if (line.length && (x.st !== prev.st || line.length >= 3)) { lines.push(line); line = []; }
+      line.push(x);
+    });
+    if (line.length) lines.push(line);
+    return { from: g[0], to: g[g.length - 1], hero: ws.some(x => isNum(x.w)), lines };
+  });
+}
+
+const SCHEMA = {
+  type: 'object', additionalProperties: false, required: ['phrases'],
+  properties: { phrases: { type: 'array', items: {
+    type: 'object', additionalProperties: false, required: ['from', 'to', 'hero', 'lines'],
+    properties: {
+      from: { type: 'integer' }, to: { type: 'integer' }, hero: { type: 'boolean' },
+      lines: { type: 'array', items: {
+        type: 'object', additionalProperties: false, required: ['role', 'words'],
+        properties: {
+          role: { type: 'string', enum: ['s', 'm', 'b'] },
+          words: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['text', 'at'],
+            properties: { text: { type: 'string' }, at: { type: 'integer' } } } } } } } } } } },
+};
+function systemPrompt(target, source) {
+  const L = { en: 'English', ar: 'Arabic' };
+  const translate = source && source !== target;
+  return `You turn a word-timed transcript of a short vertical real-estate video (Capstone Property, Qatar) into kinetic captions.
+
+The look: each caption phrase shows 1-3 short lines stacked in the middle of the frame. Line roles:
+- "s": small lead-in or follow-up words (most lines).
+- "m": medium emphasis.
+- "b": the key words of the phrase, set very big in bold italic with a Difference blend. Exactly one "b" line per phrase, holding 1-2 words: the word a viewer must remember (a number, a place, the verb that carries the point).
+Rules:
+- Phrases follow the speech in order, are contiguous and together cover every transcript word index exactly once: phrase.from/to are the first/last source word indices it covers, and the next phrase starts at to+1.
+- 2-6 words per phrase; break at natural pauses and meaning. No line longer than about 18 characters except a single long word.
+- "hero": true only for the phrase carrying the video's headline fact, normally the one with the key number or statistic. At most one hero per 15 seconds, never two in a row.
+- Write numbers as digits ("70", not "seventy"/"سبعين"). Keep proper names (Lusail, The Pearl, Aqarat…) correctly spelled.
+- Remove filler words (um, uh, يعني when it is only filler) and false starts, but never change the meaning.
+- Each output word has "at": the source word index at whose start time that word should appear. "at" stays within [from, to] and never decreases within a phrase in reading order.
+${translate
+  ? `- The speech is in ${L[source] || source}; the captions must be in ${L[target]}. Translate naturally and concisely, like a native social-media editor, keeping the speaker's meaning and tone. Map each caption word's "at" to the source word it best corresponds to in time.`
+  : `- The captions are in ${L[target]}, the same language as the speech: keep the speaker's own words (fix only obvious transcription errors).`}
+${target === 'ar' ? '- Arabic: words in logical (reading) order. Use the dialect the speaker uses when not translating; when translating, use clear Modern Standard Arabic that sounds natural in the Gulf.' : '- English: sentence case, no trailing full stops.'}`;
+}
+async function claudePhrases(words, target, source) {
+  const { default: Anthropic } = await import(SDK_URL);
+  const client = new Anthropic({ apiKey: $('anKey').value.trim(), dangerouslyAllowBrowser: true });
+  const listing = words.map((w, i) => `${i}\t${w.t.toFixed(2)}\t${w.w}`).join('\n');
+  const stream = client.beta.messages.stream({
+    model: CLAUDE_MODEL, max_tokens: 16000,
+    betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+    output_config: { format: { type: 'json_schema', schema: SCHEMA } },
+    system: systemPrompt(target, source),
+    messages: [{ role: 'user', content: `Caption language: ${target}. Spoken language: ${source || 'auto'}.\nTranscript (index, start seconds, word):\n${listing}` }],
+  });
+  const msg = await stream.finalMessage();
+  if (msg.stop_reason === 'refusal') throw new Error('Claude declined this transcript');
+  if (msg.stop_reason === 'max_tokens') throw new Error('Claude ran out of room on this transcript');
+  const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  const out = JSON.parse(text).phrases;
+  const N = words.length;
+  const phrases = [];
+  for (const p of out) {
+    const from = Math.max(0, Math.min(N - 1, p.from)), to = Math.max(from, Math.min(N - 1, p.to));
+    let last = from;
+    const lines = p.lines.map(l => l.words.filter(x => x.text.trim()).map(x => {
+      last = Math.max(last, Math.max(from, Math.min(to, x.at)));
+      return { w: x.text.trim(), at: last, st: l.role };
+    })).filter(l => l.length);
+    if (lines.length) phrases.push({ from, to, hero: !!p.hero, lines });
+  }
+  if (!phrases.length) throw new Error('Claude returned no captions');
+  return phrases;
+}
+async function buildPhrases() {
+  S.busy = true; $('detect').disabled = true;
+  try {
+    const anKey = $('anKey').value.trim();
+    const needTranslate = S.srcLang && S.srcLang !== S.capLang;
+    if (anKey) {
+      status('st1', needTranslate ? `Phrasing and translating to ${S.capLang === 'ar' ? 'Arabic' : 'English'} (Claude)…` : 'Choosing phrases and key words (Claude)…');
+      bar('bar1', 0.65);
+      try { S.phrases = await claudePhrases(S.words, S.capLang, S.srcLang); status('st1', `${S.phrases.length} captions · speech ${S.srcLang.toUpperCase() || '?'} → ${S.capLang.toUpperCase()}`); }
+      catch (e) { console.error(e); S.phrases = rulePhrases(S.words); status('st1', `Claude step failed (${e.message}); used pause-based phrasing in the spoken language.`, 'warn'); }
+    } else {
+      S.phrases = rulePhrases(S.words);
+      status('st1', needTranslate
+        ? `Captions are in the spoken language (${S.srcLang.toUpperCase()}). Add an Anthropic key to translate to ${S.capLang.toUpperCase()}.`
+        : `${S.phrases.length} captions · grouped by pauses. Add an Anthropic key for smarter key words.`, needTranslate ? 'warn' : '');
+    }
+    bar('bar1', null); layoutCache.clear(); renderList(); needMatte(); draw();
+    $('export').disabled = $('srt').disabled = !S.phrases.length;
+  } finally { S.busy = false; $('detect').disabled = !S.file; }
+}
+$('detect').onclick = async () => {
+  if (!S.file || S.busy) return;
+  try { S.busy = true; $('detect').disabled = true; await transcribe(); S.busy = false; await buildPhrases(); }
+  catch (e) { console.error(e); status('st1', e.message, 'bad'); bar('bar1', null); }
+  finally { S.busy = false; $('detect').disabled = !S.file; }
+};
+
+/* ---------- timing of a phrase ---------- */
+function timing() {
+  const ws = S.words, out = [];
+  S.phrases.forEach((p, i) => {
+    const t = ws[p.from].t, nxt = S.phrases[i + 1];
+    let e = ws[p.to].e + 0.45;
+    if (nxt) e = Math.min(e, ws[nxt.from].t - 0.06);      // fully gone before the next phrase starts
+    e = Math.min(e, S.dur);
+    e = Math.max(e, t + 0.5);
+    out.push({ t, e });
+  });
+  return out;
+}
+
+/* ---------- 3. renderer (the approved effect) ---------- */
+const layoutCache = new Map();
+const fontOf = (st, scale = 1) => { const [w, s, px, fam] = STYLE[S.capLang === 'ar' ? 'ar' : 'en'][st]; return `${s} ${w} ${Math.round(px * scale)}px "${fam}"`; };
+const pxOf = st => STYLE[S.capLang === 'ar' ? 'ar' : 'en'][st][2];
+const mctx = document.createElement('canvas').getContext('2d');
+function countInfo(word) {
+  const m = word.match(/^([^\d٠-٩]*)([\d٠-٩][\d٠-٩,.٬٫]*)(.*)$/u);
+  if (!m) return null;
+  const digits = m[2].replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[,٬]/g, '');
+  const v = parseFloat(digits.replace('٫', '.'));
+  if (!isFinite(v)) return null;
+  const dec = (digits.split(/[.٫]/)[1] || '').length;
+  return { pre: m[1], v, dec, post: m[3], comma: /[,٬]/.test(m[2]) };
+}
+function layout(p) {
+  const key = p; let L = layoutCache.get(key);
+  if (L && L.v === p.v && L.lang === S.capLang) return L;
+  const rtl = S.capLang === 'ar';
+  const lines = p.lines.map(line => {
+    const items = line.map(x => {
+      const count = x.st === 'b' && isNum(x.w) ? countInfo(x.w.replace(/[؟?!.,،:;]+$/u, '')) : null;
+      const scale = count ? COUNT_SCALE : 1;
+      mctx.font = fontOf(x.st, scale); mctx.direction = rtl ? 'rtl' : 'ltr';
+      let w;
+      if (count) { const dw = mctx.measureText('0').width; const full = fmtCount(count, count.v); w = mctx.measureText(count.pre + count.post).width + [...full].reduce((a, c) => a + (/\d/.test(c) ? dw : mctx.measureText(c).width), 0); }
+      else w = mctx.measureText(x.w).width;
+      mctx.font = fontOf(x.st); const sp = mctx.measureText(' ').width;
+      return { x, w, sp, count, scale, size: pxOf(x.st) * scale };
+    });
+    let width = items.reduce((a, it, i) => a + it.w + (i ? it.sp : 0), 0);
+    const fit = Math.min(1, MAXW / Math.max(1, width));
+    const size = Math.max(...items.map(it => it.size)) * fit;
+    return { items, width: width * fit, fit, size };
+  });
+  // stacked lines; line pitch follows the bigger font
+  let y = 0; const rows = [];
+  const pitch = rtl ? 1.22 : 1.0, gap = rtl ? 0.1 : 0.06;
+  lines.forEach((ln, i) => { const lh = ln.size * (ln.items.some(it => it.count) ? pitch * 0.92 : pitch); y += i ? lh * gap : 0; rows.push({ ...ln, top: y, lh }); y += lh; });
+  const total = y;
+  L = { v: p.v, lang: S.capLang, rows, total, rtl };
+  layoutCache.set(key, L);
+  return L;
+}
+function fmtCount(c, val) {
+  let s = val.toFixed(c.dec);
+  if (c.comma) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return s;
+}
+
+class Renderer {
+  constructor(canvas, k) {
+    this.k = k; this.out = canvas.getContext('2d', { willReadFrequently: false });
+    const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    this.frame = mk(W * k, H * k); this.fctx = this.frame.getContext('2d');
+    this.half = mk(W * k / 2, H * k / 2); this.hctx = this.half.getContext('2d');
+    this.subj = mk(W * k, H * k); this.sctx = this.subj.getContext('2d');
+    this.diff = mk(W * k, H * k); this.dctx = this.diff.getContext('2d');
+    this.norm = mk(W * k, H * k); this.nctx = this.norm.getContext('2d');
+    this.mask = mk(144, 256); this.mkctx = this.mask.getContext('2d', { willReadFrequently: true });
+    this.segIn = mk(144, 256); this.segctx = this.segIn.getContext('2d', { willReadFrequently: true });
+    this.prevMask = null;
+  }
+  drawSource(video) {
+    const k = this.k, c = this.fctx, vw = video.videoWidth, vh = video.videoHeight;
+    const s = Math.max(W / vw, H / vh) * k, dw = vw * s, dh = vh * s;
+    const dx = (W * k - dw) / 2 * (1 + S.frameX * 0.98 * (dw > W * k ? 1 : 0)), dy = (H * k - dh) / 2;
+    c.drawImage(video, dx, dy, dw, dh);
+  }
+  updateMask() {                                   // MediaPipe person matte, temporally smoothed, reset on cuts
+    if (!seg.ready) return false;
+    this.segctx.drawImage(this.frame, 0, 0, 144, 256);
+    let res;
+    try { res = seg.model.segment(this.segIn); } catch (e) { console.warn(e); return false; }
+    const mk = res.confidenceMasks; const bg = mk[0].getAsFloat32Array();
+    const n = bg.length, cur = new Float32Array(n);
+    for (let i = 0; i < n; i++) cur[i] = 1 - bg[i];
+    res.close();
+    const sw = Math.round(Math.sqrt(n * 144 / 256)), sh = Math.round(n / sw);
+    let m = cur;
+    if (this.prevMask && this.prevMask.length === n) {
+      let d = 0; for (let i = 0; i < n; i += 7) d += Math.abs(cur[i] - this.prevMask[i]);
+      if (d / (n / 7) < 0.12) { m = new Float32Array(n); for (let i = 0; i < n; i++) m[i] = this.prevMask[i] * 0.45 + cur[i] * 0.55; }
+    }
+    this.prevMask = m;
+    if (this.mask.width !== sw || this.mask.height !== sh) { this.mask.width = sw; this.mask.height = sh; }
+    const img = this.mkctx.createImageData(sw, sh);
+    for (let i = 0; i < n; i++) { const a = smooth((m[i] - 0.3) / 0.4); img.data[i * 4 + 3] = a * 255; }
+    this.mkctx.putImageData(img, 0, 0);
+    const k = this.k, c = this.sctx;
+    c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W * k, H * k); c.drawImage(this.frame, 0, 0);
+    c.globalCompositeOperation = 'destination-in'; c.imageSmoothingQuality = 'high'; c.filter = `blur(${1.2 * k}px)`;
+    c.drawImage(this.mask, 0, 0, W * k, H * k); c.filter = 'none'; c.globalCompositeOperation = 'source-over';
+    return true;
+  }
+  render(video, t, opts) {
+    const k = this.k, o = this.out, T = opts.timing;
+    this.drawSource(video);
+    // which phrase is on screen
+    let idx = -1;
+    for (let i = 0; i < T.length; i++) if (t >= T[i].t - 0.05 && t <= T[i].e) { idx = i; break; }
+    let heroA = 0;
+    if (opts.hero) for (let i = 0; i < T.length; i++) {
+      if (!S.phrases[i].hero) continue;
+      const a = smoother((t - (T[i].t - 0.12)) / 0.45) * (1 - smoother((t - (T[i].e - 0.42)) / 0.42));
+      heroA = Math.max(heroA, a);
+    }
+    const p = idx >= 0 ? S.phrases[idx] : null;
+    const wantBehind = opts.behind && p && p.lines.some(l => l.some(x => x.st === 'b'));
+    const haveMask = (heroA > 0.01 || wantBehind) && this.updateMask();
+    if (!haveMask) this.prevMask = null;
+    o.globalCompositeOperation = 'source-over'; o.filter = 'none'; o.globalAlpha = 1;
+    o.drawImage(this.frame, 0, 0);
+    if (heroA > 0.01 && haveMask) {                // background defocus grows from 0, speaker stays sharp
+      const h = this.hctx; h.filter = `blur(${(13 * heroA * k).toFixed(2)}px)`;
+      h.clearRect(0, 0, this.half.width, this.half.height); h.drawImage(this.frame, 0, 0, this.half.width, this.half.height); h.filter = 'none';
+      o.drawImage(this.half, 0, 0, W * k, H * k);
+      o.fillStyle = `rgba(0,0,0,${0.16 * heroA})`; o.fillRect(0, 0, W * k, H * k);
+      o.drawImage(this.subj, 0, 0);
+    }
+    if (!p) return;
+    // text
+    const L = layout(p), tm = T[idx];
+    const fadeOut = 1 - smooth((t - (tm.e - FADE)) / FADE);
+    const pos = POS[opts.pos] || POS.lower;
+    const top = pos.top != null ? pos.top : pos.bottom != null ? pos.bottom - L.total : pos.center - L.total / 2;
+    const d = this.dctx, n = this.nctx;
+    d.clearRect(0, 0, W * k, H * k); n.clearRect(0, 0, W * k, H * k);
+    let anyDiff = false;
+    for (const row of L.rows) {
+      let x = L.rtl ? CX + row.width / 2 : CX - row.width / 2;
+      for (const it of row.items) {
+        const w = it.w * row.fit, sp = it.sp * row.fit;
+        const left = L.rtl ? x - w : x;
+        const reveal = S.words[it.x.at].t;
+        const pr = smooth((t - reveal + 0.02) / REVEAL);
+        const a = pr * fadeOut;
+        if (a > 0.003) {
+          const useDiff = opts.diff && it.x.st === 'b';
+          const c = useDiff ? d : n; if (useDiff) anyDiff = true;
+          const size = it.size * row.fit;
+          const base = top + row.top + row.lh * 0.5 + size * 0.36;      // optical baseline
+          c.save(); c.scale(k, k);
+          c.globalAlpha = a; c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+          c.direction = L.rtl ? 'rtl' : 'ltr';
+          c.font = fontOf(it.x.st, it.scale * row.fit);
+          c.filter = pr < 0.999 ? `blur(${((1 - pr) * 9 * k).toFixed(2)}px)` : 'none';
+          if (!useDiff) { c.shadowColor = 'rgba(0,0,0,0.38)'; c.shadowBlur = 22 * k; c.shadowOffsetY = 2 * k; }
+          const yy = base + (1 - pr) * 16;
+          if (it.count) {
+            const cnt = it.count, cp = 1 - Math.pow(1 - clamp01((t - reveal) / 0.8), 3);
+            const str = fmtCount(cnt, cnt.v * cp), full = fmtCount(cnt, cnt.v);
+            const dw = c.measureText('0').width;
+            const shown = str.padStart(full.length, ' ');
+            let xx = left; c.direction = 'ltr';
+            if (cnt.pre) { c.fillText(cnt.pre, xx, yy); xx += c.measureText(cnt.pre).width; }
+            for (const ch of shown) { const cw = /\d| /.test(ch) ? dw : c.measureText(ch).width; if (ch !== ' ') c.fillText(ch, xx + (cw - c.measureText(ch).width) / 2, yy); xx += cw; }
+            if (cnt.post) c.fillText(cnt.post, xx, yy);
+          } else c.fillText(it.x.w, left, yy);
+          c.restore();
+        }
+        x = L.rtl ? x - w - sp : x + w + sp;
+      }
+    }
+    if (anyDiff) { o.globalCompositeOperation = 'difference'; o.drawImage(this.diff, 0, 0); o.globalCompositeOperation = 'source-over'; }
+    if (wantBehind && haveMask) {
+      if (!opts.diff) o.drawImage(this.norm, 0, 0);  // without Difference the key words sit in the normal layer
+      o.drawImage(this.subj, 0, 0);                  // speaker in front of the key words
+      if (opts.diff) o.drawImage(this.norm, 0, 0);
+      else { /* small words stay in front */ }
+    } else o.drawImage(this.norm, 0, 0);
+  }
+}
+
+/* person segmentation (lazy) */
+const seg = { ready: false, loading: null, failed: false, model: null };
+function needMatte() {
+  const want = S.phrases.length && (($('optHero').checked && S.phrases.some(p => p.hero)) || $('optBehind').checked);
+  if (!want || seg.ready || seg.loading || seg.failed) return;
+  seg.loading = (async () => {
+    try {
+      status('st2', 'Loading the speaker cut-out…');
+      const { FilesetResolver, ImageSegmenter } = await import(MP_URL);
+      const files = await FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`);
+      seg.model = await ImageSegmenter.createFromOptions(files, { baseOptions: { modelAssetPath: MP_MODEL }, runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false });
+      seg.ready = true; status('st2', ''); draw();
+    } catch (e) { console.error(e); seg.failed = true; status('st2', 'Speaker cut-out unavailable: hero blur and text-behind are skipped so the speaker is never blurred.', 'warn'); }
+  })();
+}
+
+/* ---------- preview ---------- */
+const cv = $('cv');
+const prev = new Renderer(cv, 0.5);
+const opts = () => ({ timing: S.phrases.length ? timing() : [], pos: $('pos').value, diff: $('optDiff').checked, hero: $('optHero').checked, behind: $('optBehind').checked });
+let raf = 0, curPhrase = -1;
+function draw() {
+  if (!S.file || vid.readyState < 2) return;
+  const o = opts();
+  prev.render(vid, vid.currentTime, o);
+  $('seek').value = vid.currentTime; $('tc').textContent = `${fmt(vid.currentTime)} / ${fmt(S.dur)}`;
+  const i = o.timing.findIndex(x => vid.currentTime >= x.t - 0.05 && vid.currentTime <= x.e);
+  if (i !== curPhrase) { curPhrase = i; document.querySelectorAll('.ph').forEach((el, j) => el.classList.toggle('on', j === i)); }
+}
+function loop() { draw(); if (!vid.paused && !vid.ended) raf = requestAnimationFrame(loop); else setPlay(false); }
+function setPlay(on) { $('playIcon').setAttribute('d', on ? 'M4 2h3v12H4zM9 2h3v12H9z' : 'M4 2l10 6-10 6z'); $('play').setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+$('play').onclick = async () => {
+  if (!S.file) return;
+  if (vid.paused) { if (vid.ended) vid.currentTime = 0; vid.muted = false; await vid.play(); setPlay(true); cancelAnimationFrame(raf); loop(); }
+  else vid.pause();
+};
+$('seek').oninput = async () => { vid.pause(); prev.prevMask = null; await seekTo(+$('seek').value); draw(); };
+vid.addEventListener('seeked', () => { if (vid.paused) draw(); });
+
+/* ---------- editor ---------- */
+function phraseText(p) { return p.lines.map(l => l.map(x => x.w).join(' ')).join(' / '); }
+function renderList() {
+  const list = $('list');
+  if (!S.phrases.length) { list.innerHTML = `<div class="empty">${S.file ? 'Press <b>Detect captions</b>.' : 'Choose a video and press <b>Detect captions</b>.'}</div>`; return; }
+  const T = timing(), rtl = S.capLang === 'ar';
+  list.innerHTML = '';
+  S.phrases.forEach((p, i) => {
+    const el = document.createElement('div'); el.className = 'ph';
+    el.innerHTML = `<div class="ph-h"><span class="tm" role="button" tabindex="0">${fmt(T[i].t)} – ${fmt(T[i].e)}</span><label><input type="checkbox" ${p.hero ? 'checked' : ''}> Hero</label></div>
+      <textarea rows="1" dir="${rtl ? 'rtl' : 'ltr'}" aria-label="Caption ${i + 1}"></textarea><div class="words" dir="${rtl ? 'rtl' : 'ltr'}"></div>`;
+    const ta = el.querySelector('textarea'); ta.value = phraseText(p);
+    const go = async () => { vid.pause(); prev.prevMask = null; await seekTo(T[i].t + 0.6); draw(); };
+    el.querySelector('.tm').onclick = go; el.querySelector('.tm').onkeydown = e => { if (e.key === 'Enter') go(); };
+    el.querySelector('input').onchange = e => { p.hero = e.target.checked; needMatte(); draw(); };
+    const chips = el.querySelector('.words');
+    const paint = () => {
+      chips.innerHTML = '';
+      p.lines.forEach((l, li) => {
+        if (li) chips.appendChild(Object.assign(document.createElement('span'), { className: 'br' }));
+        l.forEach(x => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'wd ' + x.st; b.textContent = x.w;
+          b.title = 'Click: small → medium → key';
+          b.onclick = () => { x.st = { s: 'm', m: 'b', b: 's' }[x.st]; p.v = (p.v || 0) + 1; paint(); draw(); };
+          chips.appendChild(b);
+        });
+      });
+    };
+    ta.oninput = () => {
+      const old = p.lines.flat();
+      const lines = ta.value.split('/').map(s => s.trim().split(/\s+/).filter(Boolean)).filter(l => l.length);
+      const total = lines.reduce((a, l) => a + l.length, 0);
+      if (!total) return;
+      let k = 0;
+      p.lines = lines.map(l => l.map(w => {
+        const at = total === 1 ? p.from : Math.round(p.from + (p.to - p.from) * k / (total - 1));
+        const st = old[k] ? old[k].st : 's'; k++;
+        return { w, at: old.length === total ? old[k - 1].at : at, st };
+      }));
+      p.v = (p.v || 0) + 1; paint(); draw();
+    };
+    paint(); list.appendChild(el);
+  });
+}
+
+/* ---------- 4. export ---------- */
+$('srt').onclick = () => {
+  const T = timing(), ts = s => { const ms = Math.round(s * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`; };
+  const body = S.phrases.map((p, i) => `${i + 1}\n${ts(T[i].t)} --> ${ts(T[i].e)}\n${p.lines.map(l => l.map(x => x.w).join(' ')).join(' ')}\n`).join('\n');
+  download(new Blob([body], { type: 'text/plain' }), baseName() + `_${S.capLang}.srt`);
+};
+const baseName = () => (S.file?.name || 'video').replace(/\.[^.]+$/, '');
+function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+
+$('export').onclick = async () => {
+  if (!S.phrases.length || S.busy) return;
+  if (!('VideoEncoder' in window)) { status('st2', 'Export needs Chrome or Edge (WebCodecs).', 'bad'); return; }
+  S.busy = true; $('export').disabled = true; vid.pause();
+  try {
+    if (seg.loading) await seg.loading;
+    const fps = $('fps').value === 'auto' ? S.fps : +$('fps').value;
+    const N = Math.max(1, Math.floor(S.dur * fps));
+    const { Muxer, ArrayBufferTarget } = await import(MUX_URL);
+    // audio
+    if (!S.audio) { try { S.audio = await decodeAudio(S.file); } catch (e) { S.audio = null; } }
+    let aCodec = null, aCfg = null;
+    if (S.audio && 'AudioEncoder' in window) {
+      const ch = Math.min(2, S.audio.numberOfChannels);
+      for (const [mc, codec] of [['aac', 'mp4a.40.2'], ['opus', 'opus']]) {
+        const cfg = { codec, sampleRate: 48000, numberOfChannels: ch, bitrate: 192000 };
+        try { if ((await AudioEncoder.isConfigSupported(cfg)).supported) { aCodec = mc; aCfg = cfg; break; } } catch (e) {}
+      }
+    }
+    let vCodec = 'avc1.640028';
+    const vCfg = { codec: vCodec, width: W, height: H, bitrate: 16_000_000, framerate: fps, avc: { format: 'avc' } };
+    if (!(await VideoEncoder.isConfigSupported(vCfg)).supported) { vCfg.codec = vCodec = 'avc1.4d0028'; }
+    const target = new ArrayBufferTarget();
+    const muxer = new Muxer({ target, fastStart: 'in-memory', firstTimestampBehavior: 'offset',
+      video: { codec: 'avc', width: W, height: H, frameRate: fps },
+      ...(aCodec ? { audio: { codec: aCodec, sampleRate: 48000, numberOfChannels: aCfg.numberOfChannels } } : {}) });
+    let fail = null;
+    const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => fail = e });
+    venc.configure(vCfg);
+    const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    const R = new Renderer(canvas, 1), o = opts();
+    const t0 = performance.now();
+    for (let i = 0; i < N; i++) {
+      if (fail) throw fail;
+      const t = i / fps;
+      await seekTo(t + 0.25 / fps);
+      R.render(vid, t, o);
+      const vf = new VideoFrame(canvas, { timestamp: Math.round(t * 1e6), duration: Math.round(1e6 / fps) });
+      venc.encode(vf, { keyFrame: i % Math.round(fps * 2) === 0 }); vf.close();
+      while (venc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
+      if (i % 6 === 0) {
+        const el = (performance.now() - t0) / 1000, left = el / (i + 1) * (N - i - 1);
+        bar('bar2', i / N); status('st2', `Rendering frame ${i + 1} / ${N} · about ${Math.ceil(left)} s left`);
+        if (i % 24 === 0) { prev.out.drawImage(canvas, 0, 0, cv.width, cv.height); }
+      }
+    }
+    await venc.flush(); venc.close();
+    if (aCodec) {
+      status('st2', 'Encoding the audio…');
+      const aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => fail = e });
+      aenc.configure(aCfg);
+      const ab = S.audio, ch = aCfg.numberOfChannels, total = Math.min(ab.length, Math.floor(N / fps * ab.sampleRate)), step = 4800;
+      const chans = [...Array(ch)].map((_, c) => ab.getChannelData(Math.min(c, ab.numberOfChannels - 1)));
+      for (let s = 0; s < total; s += step) {
+        const n = Math.min(step, total - s), data = new Float32Array(n * ch);
+        for (let c = 0; c < ch; c++) data.set(chans[c].subarray(s, s + n), c * n);
+        const ad = new AudioData({ format: 'f32-planar', sampleRate: ab.sampleRate, numberOfFrames: n, numberOfChannels: ch, timestamp: Math.round(s / ab.sampleRate * 1e6), data });
+        aenc.encode(ad); ad.close();
+      }
+      await aenc.flush(); aenc.close();
+      if (fail) throw fail;
+    }
+    muxer.finalize();
+    download(new Blob([target.buffer], { type: 'video/mp4' }), `${baseName()}_captions_${S.capLang}.mp4`);
+    bar('bar2', null);
+    status('st2', `Done · ${N} frames at ${fps} fps${aCodec ? '' : ' · no audio track (this browser could not read or encode the audio)'}`, aCodec ? '' : 'warn');
+  } catch (e) { console.error(e); bar('bar2', null); status('st2', 'Export failed: ' + e.message, 'bad'); }
+  finally { S.busy = false; $('export').disabled = false; await seekTo(0); prev.prevMask = null; draw(); }
+};
+
+document.fonts.load('400 56px "PN"'); document.fonts.load('italic 700 116px "PN"'); document.fonts.load('700 78px "PN"');
+document.fonts.load('900 126px "Tajawal"'); document.fonts.load('500 62px "Tajawal"');
+document.fonts.ready.then(() => { layoutCache.clear(); draw(); });
+
+// test hook: lets an automated check load a transcript without calling the speech API
+window.__studio = { S, buildPhrases, renderList, draw, timing, seekTo, needMatte };
+</script>
+</body>
+</html>
