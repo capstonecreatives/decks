@@ -1,7 +1,7 @@
 name: Market data (MoJ + Aqarat)
 
 # Refreshes /decks/market/data.json from the Ministry of Justice weekly real estate bulletin and Aqarat
-# (weekly sales/mortgages/rentals via QNA's sitemap, quarterly figures from Aqarat's homepage).
+# (QREP full reports: every sale and lease; weekly releases via QNA's sitemap; quarterly figures from Aqarat's homepage).
 # Runs Sunday and Wednesday mornings (Doha) and on demand ("Get latest data" on the Market Report page,
 # or Actions > Market data > Run workflow).
 on:
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,13 +42,20 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.49.1
           npx playwright install --with-deps chromium
           node tools/market/aqarat_home.js
+      - name: Every sale and lease from Aqarat's QREP platform ("Download full report")
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          node tools/market/qrep.js "$RUNNER_TEMP/qrep"
+          pip install openpyxl
+          python tools/market/qrep_build.py "$RUNNER_TEMP/qrep"
       - name: Fetch new bulletins and rebuild data.json
         run: python tools/market/update.py --days "${{ github.event.inputs.days || '45' }}"
       - name: Publish if changed
         run: |
           git config user.name "capstone-market-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add market/data.json tools/market/moj tools/market/aqarat_quarterly.json tools/market/aqarat_weekly.json
+          git add market/data.json tools/market/moj tools/market/aqarat_quarterly.json tools/market/aqarat_weekly.json market/qrep-sell.json market/qrep-rent.json tools/market/qrep_snapshots.json
           if git diff --cached --quiet; then echo "No new data"; exit 0; fi
           git commit -m "Market data: $(date -u +%F) (MoJ bulletin + Aqarat)"
           git push
