@@ -591,7 +591,7 @@ class Renderer {
     if (anyDiff) { o.globalCompositeOperation = 'difference'; o.drawImage(this.diff, 0, 0); o.globalCompositeOperation = 'source-over'; }
     if (wantBehind && haveMask) {
       if (!opts.diff) o.drawImage(this.norm, 0, 0);  // without Difference the key words sit in the normal layer
-      o.drawImage(this.subj, 0, 0);                  // speaker in front of the key words
+      o.globalAlpha = 0.8; o.drawImage(this.subj, 0, 0); o.globalAlpha = 1;   // speaker in front, key words still read through
       if (opts.diff) o.drawImage(this.norm, 0, 0);
       else { /* small words stay in front */ }
     } else o.drawImage(this.norm, 0, 0);
@@ -715,7 +715,7 @@ $('export').onclick = async () => {
     if (!(await VideoEncoder.isConfigSupported(vCfg)).supported) { vCfg.codec = vCodec = 'avc1.4d0028'; }
     const target = new ArrayBufferTarget();
     const muxer = new Muxer({ target, fastStart: 'in-memory', firstTimestampBehavior: 'offset',
-      video: { codec: 'avc', width: W, height: H, frameRate: fps },
+      video: { codec: 'avc', width: W, height: H },
       ...(aCodec ? { audio: { codec: aCodec, sampleRate: 48000, numberOfChannels: aCfg.numberOfChannels } } : {}) });
     let fail = null;
     const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => fail = e });
