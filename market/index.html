@@ -117,7 +117,7 @@ td .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:
 
 <div class="sources" aria-label="Where the numbers come from">
   <div class="source"><span class="src moj"><i></i>MoJ</span><div><b>Ministry of Justice</b>, weekly real estate bulletin. Every registered <b>sale</b>, deal by deal. The official record, published about a week after the week ends (Sunday–Thursday weeks). Sales only: no rents.</div></div>
-  <div class="source"><span class="src aq"><i></i>Aqarat</span><div><b>Aqarat</b>, the Real Estate Regulatory Authority. Weekly and quarterly <b>summaries</b> of sales and <b>leasing</b> (rental contracts come from the Ministry of Municipality). Out sooner than the MoJ, but totals only.</div></div>
+  <div class="source"><span class="src aq"><i></i>Aqarat</span><div><b>Aqarat</b>, the Real Estate Regulatory Authority. Its <b>QREP</b> platform lists every <b>sale</b> (from the MoJ register) and every <b>lease</b> (from the Ministry of Municipality), updated within days. Its weekly releases add mortgage figures.</div></div>
 </div>
 
 <nav class="tabs" role="tablist" aria-label="Report sections">
@@ -187,78 +187,97 @@ td .sw{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:
 
 <!-- ============ SALES (Aqarat) ============ -->
 <div class="panel" role="tabpanel" id="tab-aqsales" aria-labelledby="t-aqsales" hidden>
-<p class="intro">Aqarat's weekly sales figures, published a day or two after each week ends (Sunday–Saturday weeks), so they are the newest numbers available. They are totals only: no individual deals, so no district or municipality filters. Aqarat started publishing them weekly in September 2026 (week 37).</p>
-<div class="filters" role="group" aria-label="Aqarat period" data-aqf="s">
+<p class="intro">Every 2026 sale on Aqarat's <b>Qatar Real Estate Platform (QREP)</b>, from its “Download full report” file: one row per property, drawn from the MoJ registration database. Updated twice a week. Unlike Aqarat's weekly releases, it <b>includes apartments</b>, and it counts properties (one contract can cover several).</p>
+<div class="filters" role="group" aria-label="Aqarat period and filters" data-aqf="s">
   <div class="f"><label>Quick</label><div class="seg" data-aqq>
-    <button data-q="1">Latest week</button><button data-q="4">Last 4 weeks</button><button data-q="8">Last 8 weeks</button><button data-q="m">This month</button><button data-q="pm">Last month</button><button data-q="all">All weeks</button></div></div>
-  <div class="f"><label>Weeks ending between</label><div style="display:flex;gap:6px"><input type="date" data-aqfrom aria-label="Weeks ending from"><input type="date" data-aqto aria-label="Weeks ending to"></div></div>
+    <button data-q="7">Last 7 days</button><button data-q="30">Last 30 days</button><button data-q="m">This month</button><button data-q="pm">Last month</button><button data-q="ytd">Year to date</button></div></div>
+  <div class="f"><label>Period</label><div style="display:flex;gap:6px"><input type="date" data-aqfrom aria-label="Period from"><input type="date" data-aqto aria-label="Period to"></div></div>
   <span class="vs">vs</span>
-  <div class="f"><label>Compare with</label><select data-aqcmp><option value="prev">Previous period (same number of weeks)</option><option value="none">No comparison</option></select></div>
+  <div class="f"><label>Compare with</label><select data-aqcmp><option value="prev">Previous period (same length)</option><option value="month">Same dates, previous month</option><option value="none">No comparison</option></select></div>
+  <div class="f"><label for="qsMuni">Municipality</label><select id="qsMuni"></select></div>
+  <div class="f"><label for="qsType">Property type</label><select id="qsType"></select></div>
+  <div class="f"><label for="qsUse">Usage</label><select id="qsUse"></select></div>
+  <div class="f"><label>Charts show</label><div class="seg" id="qsMeasure"><button data-m="value" aria-pressed="true">Value (QAR)</button><button data-m="count" aria-pressed="false">Properties</button></div></div>
 </div>
 <p class="note" data-aqnote></p>
-<section class="summary"><div class="ch"><h2>Summary</h2><span class="src aq"><i></i>Source: Aqarat</span></div>
-  <p class="headline" id="aqsHead"></p>
-  <div class="kpis" id="aqsKpis"></div>
-  <ul class="take" id="aqsTake"></ul></section>
-<section class="card"><div class="ch"><h2 id="aqsWkTitle">Sales by week</h2><span class="src aq"><i></i>Aqarat weekly release</span></div>
-  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 8px"><p class="n" style="margin:0">Hover a bar for the week-on-week and year-on-year change. A lighter bar tagged QREP is a week Aqarat published no release for, filled from its QREP platform.</p>
-  <div class="seg" id="aqsMeasure"><button data-m="value" aria-pressed="true">Value (QAR)</button><button data-m="deals" aria-pressed="false">Number of deals</button></div></div>
-  <div class="cv s"><canvas id="cAqs" aria-label="Aqarat weekly sales"></canvas></div></section>
-<section class="card"><div class="ch"><h2>What sold, by week</h2><span class="src aq"><i></i>Aqarat weekly release</span></div>
-  <p class="n">Sales value by property type, as Aqarat itemises it. “Not itemised” is the part of the week's total that the release doesn't break down.</p>
-  <div class="legend" id="aqsTypeLegend"></div><div class="cv"><canvas id="cAqsType" aria-label="Aqarat weekly sales value by property type"></canvas></div>
-  <details><summary>Show as table</summary><div class="tbl" id="tAqsType"></div></details>
-  <h3 style="font-size:15px;margin:16px 0 2px">What each category includes</h3><p class="n">Aqarat's own type names in its releases, and the category each one is counted in. Values are for the selected period.</p>
-  <div class="cats" id="aqCats"></div></section>
-<section class="card"><div class="ch"><h2>Every week, with mortgages</h2><span class="src aq"><i></i>Aqarat weekly release</span></div>
-  <p class="n">Weeks in the selected period. Changes are as Aqarat published them. Mortgages are the mortgage contracts registered that week.</p>
+<section class="summary"><div class="ch"><h2>Summary</h2><span class="src aq"><i></i>Source: Aqarat QREP</span></div>
+  <p class="headline" id="qsHead"></p>
+  <div class="kpis" id="qsKpis"></div>
+  <ul class="take" id="qsTake"></ul>
+  <h3 style="margin:0;font-size:15px">Sales by property type</h3>
+  <div class="tbl" id="qsTypeT"></div></section>
+<section class="card"><div class="ch"><h2 id="qsWkTitle">Sales by week</h2><span class="src aq"><i></i>Aqarat QREP</span></div>
+  <p class="n">Sunday–Saturday weeks, by property type. Hover a bar for the breakdown.</p>
+  <div class="legend" id="qsWkLegend"></div><div class="cv"><canvas id="cQsWk" aria-label="QREP sales by week and property type"></canvas></div>
+  <details><summary>Show as table</summary><div class="tbl" id="qsWkT"></div></details></section>
+<div class="two">
+<section class="card"><div class="ch"><h2>By municipality</h2><span class="src aq"><i></i>Aqarat QREP</span></div><p class="n" id="qsMuniNote"></p>
+  <div class="cv s"><canvas id="cQsMuni" aria-label="QREP sales by municipality"></canvas></div></section>
+<section class="card"><div class="ch"><h2>By usage</h2><span class="src aq"><i></i>Aqarat QREP</span></div><p class="n">How the property is registered to be used.</p>
+  <div class="tbl" id="qsUseT"></div></section>
+</div>
+<div class="two">
+<section class="card"><div class="ch"><h2>Top districts</h2><span class="src aq"><i></i>Aqarat QREP</span></div><p class="n">By total value in the period.</p><div class="tbl" id="qsDistT"></div></section>
+<section class="card"><div class="ch"><h2>Prices</h2><span class="src aq"><i></i>Aqarat QREP</span></div><p class="n">Median sale price and price per sq ft, by property type.</p><div class="tbl" id="qsPriceT"></div></section>
+</div>
+<section class="card"><div class="ch"><h2>Biggest sales</h2><span class="src aq"><i></i>Aqarat QREP</span></div><p class="n">The 10 highest-value properties sold in the period.</p><div class="tbl" id="qsBigT"></div>
+  <p style="margin:14px 0 4px"><button class="btn ghost" id="qsCsv">Download the period's sales (CSV)</button></p></section>
+<section class="card" id="qsFlagCard"><div class="ch"><h2>Records left out</h2><span class="src aq"><i></i>Aqarat QREP</span></div>
+  <p class="n">Records on QREP that are not market sales, left out of every figure above but shown here so nothing is hidden. Rule: a sale price of QAR 1 billion or more (the largest sale in the MoJ bulletin this year is QAR 330 million).</p>
+  <div class="tbl" id="qsFlagT"></div></section>
+<section class="card"><div class="ch"><h2>Aqarat weekly releases: contracts and mortgages</h2><span class="src aq"><i></i>Aqarat weekly release</span></div>
+  <p class="n">QREP has no mortgage data, so Aqarat's weekly releases (via QNA) are kept here: weeks ending in the selected period. Their sales figures count contracts and leave out most apartments, so they are lower than QREP's.</p>
   <div class="tbl" id="tAqs"></div></section>
-<section class="card" id="aqsLongCard"><div class="ch"><h2>Longer periods</h2><span class="src aq"><i></i>Aqarat homepage</span></div>
-  <p class="n">Aqarat's homepage shows one headline sales figure for its latest published period; each one is kept here as it is collected.</p>
-  <div class="tbl" id="tAqsLong"></div></section>
-<p class="note" id="aqsNote"></p>
+<p class="note" id="qsNote"></p>
 </div>
 
 <!-- ============ LEASING (Aqarat) ============ -->
 <div class="panel" role="tabpanel" id="tab-leasing" aria-labelledby="t-leasing" hidden>
-<p class="intro">Rental contracts registered in Qatar. Leases are registered with the Ministry of Municipality and published by Aqarat; the Ministry of Justice bulletin has no rent data. The period filter applies to the weekly figures; it is shared with the Aqarat Sales tab.</p>
-<div class="filters" role="group" aria-label="Aqarat period" data-aqf="l">
+<p class="intro">Every 2026 lease contract on Aqarat's <b>QREP</b> platform, from its “Download full report” file, drawn from the Ministry of Municipality's lease register. Updated twice a week. Rents are <b>monthly</b>; contracts are dated by when they were registered. The Ministry of Justice bulletin has no rent data.</p>
+<div class="filters" role="group" aria-label="Aqarat period and filters" data-aqf="l">
   <div class="f"><label>Quick</label><div class="seg" data-aqq>
-    <button data-q="1">Latest week</button><button data-q="4">Last 4 weeks</button><button data-q="8">Last 8 weeks</button><button data-q="m">This month</button><button data-q="pm">Last month</button><button data-q="all">All weeks</button></div></div>
-  <div class="f"><label>Weeks ending between</label><div style="display:flex;gap:6px"><input type="date" data-aqfrom aria-label="Weeks ending from"><input type="date" data-aqto aria-label="Weeks ending to"></div></div>
+    <button data-q="7">Last 7 days</button><button data-q="30">Last 30 days</button><button data-q="m">This month</button><button data-q="pm">Last month</button><button data-q="ytd">Year to date</button></div></div>
+  <div class="f"><label>Period</label><div style="display:flex;gap:6px"><input type="date" data-aqfrom aria-label="Period from"><input type="date" data-aqto aria-label="Period to"></div></div>
   <span class="vs">vs</span>
-  <div class="f"><label>Compare with</label><select data-aqcmp><option value="prev">Previous period (same number of weeks)</option><option value="none">No comparison</option></select></div>
+  <div class="f"><label>Compare with</label><select data-aqcmp><option value="prev">Previous period (same length)</option><option value="month">Same dates, previous month</option><option value="none">No comparison</option></select></div>
+  <div class="f"><label for="qrMuni">Municipality</label><select id="qrMuni"></select></div>
+  <div class="f"><label for="qrType">Unit type</label><select id="qrType"></select></div>
+  <div class="f"><label for="qrStatus">Contract</label><select id="qrStatus"><option value="">New and renewals</option><option value="0">New contracts</option><option value="1">Renewals</option></select></div>
 </div>
 <p class="note" data-aqnote></p>
-<section class="summary" id="leaseCard">
-  <div class="ch"><h2>Summary</h2><span class="src aq"><i></i>Source: Aqarat</span></div>
+<section class="summary" id="leaseCard"><div class="ch"><h2>Summary</h2><span class="src aq"><i></i>Source: Aqarat QREP</span></div>
   <p class="headline" id="leaseHead"></p>
   <div class="kpis" id="leaseKpis"></div>
   <ul class="take" id="leaseTake"></ul>
-</section>
-<section class="card"><div class="ch"><h2>Rental contracts per week</h2><span class="src aq"><i></i>Aqarat weekly release</span></div>
-  <p class="n">Aqarat weeks run Sunday to Saturday. Hover a bar for the value.</p>
-  <div class="cv s"><canvas id="cLease" aria-label="Rental contracts registered per week, from Aqarat"></canvas></div>
-  <details open><summary>Show as table</summary><div class="tbl" id="tLease"></div></details></section>
-<section class="card"><div class="ch"><h2>Rental contracts per quarter</h2><span class="src aq"><i></i>Aqarat homepage</span></div>
-  <p class="n">Aqarat's homepage shows only the latest quarter, so earlier quarters appear here as they are collected.</p>
+  <h3 style="margin:0;font-size:15px">By unit type</h3>
+  <div class="tbl" id="qrTypeT"></div></section>
+<section class="card"><div class="ch"><h2>Lease contracts by week</h2><span class="src aq"><i></i>Aqarat QREP</span></div>
+  <p class="n">Sunday–Saturday weeks, new contracts and renewals. Hover a bar for the rents. The latest two or three weeks may still rise if contracts are registered late; each update records the monthly counts so this can be checked.</p>
+  <div class="legend" id="qrWkLegend"></div><div class="cv s"><canvas id="cLease" aria-label="Lease contracts registered per week"></canvas></div>
+  <details><summary>Show as table</summary><div class="tbl" id="tLease"></div></details></section>
+<div class="two">
+<section class="card"><div class="ch"><h2>Apartments: rent by bedrooms</h2><span class="src aq"><i></i>Aqarat QREP</span></div><p class="n">Median monthly rent. “Not given” is contracts where QREP lists no bedroom count.</p><div class="tbl" id="qrRoomsT"></div></section>
+<section class="card"><div class="ch"><h2>By municipality</h2><span class="src aq"><i></i>Aqarat QREP</span></div><p class="n">Contracts and median monthly rent for apartments and villas.</p><div class="tbl" id="qrMuniT"></div></section>
+</div>
+<section class="card"><div class="ch"><h2>By quarter</h2><span class="src aq"><i></i>Aqarat QREP</span></div>
+  <p class="n">All of 2026 (the period filter doesn't apply). The homepage column is the quarterly figure Aqarat shows on its homepage, as a cross-check.</p>
   <div class="tbl" id="tLeaseQ"></div></section>
 <p class="note" id="leaseNote"></p>
 </div>
 
 <!-- ============ AQARAT vs MoJ ============ -->
 <div class="panel" role="tabpanel" id="tab-compare" aria-labelledby="t-compare" hidden>
-<p class="intro">A cross-check of the two sources, week by week. Aqarat publishes a day or two after the week ends; the MoJ bulletin follows about a week later. Use Aqarat for the newest week, and the MoJ for analysis and anything quoted publicly. The period filter is shared with the Aqarat Sales and Leasing tabs.</p>
+<p class="intro">A cross-check of the two sources of registered sales, week by week (Sunday–Saturday). Both come from the MoJ registration database: QREP lists every property sold; the MoJ bulletin lists every deal and comes out about a week later. Use the MoJ bulletin for anything quoted publicly. The period is shared with the other Aqarat tabs.</p>
 <div class="filters" role="group" aria-label="Aqarat period" data-aqf="c">
   <div class="f"><label>Quick</label><div class="seg" data-aqq>
-    <button data-q="1">Latest week</button><button data-q="4">Last 4 weeks</button><button data-q="8">Last 8 weeks</button><button data-q="m">This month</button><button data-q="pm">Last month</button><button data-q="all">All weeks</button></div></div>
-  <div class="f"><label>Weeks ending between</label><div style="display:flex;gap:6px"><input type="date" data-aqfrom aria-label="Weeks ending from"><input type="date" data-aqto aria-label="Weeks ending to"></div></div>
+    <button data-q="30">Last 30 days</button><button data-q="m">This month</button><button data-q="pm">Last month</button><button data-q="ytd">Year to date</button></div></div>
+  <div class="f"><label>Period</label><div style="display:flex;gap:6px"><input type="date" data-aqfrom aria-label="Period from"><input type="date" data-aqto aria-label="Period to"></div></div>
 </div>
 <p class="note" data-aqnote data-nocmp></p>
-<section class="card" id="srcCard"><div class="ch"><h2>Aqarat vs MoJ, week by week</h2><span><span class="src aq"><i></i>Aqarat</span> <span class="src moj"><i></i>MoJ</span></span></div>
-  <p class="n">Both count the same registered sales. To compare like for like, the MoJ figure here <b>leaves out apartments</b> (residential units): Aqarat's weekly deal counts match the MoJ's count without them, so Aqarat appears to leave out most individual apartment sales. Deal counts are close; values differ more, and Aqarat is usually higher. All of Qatar; the Sales (MoJ) filters don't apply.</p>
+<section class="card" id="srcCard"><div class="ch"><h2>Aqarat QREP vs MoJ bulletin, week by week</h2><span><span class="src aq"><i></i>Aqarat</span> <span class="src moj"><i></i>MoJ</span></span></div>
+  <p class="n">Both include apartments. QREP counts properties and the bulletin counts deals, so counts differ a little; values should be close. QREP records left out (see the Sales (Aqarat) tab) are not counted. All of Qatar; no other filters apply.</p>
   <div class="kpis" id="srcKpis"></div>
-  <div class="legend" id="srcLegend"></div><div class="cv s"><canvas id="cSrc" aria-label="Weekly sales value, Aqarat compared with the Ministry of Justice"></canvas></div>
+  <div class="legend" id="srcLegend"></div><div class="cv s"><canvas id="cSrc" aria-label="Weekly sales value, Aqarat QREP compared with the Ministry of Justice"></canvas></div>
   <div class="tbl" id="tSrc"></div><p class="note" id="srcNote"></p></section>
 <section class="card"><div class="ch"><h2>Aqarat news</h2><span class="src aq"><i></i>Aqarat</span></div><p class="n">Latest news and announcements from the Real Estate Regulatory Authority.</p><ul class="aq" id="aq"></ul></section>
 </div>
@@ -479,182 +498,201 @@ function render(){
     const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['﻿'+L2.join('\n')],{type:'text/csv'}));el.download=`qatar-property-transactions_${iso(E.a)}_to_${iso(E.b)}.csv`;el.click()};
 }
 
-/* ---------- Aqarat records: shared period filter (Sales (Aqarat) + Leasing) ----------
-   A week belongs to the period its last day (Saturday) falls in, so each week counts once. */
-const AQF={from:null,to:null,cmp:'prev',quick:'4'};
-const AQS={measure:'value'};
-const QTAG=w=>w&&w.qrep?'<span class="tag" title="No weekly release: from Aqarat\'s QREP platform">QREP</span>':'';
-const soft=(hex,w)=>w&&w.qrep&&/^#[0-9a-f]{6}$/i.test(hex)?hex+'8c':hex;
-const aqAll=()=>(D.aqarat_weekly||[]).slice().sort((x,y)=>x.week-y.week);
-function aqSpan(){const W=aqAll();return W.length?[W[0].to,W[W.length-1].to]:[null,null]}
-function aqQuick(q){const W=aqAll();if(!W.length)return;const L=W[W.length-1];AQF.quick=q;
-  const back=n=>{const t=idx(L.to);AQF.to=L.to;AQF.from=iso(t-7*(n-1)-6)};
-  if(q==='all'){AQF.from=W[0].from;AQF.to=L.to}
-  else if(q==='m'||q==='pm'){const d=new Date(L.to+'T00:00:00Z');const m=d.getUTCMonth()-(q==='pm'?1:0);
-    AQF.from=new Date(Date.UTC(d.getUTCFullYear(),m,1)).toISOString().slice(0,10);AQF.to=new Date(Date.UTC(d.getUTCFullYear(),m+1,0)).toISOString().slice(0,10)}
-  else back(+q);
+/* ---------- Aqarat QREP: every sale and every lease (market/qrep-sell.json, market/qrep-rent.json) ----------
+   One shared period for the three Aqarat tabs; dimension filters per tab. Day numbers count from 1 Jan 2026, like the MoJ data. */
+let QS=null,QR=null;
+const AQF={from:null,to:null,cmp:'prev',quick:'30'};
+const SF={muni:'',type:'',use:'',measure:'value'},RF={muni:'',type:'',status:''};
+const QCAT=t=>{const x=String(t).toLowerCase();if(/land/.test(x))return 0;if(/apartment/.test(x))return 1;if(/villa/.test(x))return 2;if(/building|complex|tower/.test(x))return 3;return 4};
+const QCATS=['Land','Apartments','Villas','Buildings & complexes','Commercial & other'];
+const qLast=()=>Math.max(QS?QS.rows[QS.rows.length-1][0]:0,QR?QR.rows[QR.rows.length-1][0]:0);
+const wkLabel=w=>new Date(T0+w*DAY).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+async function aqInit(){
+  try{const [a,b]=await Promise.all([fetch('qrep-sell.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()),fetch('qrep-rent.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json())]);QS=a;QR=b}
+  catch(e){document.querySelectorAll('[data-aqnote]').forEach(n=>n.textContent='Could not load the Aqarat QREP data.');return}
+  const opt=(id,all,list)=>{$(id).innerHTML=`<option value="">${all}</option>`+list.map((x,i)=>[x,i]).sort((a,b)=>a[0].localeCompare(b[0])).map(([x,i])=>`<option value="${i}">${esc(x)}</option>`).join('')};
+  opt('qsMuni','All municipalities',QS.munis);opt('qsType','All property types',QS.types);opt('qsUse','All usages',QS.uses);
+  opt('qrMuni','All municipalities',QR.munis);opt('qrType','All unit types',QR.types.filter(t=>t!=='---'));
+  // the unit-type list was filtered: keep the real index in the option value
+  $('qrType').innerHTML='<option value="">All unit types</option>'+QR.types.map((x,i)=>[x,i]).filter(([x])=>x!=='---').sort((a,b)=>a[0].localeCompare(b[0])).map(([x,i])=>`<option value="${i}">${esc(x)}</option>`).join('');
+  aqQuick(AQF.quick)}
+function aqQuick(q){const L=qLast();AQF.quick=q;const B=new Date(T0+L*DAY),y=B.getUTCFullYear(),m=B.getUTCMonth();const di=t=>Math.round((t-T0)/DAY);
+  if(q==='7'||q==='30'){AQF.to=L;AQF.from=L-(+q)+1;AQF.cmp=AQF.cmp==='none'?'none':'prev'}
+  else if(q==='m'){AQF.from=di(Date.UTC(y,m,1));AQF.to=di(Date.UTC(y,m+1,0));AQF.cmp=AQF.cmp==='none'?'none':'month'}
+  else if(q==='pm'){AQF.from=di(Date.UTC(y,m-1,1));AQF.to=di(Date.UTC(y,m,0));AQF.cmp=AQF.cmp==='none'?'none':'month'}
+  else if(q==='ytd'){AQF.from=0;AQF.to=L;AQF.cmp='none'}
   aqRender()}
-function aqPeriod(){ // -> {W: weeks in period (incl. unpublished), C: comparison weeks or null, label, clabel}
-  const all=aqAll(),inP=(w,a,b)=>w.to>=a&&w.to<=b;
-  const W=all.filter(w=>inP(w,AQF.from,AQF.to));
-  let C=null,ca=null,cb=null;
-  if(AQF.cmp==='prev'&&W.length){const n=W.length;const first=W[0].week;C=all.filter(w=>w.week>=first-n&&w.week<first);
-    ca=iso(idx(W[0].from)-7*n);cb=iso(idx(W[0].to)-7);if(C.length<n)C={short:true,list:C,n}}
-  const lab=a=>a.length?(a.length===1?`week ${a[0].week}`:`weeks ${a[0].week}–${a[a.length-1].week}`)+` (${fmtR(idx(a[0].from),idx(a[a.length-1].to))})`:'no weeks';
-  return{W,C,label:lab(W),clabel:C&&!C.short?lab(C):''}}
-function aqCompare(W,C,get){ // totals when both periods are complete; otherwise the average per published week
-  if(!C||C.short)return null;const pw=W.filter(w=>get(w)!=null),pc=C.filter(w=>get(w)!=null);
-  if(!pw.length||!pc.length)return null;const sw=pw.reduce((t,w)=>t+get(w),0),sc=pc.reduce((t,w)=>t+get(w),0);
-  const full=pw.length===W.length&&pc.length===C.length;
-  return full?{p:pct(sw,sc),basis:'total'}:{p:pct(sw/pw.length,sc/pc.length),basis:'avg'}}
-function aqSync(){document.querySelectorAll('[data-aqf]').forEach(f=>{f.querySelector('[data-aqfrom]').value=AQF.from;f.querySelector('[data-aqto]').value=AQF.to;
-  const cs=f.querySelector('[data-aqcmp]');if(cs)cs.value=AQF.cmp;const [mn,mx]=aqSpan();f.querySelectorAll('input').forEach(i=>{i.min=iso(idx(mn)-6);i.max=mx});
+function aqCmpRange(a,b){if(AQF.cmp==='none')return null;const len=b-a+1;if(AQF.cmp==='prev')return[a-len,a-1];
+  const A=new Date(T0+a*DAY),Bd=new Date(T0+b*DAY),di=t=>Math.round((t-T0)/DAY);
+  const full=A.getUTCDate()===1&&new Date(T0+(b+1)*DAY).getUTCDate()===1;
+  if(full&&A.getUTCMonth()===Bd.getUTCMonth())return[di(Date.UTC(A.getUTCFullYear(),A.getUTCMonth()-1,1)),di(Date.UTC(A.getUTCFullYear(),A.getUTCMonth(),0))];
+  return[di(Date.UTC(A.getUTCFullYear(),A.getUTCMonth()-1,A.getUTCDate())),di(Date.UTC(Bd.getUTCFullYear(),Bd.getUTCMonth()-1,Bd.getUTCDate()))]}
+function aqEff(last){ // like for like: if the period runs past the data, trim both periods to the days covered
+  let a=AQF.from,b=Math.min(AQF.to,last);const c=aqCmpRange(AQF.from,AQF.to);if(!c)return{a,b,c:null,trim:false};
+  let [ca,cb]=c,trim=false;if(AQF.to>last&&b>=a){cb=Math.min(cb,ca+(b-a));trim=true}
+  return{a,b,c:ca<0?null:[ca,cb],trim,early:ca<0}}
+function aqSync(){document.querySelectorAll('[data-aqf]').forEach(f=>{f.querySelector('[data-aqfrom]').value=iso(AQF.from);f.querySelector('[data-aqto]').value=iso(AQF.to);
+  const cs=f.querySelector('[data-aqcmp]');if(cs)cs.value=AQF.cmp;f.querySelectorAll('input').forEach(i=>{i.min='2026-01-01';i.max=iso(Math.max(qLast(),AQF.to))});
   f.querySelectorAll('[data-aqq] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===AQF.quick))});
-  const P=aqPeriod(),miss=P.W.filter(w=>!w.sales_qar).map(w=>w.week),cmiss=P.C&&!P.C.short?P.C.filter(w=>!w.sales_qar).map(w=>w.week):[];
-  const txt=!P.W.length?'No Aqarat weeks end in this period. Aqarat\'s weekly figures start at week 37 (6–12 Sep 2026).':
-    `Showing ${P.label}`+(AQF.cmp==='prev'?(P.C&&!P.C.short?` vs ${P.clabel}`:'. No comparison: Aqarat\'s weekly figures start at week 37, so there is no earlier period of the same length'):'')+'.'+
-    (P.C&&!P.C.short&&(miss.length||cmiss.length)?` Week ${[...new Set([...miss,...cmiss])].join(', ')} was not published, so changes compare the <b>average per published week</b>.`:miss.length?` Week ${miss.join(', ')} was not published.`:'')+
-    (P.W.some(w=>w.qrep)?` Week ${P.W.filter(w=>w.qrep).map(w=>w.week).join(', ')} had no weekly release, so it is filled from Aqarat's QREP platform (properties, not contracts; no mortgages or rentals).`:'')+
-    ' A week counts in the period its last day (Saturday) falls in.';
-  const txt2=!P.W.length?txt:`Showing ${P.label}.`+(miss.length?` Week ${miss.join(', ')} was not published by Aqarat.`:'')+' A week counts in the period its last day (Saturday) falls in.';
-  document.querySelectorAll('[data-aqnote]').forEach(n=>n.innerHTML=n.hasAttribute('data-nocmp')?txt2:txt)}
-function aqRender(){aqSync();renderAqSales();renderLease();renderSrc()}
+  const E=aqEff(qLast());
+  document.querySelectorAll('[data-aqnote]').forEach(n=>{n.innerHTML=`QREP data from 1 Jan 2026 to <b>${fmtD(iso(qLast()))}</b>. Showing <b>${fmtR(E.a,E.b)}</b>`+
+    (!n.hasAttribute('data-nocmp')&&E.c?` vs <b>${fmtR(E.c[0],E.c[1])}</b>${E.trim?' (trimmed to the same number of days, like for like)':''}`:'')+'.'+
+    (!n.hasAttribute('data-nocmp')&&E.early?' No comparison: the data starts on 1 Jan 2026.':'')})}
+function aqRender(){if(!QS||!QR)return;aqSync();renderAqSales();renderLease();renderSrc()}
 document.querySelectorAll('[data-aqf]').forEach(f=>{
   f.querySelector('[data-aqq]').addEventListener('click',e=>{const b=e.target.closest('button');if(b)aqQuick(b.dataset.q)});
-  f.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{let a=f.querySelector('[data-aqfrom]').value,b=f.querySelector('[data-aqto]').value;if(!a||!b)return;if(a>b)[a,b]=[b,a];AQF.from=a;AQF.to=b;AQF.quick=null;aqRender()}));
+  f.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{let a=f.querySelector('[data-aqfrom]').value,b=f.querySelector('[data-aqto]').value;if(!a||!b)return;
+    a=idx(a);b=idx(b);if(a>b)[a,b]=[b,a];AQF.from=Math.max(0,a);AQF.to=b;AQF.quick=null;aqRender()}));
   f.querySelector('[data-aqcmp]')?.addEventListener('change',e=>{AQF.cmp=e.target.value;aqRender()})});
-const cmpTxt=(c,what)=>c==null?'':`${chg(c.p)} vs ${c.basis==='total'?'previous period':'previous period, per published week'}`;
-const wkLabel=w=>`Wk ${w.week} · `+new Date(Date.parse(w.from+'T00:00:00Z')).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+[['qsMuni','muni'],['qsType','type'],['qsUse','use']].forEach(([id,k])=>$(id).addEventListener('change',e=>{SF[k]=e.target.value;renderAqSales()}));
+[['qrMuni','muni'],['qrType','type'],['qrStatus','status']].forEach(([id,k])=>$(id).addEventListener('change',e=>{RF[k]=e.target.value;renderLease()}));
+$('qsMeasure').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;SF.measure=b.dataset.m;document.querySelectorAll('#qsMeasure button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderAqSales()});
+const psum=a=>a.reduce((t,r)=>t+r[6],0);
+const kpi=K=>K.map(([l,v,c])=>`<div class="kpi"><span class="c">${l}</span><b>${v}</b><span class="c">${c||'&nbsp;'}</span></div>`).join('');
+const vsTxt=(p,c)=>p==null?'':`${chg(p)} vs ${c}`;
 
-/* Aqarat vs MoJ, week by week: follows the shared Aqarat period filter */
-function renderSrc(){
-  if(!AQF.from)return;const L=lastIdx();
-  const AW=aqPeriod().W.slice().sort((x,y)=>x.from<y.from?-1:1);
-  const mojW=w=>{const a=idx(w.from),b=idx(w.to);const all=D.rows.filter(r=>r[0]>=a&&r[0]<=b);const ex=all.filter(r=>D.types[r[3]]!=='Residential Unit');
-    return {covered:b<=L||a<=L,partial:a<=L&&b>L&&false,all,ex}};
-  const rowsS=AW.map(w=>{const m=mojW(w);const has=idx(w.from)<=L;return{w,has,mv:has?sum(m.ex):null,mn:has?m.ex.length:null,ma:has?sum(m.all):null}});
-  const labS=rowsS.map(x=>`Wk ${x.w.week} · ${new Date(Date.parse(x.w.from+'T00:00:00Z')).toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'})}`);
-  // totals for the weeks both sources cover
-  const both=rowsS.filter(x=>x.w.sales_qar&&x.has),av=both.reduce((t,x)=>t+x.w.sales_qar,0),mv=both.reduce((t,x)=>t+x.mv,0);
-  const ad=both.reduce((t,x)=>t+(x.w.transactions||0),0),md=both.reduce((t,x)=>t+x.mn,0),pend=rowsS.filter(x=>x.w.sales_qar&&!x.has).length;
-  $('srcKpis').innerHTML=both.length?[
-    [`Aqarat, ${both.length} week${both.length>1?'s':''} both cover`,(both.some(x=>x.w.approx)?'≈ ':'')+qarM(av),nf.format(ad)+' deals'],
-    ['MoJ, same weeks, excl. apartments',qarM(mv),nf.format(md)+' deals'],
-    ['Difference (Aqarat vs MoJ)',`<span class="flat">${pct(av,mv)>0?'+':''}${pct(av,mv).toFixed(1)}%</span>`,`Deals: ${pct(ad,md)>0?'+':''}${pct(ad,md).toFixed(1)}%`],
-    ['Aqarat weeks not in the MoJ yet',nf.format(pend),pend?'Bulletin not out yet':'&nbsp;']].map(([l,v,c])=>`<div class="kpi"><span class="c">${l}</span><b>${v}</b><span class="c">${c}</span></div>`).join('')
-    :`<p class="muted" style="grid-column:1/-1;margin:0">No week in this period has figures from both sources yet.</p>`;
-  $('srcLegend').innerHTML=`<span><i style="background:${css('--aq')}"></i>Aqarat (weekly indicators)</span><span><i style="background:${css('--moj')}"></i>MoJ bulletin, excluding apartments</span>`;
-  const o5=opts(false);o5.scales.y.ticks.callback=v=>v>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M';
-  o5.plugins.tooltip.callbacks={title:i=>{const x=rowsS[i[0].dataIndex];return `Week ${x.w.week}: ${fmtR(idx(x.w.from),idx(x.w.to))}`},label:c=>c.raw==null?` ${c.dataset.label}: not available`:` ${c.dataset.label}: ${qarM(c.raw)}`,
-    footer:i=>{const x=rowsS[i[0].dataIndex];const p=x.w.sales_qar&&x.mv?pct(x.w.sales_qar,x.mv):null;return (p==null?'':`Aqarat vs MoJ: ${p>0?'+':''}${p.toFixed(1)}%`)+(x.w.qrep?' · Aqarat figure from QREP (no weekly release)':'')}};
-  mk('cSrc',{type:'bar',data:{labels:labS,datasets:[
-    {label:'Aqarat',data:rowsS.map(x=>x.w.sales_qar),backgroundColor:rowsS.map(x=>soft(css('--aq'),x.w)),borderRadius:4,borderSkipped:'start',barPercentage:.85,categoryPercentage:.7},
-    {label:'MoJ excl. apartments',data:rowsS.map(x=>x.mv),backgroundColor:css('--moj'),borderRadius:4,borderSkipped:'start',barPercentage:.85,categoryPercentage:.7}]},options:o5});
-  $('tSrc').innerHTML=table(['Week','Dates','Aqarat value','Aqarat deals','MoJ value (excl. apartments)','MoJ deals','Difference','MoJ incl. apartments'],
-    rowsS.slice().reverse().map(x=>[x.w.week,fmtR(idx(x.w.from),idx(x.w.to)),x.w.sales_qar?(x.w.approx?'≈ ':'')+qarM(x.w.sales_qar)+QTAG(x.w):'<span class="muted">not published</span>',x.w.transactions??(x.w.properties?`<span class="muted">${x.w.properties} prop.</span>`:'–'),
-      x.has?qarM(x.mv):'<span class="muted">bulletin not out yet</span>',x.has?x.mn:'–',x.w.sales_qar&&x.has?(p=>`<span class="d flat">${p>0?'+':''}${p.toFixed(1)}%</span>`)(pct(x.w.sales_qar,x.mv)):'–',x.has?qarM(x.ma):'–']),[2,3,4,5,6,7]);
-  $('srcNote').innerHTML='Aqarat weeks run Sunday to Saturday; the MoJ registers sales Sunday to Thursday, so the same week is compared. Aqarat figures come from its weekly releases as carried by QNA and the Qatari press. '+
-    'Use the MoJ for analysis and anything quoted publicly; use Aqarat for the newest week until the MoJ bulletin is out. '+
-    AW.filter(w=>w.note).map(w=>`Week ${w.week}: ${esc(w.note)}.`).join(' ');
-
-}
-
-/* leasing: Aqarat (Ministry of Municipality); the Sales (MoJ) filters don't apply */
-function renderLease(){
-  if(!AQF.from)return;
-  const P=aqPeriod(),W=P.W,R=W.filter(w=>w.rentals),C=P.C;
-  const Q=(D.aqarat_quarterly||[]).filter(x=>x.rent).sort((a,b)=>(a.rent.year-b.rent.year)||((a.rent.quarter||0)-(b.rent.quarter||0)));
-  const q=Q[Q.length-1],pq=Q.length>1?Q[Q.length-2]:null;
-  const per=(v,n)=>n?qar(Math.round(v/n)):'–',sc=a=>a.reduce((t,w)=>t+w.rentals.contracts,0),sv=a=>a.reduce((t,w)=>t+w.rentals.value_qar,0);
-  const cC=aqCompare(W,C,w=>w.rentals?w.rentals.contracts:null),cV=aqCompare(W,C,w=>w.rentals?w.rentals.value_qar:null);
-  $('leaseHead').innerHTML=R.length?`${P.label[0].toUpperCase()+P.label.slice(1)}: <b>${nf.format(sc(R))} rental contracts</b>${cC?` (${chg(cC.p)})`:''} worth <b>${qarM(sv(R))}</b>${cV?` (${chg(cV.p)})`:''}.`:'No weekly leasing figures in this period.';
-  const K=[['Rental contracts',R.length?nf.format(sc(R)):'–',cmpTxt(cC)||'&nbsp;'],['Value of contracts',R.length?qarM(sv(R)):'–',cmpTxt(cV)||'&nbsp;'],
-    ['Average per week',R.length?nf.format(Math.round(sc(R)/R.length))+' contracts':'–',R.length?`${R.length} published week${R.length>1?'s':''}`:'&nbsp;']];
-  if(q)K.push([`Contracts, ${esc(q.rent.label)} (quarterly)`,nf.format(q.rent.contracts),pq?`${chg(pct(q.rent.contracts,pq.rent.contracts))} vs ${esc(pq.rent.label)}`:`${qarM(q.rent.value_qar)} · not filtered`]);
-  $('leaseKpis').innerHTML=K.map(([l,v,c])=>`<div class="kpi"><span class="c">${l}</span><b>${v}</b><span class="c">${c}</span></div>`).join('');
-  const T=[];
-  if(R.length){const lw=R[R.length-1];T.push(`Latest week in the period, week ${lw.week}: ${nf.format(lw.rentals.contracts)} contracts worth ${qarM(lw.rentals.value_qar)}.`);
-    if(R.length>1){const hi=[...R].sort((x,y)=>y.rentals.contracts-x.rentals.contracts)[0];T.push(`Busiest week: week ${hi.week} (${fmtR(idx(hi.from),idx(hi.to))}), ${nf.format(hi.rentals.contracts)} contracts.`)}
-    T.push(`Average value per contract: ${per(sv(R),sc(R))}.`)}
-  T.push('Weekly and quarterly figures are counted differently (the quarterly total is far larger than 13 weeks added up), so compare weeks with weeks and quarters with quarters.');
-  $('leaseTake').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
-  const o=opts(false);o.scales.y.ticks.callback=v=>nf.format(v);
-  o.plugins.tooltip.callbacks={title:i=>{const w=W[i[0].dataIndex];return `Week ${w.week}: ${fmtR(idx(w.from),idx(w.to))}`},
-    label:c=>{const w=W[c.dataIndex];return w.rentals?[` ${nf.format(w.rentals.contracts)} contracts`,` ${qarM(w.rentals.value_qar)} (${per(w.rentals.value_qar,w.rentals.contracts)} each)`]:' Not published'}};
-  mk('cLease',{type:'bar',data:{labels:W.map(wkLabel),datasets:[{label:'Rental contracts',data:W.map(w=>w.rentals?w.rentals.contracts:null),backgroundColor:css('--aq'),borderRadius:4,borderSkipped:'start',barPercentage:.7}]},options:o});
-  const all=aqAll();
-  $('tLease').innerHTML=table(['Week','Dates','Contracts','Change','Value','Average per contract'],
-    W.slice().reverse().map(w=>{const prev=all.filter(x=>x.week<w.week&&x.rentals).pop();return w.rentals?[w.week,fmtR(idx(w.from),idx(w.to)),nf.format(w.rentals.contracts),prev?chg(pct(w.rentals.contracts,prev.rentals.contracts)):'–',qarM(w.rentals.value_qar),per(w.rentals.value_qar,w.rentals.contracts)]
-      :[w.week,fmtR(idx(w.from),idx(w.to)),'<span class="muted">not published</span>','–','–','–']}),[2,3,4,5]);
-  $('tLeaseQ').innerHTML=Q.length?table(['Quarter','Rental contracts','Value','Average per contract','Read from Aqarat on'],
-    Q.slice().reverse().map(x=>[esc(x.rent.label),nf.format(x.rent.contracts),qarM(x.rent.value_qar),per(x.rent.value_qar,x.rent.contracts),fmtD(x.fetched)]),[1,2,3]):'<p class="muted">Not collected yet.</p>';
-  $('leaseNote').innerHTML=`Sources: weekly figures from Aqarat's weekly releases, carried by QNA and the Qatari press; quarterly figures from the <a href="https://www.aqarat.gov.qa/en/" target="_blank" rel="noopener">Aqarat homepage</a> (“Indicators and Figures”, source: Ministry of Municipality). `+
-    `Aqarat doesn't say whether a contract's value is the monthly or the full-term rent, so the average is shown as published.`;
-}
-
-/* Aqarat weekly sales (totals as published) */
-const AQTYPE=n=>{const x=n.toLowerCase();if(/land/.test(x))return 0;if(/residential unit|apartments$|^apartments|residential apartments/.test(x)&&!/building/.test(x))return 1;if(/villa|house/.test(x))return 2;if(/building|complex|tower/.test(x))return 3;return 4};
-const AQTYPES=['Vacant land','Apartments / residential units','Villas','Buildings & complexes','Other types'];
+/* Sales (Aqarat QREP) */
+function qsRows(a,b,dims=true){return QS.rows.filter(r=>r[0]>=a&&r[0]<=b&&!r[7]&&(!dims||((SF.muni===''||r[1]==+SF.muni)&&(SF.type===''||r[3]==+SF.type)&&(SF.use===''||r[4]==+SF.use))))}
 function renderAqSales(){
-  if(!AQF.from)return;
-  const Pd=aqPeriod(),W=Pd.W,P=W.filter(w=>w.sales_qar),C=Pd.C;
-  const ap=w=>(w.approx?'≈ ':'')+qarM(w.sales_qar),sv=a=>a.reduce((t,w)=>t+w.sales_qar,0),sd=a=>a.reduce((t,w)=>t+(w.transactions||0),0);
-  const approx=P.some(w=>w.approx);
-  const cV=aqCompare(W,C,w=>w.sales_qar||null),cD=aqCompare(W,C,w=>w.transactions??null);
-  $('aqsHead').innerHTML=P.length?`${Pd.label[0].toUpperCase()+Pd.label.slice(1)}: <b>${nf.format(sd(P))} sales</b>${cD?` (${chg(cD.p)})`:''} worth <b>${approx?'≈ ':''}${qarM(sv(P))}</b>${cV?` (${chg(cV.p)})`:''}`+(Pd.clabel&&(cV||cD)?` compared with ${Pd.clabel}`:'')+'.':'No Aqarat sales figures in this period.';
-  const mg=P.filter(w=>w.mortgages&&w.mortgages.value_qar);
-  const K=[['Sales value',P.length?(approx?'≈ ':'')+qarM(sv(P)):'–',cmpTxt(cV)||'&nbsp;'],['Deals',P.length?nf.format(sd(P)):'–',cmpTxt(cD)||'&nbsp;'],
-    ['Average per week',P.length?qarM(sv(P)/P.length):'–',P.length?`${P.length} week${P.length>1?'s':''}`+(P.some(w=>w.qrep)?` (week ${P.filter(w=>w.qrep).map(w=>w.week).join(', ')} from QREP)`:''):'&nbsp;'],
-    ['Mortgages',mg.length?qarM(mg.reduce((t,w)=>t+w.mortgages.value_qar,0)):'–',mg.length?`${nf.format(mg.reduce((t,w)=>t+(w.mortgages.count||0),0))} contracts${mg.length<P.length?` (${mg.length} of ${P.length} weeks reported)`:''}`:'&nbsp;']];
-  $('aqsKpis').innerHTML=K.map(([l,v,c])=>`<div class="kpi"><span class="c">${l}</span><b>${v}</b><span class="c">${c}</span></div>`).join('');
-  const T=[];
-  if(P.length){const lw=P[P.length-1];
-    T.push(`Latest week in the period, week ${lw.week} (${fmtR(idx(lw.from),idx(lw.to))}): ${ap(lw)}${lw.transactions!=null?` from ${nf.format(lw.transactions)} sales`:''}`+(lw.change_week_pct!=null?`, ${chg(lw.change_week_pct)} week on week`:'')+(lw.change_year_pct!=null?`, ${chg(lw.change_year_pct)} vs the same week last year`:'')+'.');
-    const byT=new Map();P.forEach(w=>(w.breakdown||[]).forEach(([n,v])=>{const g=AQTYPE(n);byT.set(g,(byT.get(g)||0)+v)}));
-    const top=[...byT].sort((a,b)=>b[1]-a[1])[0];if(top)T.push(`<b>${esc(AQTYPES[top[0]])}</b> was the biggest itemised type: ${qarM(top[1])}, ${(top[1]/sv(P)*100).toFixed(0)}% of the value.`);
-    if(P.length>1){const hi=[...P].sort((a,b)=>b.sales_qar-a.sales_qar)[0];T.push(`Biggest week: week ${hi.week} (${fmtR(idx(hi.from),idx(hi.to))}), ${ap(hi)}${hi.approx?' (published rounded)':''}.`)}
-    const mu=P.filter(w=>w.top_municipality).map(w=>w.top_municipality[0]);if(mu.length){const c=new Map();mu.forEach(m=>c.set(m,(c.get(m)||0)+1));const st=[...c].sort((a,b)=>b[1]-a[1]),t=st[0];if(t[1]>=2&&(!st[1]||st[1][1]<t[1]))
-      T.push(`Busiest municipality most often: <b>${esc(t[0])}</b> (${t[1]} of ${mu.length} week${mu.length>1?'s':''}).`)}}
-  $('aqsTake').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
-  const val=w=>AQS.measure==='value'?(w.sales_qar??null):(w.transactions??null);
-  $('aqsWkTitle').textContent=AQS.measure==='value'?'Sales value by week':'Number of sales by week';
-  const o=opts(false);o.scales.y.ticks.callback=v=>AQS.measure==='value'?(v>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M'):nf.format(v);
-  o.plugins.tooltip.callbacks={title:i=>{const w=W[i[0].dataIndex];return `Week ${w.week}: ${fmtR(idx(w.from),idx(w.to))}`},
-    label:c=>{const w=W[c.dataIndex];if(!w.sales_qar)return ' Not published';return[` ${ap(w)} · ${w.transactions!=null?nf.format(w.transactions)+' sales':w.properties?nf.format(w.properties)+' properties':'deals not given'}`].concat(w.qrep?[' No weekly release: from QREP (Aqarat platform)']:[])
-      .concat(w.change_week_pct!=null?[` Week on week: ${w.change_week_pct>0?'+':''}${w.change_week_pct}%`]:[]).concat(w.change_year_pct!=null?[` vs same week last year: ${w.change_year_pct>0?'+':''}${w.change_year_pct}%`]:[])}};
-  mk('cAqs',{type:'bar',data:{labels:W.map(wkLabel),datasets:[{data:W.map(val),backgroundColor:W.map(w=>soft(css('--aq'),w)),borderRadius:4,borderSkipped:'start',barPercentage:.7,maxBarThickness:64}]},options:o});
-  const Cl=COLORS(),order=[0,1,2,3,4];
-  const ds=order.map(g=>({label:AQTYPES[g],data:W.map(w=>w.sales_qar&&w.breakdown?w.breakdown.filter(b=>AQTYPE(b[0])===g).reduce((t,b)=>t+b[1],0)||null:null),backgroundColor:Cl[g]}))
-    .concat([{label:'Not itemised',data:W.map(w=>{if(!w.sales_qar)return null;const r=w.sales_qar-(w.breakdown||[]).reduce((t,b)=>t+b[1],0);return r>w.sales_qar*0.005?r:null}),backgroundColor:css('--cmp')}])
-    .map(d=>({...d,borderColor:css('--surface'),borderWidth:{top:2},borderRadius:4,borderSkipped:'start',stack:'s',maxBarThickness:64})).filter(d=>d.data.some(v=>v));
-  $('aqsTypeLegend').innerHTML=ds.map(d=>`<span><i style="background:${d.backgroundColor}"></i>${esc(d.label)}</span>`).join('');
-  const o2=opts(false);o2.scales.x.stacked=o2.scales.y.stacked=true;o2.scales.y.ticks.callback=v=>v>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M';
-  o2.plugins.tooltip.callbacks={title:i=>{const w=W[i[0].dataIndex];return `Week ${w.week}: ${fmtR(idx(w.from),idx(w.to))}`},label:c=>c.raw?` ${c.dataset.label}: ${qarM(c.raw)}`:null,
-    footer:i=>{const w=W[i[0].dataIndex];return w.sales_qar?'Total: '+ap(w):'Not published'}};
-  mk('cAqsType',{type:'bar',data:{labels:W.map(wkLabel),datasets:ds},options:o2});
-  $('tAqsType').innerHTML=table(['Week','Dates',...ds.map(d=>esc(d.label)),'Total'],W.slice().reverse().map(w=>{const j=W.indexOf(w);
-    return w.sales_qar?[w.week,fmtR(idx(w.from),idx(w.to)),...ds.map(d=>d.data[j]?qarM(d.data[j]):'–'),ap(w)+QTAG(w)]:[w.week,fmtR(idx(w.from),idx(w.to)),...ds.map(()=>'–'),'<span class="muted">not published</span>']}),ds.map((_,i)=>i+2).concat(ds.length+2),
-    P.length>1?['Total','',...ds.map(d=>{const v=d.data.reduce((t,x)=>t+(x||0),0);return v?qarM(v):'–'}),(approx?'≈ ':'')+qarM(sv(P))]:null);
-  const lab2=new Map();P.forEach(w=>(w.breakdown||[]).forEach(([n,v])=>{const k=n.trim();const o=lab2.get(k)||{v:0,w:0};o.v+=v;o.w++;lab2.set(k,o)}));
-  $('aqCats').innerHTML=order.map(g=>{const ls=[...lab2].filter(([n])=>AQTYPE(n)===g).sort((a,b)=>b[1].v-a[1].v);const tot=ls.reduce((t,[,o])=>t+o.v,0);
-    return `<div class="cat"><h3><i style="background:${Cl[g]}"></i>${esc(AQTYPES[g])}</h3><p class="tot">${tot?qarM(tot)+' itemised':'Nothing itemised in this period'}</p><ul>`+
-      ls.map(([n,o])=>`<li><span>“${esc(n)}”</span><span>${qarM(o.v)}</span></li>`).join('')+'</ul></div>'}).join('')+
-    `<div class="cat"><h3><i style="background:${css('--cmp')}"></i>Not itemised</h3><p class="tot">The part of a week's total the release doesn't break down by type.</p></div>`;
-  const src=w=>(w.sources||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(' ');
-  $('tAqs').innerHTML=table(['Week','Dates','Value','Week on week','vs last year','Deals','Mortgages','Mortgage value','Source'],
-    W.slice().reverse().map(w=>w.sales_qar?[w.week,fmtR(idx(w.from),idx(w.to)),ap(w)+QTAG(w),w.change_week_pct!=null?chg(w.change_week_pct):'–',w.change_year_pct!=null?chg(w.change_year_pct):'–',
-      w.transactions!=null?nf.format(w.transactions):w.properties?`<span class="muted" title="QREP counts properties, not contracts">${nf.format(w.properties)} prop.</span>`:'–',w.mortgages&&w.mortgages.count!=null?nf.format(w.mortgages.count):'–',w.mortgages?qarM(w.mortgages.value_qar):'–',src(w)]
-      :[w.week,fmtR(idx(w.from),idx(w.to)),'<span class="muted">not published</span>','–','–','–','–','–','']),[2,3,4,5,6,7],
-    P.length>1?['Total','',(approx?'≈ ':'')+qarM(sv(P)),'','',nf.format(sd(P)),mg.length?nf.format(mg.reduce((t,w)=>t+(w.mortgages.count||0),0)):'–',mg.length?qarM(mg.reduce((t,w)=>t+w.mortgages.value_qar,0)):'–','']:null);
-  const Lg=(D.aqarat_quarterly||[]).filter(x=>x.sales);
-  $('aqsLongCard').hidden=!Lg.length;
-  $('tAqsLong').innerHTML=table(['Period','Sales','Value','Average per sale','Read from Aqarat on'],
-    Lg.slice().reverse().map(x=>[esc(x.sales.label),nf.format(x.sales.transactions),qarM(x.sales.value_qar),qar(x.sales.value_qar/x.sales.transactions),fmtD(x.fetched)]),[1,2,3]);
-  $('aqsNote').innerHTML=`Source: Aqarat's weekly releases, published on its X account and carried by QNA; collected automatically from QNA twice a week. `+
-    `Aqarat's weekly deal counts match the MoJ's count without residential units, so they appear to leave out most individual apartment sales. `+
-    W.filter(w=>w.note).map(w=>`Week ${w.week}: ${esc(w.note)}.`).join(' ');
+  if(!QS)return;const E=aqEff(QS.rows[QS.rows.length-1][0]),rs=qsRows(E.a,E.b),cs=E.c?qsRows(E.c[0],E.c[1]):null,cOK=!!(cs&&cs.length);
+  const pN=fmtR(E.a,E.b),cN=E.c?fmtR(E.c[0],E.c[1]):'',C=COLORS(),V=psum(rs);
+  const scope=[SF.muni!==''?QS.munis[+SF.muni]:'',SF.type!==''?QS.types[+SF.type].toLowerCase():'',SF.use!==''?QS.uses[+SF.use].toLowerCase():''].filter(Boolean).join(', ')||'all of Qatar';
+  $('qsHead').innerHTML=`<b>${pN}</b>${cOK?` vs <b>${cN}</b>`:''} · ${esc(scope)}: <b>${nf.format(rs.length)} properties sold</b>${cOK?` (${chg(pct(rs.length,cs.length))})`:''} worth <b>${qarM(V)}</b>${cOK?` (${chg(pct(V,psum(cs)))})`:''}.`;
+  const apsf=a=>{const x=a.filter(r=>QCAT(QS.types[r[3]])===1&&r[5]>0).map(r=>r[6]/r[5]);return x.length?med(x):null};
+  const mp=a=>a.length?med(a.map(r=>r[6])):null;
+  $('qsKpis').innerHTML=kpi([['Properties sold',nf.format(rs.length),cOK?vsTxt(pct(rs.length,cs.length),nf.format(cs.length)):''],
+    ['Total value',qarM(V),cOK?vsTxt(pct(V,psum(cs)),qarM(psum(cs))):''],
+    ['Median price',qarM(mp(rs)),cOK?vsTxt(pct(mp(rs)||0,mp(cs)),qarM(mp(cs))):''],
+    ['Apartments: median per sq ft',apsf(rs)?qar(apsf(rs)):'–',cOK&&apsf(cs)?vsTxt(pct(apsf(rs)||0,apsf(cs)),qar(apsf(cs))):'']]);
+  const gC=a=>groupBy(a,r=>QCAT(QS.types[r[3]])),ga=gC(rs),gb=cs?gC(cs):new Map();
+  const T=[],top=[...ga].sort((x,y)=>psum(y[1])-psum(x[1]))[0];
+  if(top)T.push(`<b>${QCATS[top[0]]}</b> took the biggest share of the money: ${(psum(top[1])/V*100).toFixed(1)}% of the value (${nf.format(top[1].length)} properties).`);
+  if(cOK){const mv=[...new Set([...ga.keys(),...gb.keys()])].map(g=>({g,x:ga.get(g)||[],y:gb.get(g)||[]})).filter(o=>o.x.length+o.y.length>=6&&o.y.length).map(o=>({...o,p:pct(psum(o.x),psum(o.y))})).sort((u,v)=>v.p-u.p);
+    if(mv.length&&mv[0].p>0)T.push(`Biggest rise: <b>${QCATS[mv[0].g]}</b>, value ${chg(mv[0].p)} (${nf.format(mv[0].y.length)} → ${nf.format(mv[0].x.length)} properties).`);
+    const lo=mv[mv.length-1];if(lo&&lo.p<0)T.push(`Biggest fall: <b>${QCATS[lo.g]}</b>, value ${chg(lo.p)} (${nf.format(lo.y.length)} → ${nf.format(lo.x.length)} properties).`)}
+  if(SF.muni===''){const tm=[...groupBy(rs,r=>r[1])].sort((x,y)=>psum(y[1])-psum(x[1]))[0];if(tm)T.push(`Most active municipality: <b>${esc(QS.munis[tm[0]])}</b>, ${(psum(tm[1])/V*100).toFixed(1)}% of the value.`)}
+  const big=[...rs].sort((x,y)=>y[6]-x[6]);if(big[0])T.push(`Largest sale: ${qarM(big[0][6])}, ${esc(QS.types[big[0][3]].toLowerCase())} in ${esc(QS.dists[big[0][2]])} (${fmtD(iso(big[0][0]))}).`);
+  const fl=QS.rows.filter(r=>r[7]&&r[0]>=E.a&&r[0]<=E.b);if(fl.length)T.push(`${fl.length} QREP record${fl.length>1?'s':''} in this period (${qarM(psum(fl))}) left out as not market sales; see “Records left out”.`);
+  $('qsTake').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
+  // by type table, with the comparison
+  const gt=groupBy(rs,r=>r[3]),gtc=cs?groupBy(cs,r=>r[3]):new Map();
+  const keys=[...new Set([...gt.keys(),...(cOK?gtc.keys():[])])].sort((x,y)=>psum(gt.get(y)||[])-psum(gt.get(x)||[]));
+  const lab=k=>`<span class="sw" style="background:${C[QCAT(QS.types[k])]}"></span>${esc(QS.types[k])}`;
+  $('qsTypeT').innerHTML=table(cOK?['Type','Properties','Change','Value','Change','Share of value','Median price']:['Type','Properties','Value','Share of value','Median price'],
+    keys.map(k=>{const x=gt.get(k)||[],y=gtc.get(k)||[];const sh=V?(psum(x)/V*100).toFixed(1)+'%':'–';
+      return cOK?[lab(k),nf.format(x.length),chg(pct(x.length,y.length)),qarM(psum(x)),chg(pct(psum(x),psum(y))),sh,qarM(mp(x))]:[lab(k),nf.format(x.length),qarM(psum(x)),sh,qarM(mp(x))]}),
+    cOK?[1,2,3,4,5,6]:[1,2,3,4],cOK?['Total',nf.format(rs.length),chg(pct(rs.length,cs.length)),qarM(V),chg(pct(V,psum(cs))),'100%',qarM(mp(rs))]:['Total',nf.format(rs.length),qarM(V),'100%',qarM(mp(rs))]);
+  // weekly stacked by category
+  const meas=a=>SF.measure==='value'?psum(a):a.length,fm=v=>SF.measure==='value'?qarM(v):nf.format(v)+' properties';
+  const wk=new Map();for(let w=sunday(E.a);w<=E.b;w+=7)wk.set(w,QCATS.map(()=>[]));
+  rs.forEach(r=>{const w=sunday(r[0]);if(wk.has(w))wk.get(w)[QCAT(QS.types[r[3]])].push(r)});const weeks=[...wk.keys()],surf=css('--surface');
+  const ds=QCATS.map((g,i)=>({label:g,data:weeks.map(w=>meas(wk.get(w)[i])),backgroundColor:C[i],borderColor:surf,borderWidth:{top:2},borderRadius:4,borderSkipped:'start',stack:'s',maxBarThickness:64})).filter(d=>d.data.some(v=>v));
+  $('qsWkTitle').textContent=SF.measure==='value'?'Sales value by week':'Properties sold by week';
+  $('qsWkLegend').innerHTML=ds.map(d=>`<span><i style="background:${d.backgroundColor}"></i>${esc(d.label)}</span>`).join('');
+  const o=opts(false);o.scales.x.stacked=o.scales.y.stacked=true;o.scales.y.ticks.callback=v=>SF.measure==='value'?(v>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M'):nf.format(v);
+  o.plugins.tooltip.callbacks={title:i=>{const w=weeks[i[0].dataIndex];return 'Week of '+fmtR(Math.max(w,E.a),Math.min(w+6,E.b))},label:c=>c.raw?` ${c.dataset.label}: ${fm(c.raw)}`:null,footer:i=>'Total: '+fm(i.reduce((s,c)=>s+(c.raw||0),0))};
+  mk('cQsWk',{type:'bar',data:{labels:weeks.map(wkLabel),datasets:ds},options:o});
+  $('qsWkT').innerHTML=table(['Week of',...ds.map(d=>esc(d.label)),'Total'],weeks.map((w,j)=>[fmtR(Math.max(w,E.a),Math.min(w+6,E.b)),...ds.map(d=>fm(d.data[j])),fm(ds.reduce((s,d)=>s+d.data[j],0))]),ds.map((_,i)=>i+1).concat(ds.length+1));
+  // municipality
+  const bm=[...groupBy(rs,r=>r[1])].sort((x,y)=>meas(y[1])-meas(x[1])),pm=cs?groupBy(cs,r=>r[1]):new Map();
+  const o3=opts(true);o3.scales.x.ticks.callback=o.scales.y.ticks.callback;o3.interaction={mode:'nearest',intersect:true,axis:'y'};
+  o3.plugins.tooltip.callbacks={label:c=>{const x=bm[c.dataIndex][1],y=pm.get(bm[c.dataIndex][0])||[];return[` ${fm(c.raw)} (${x.length} properties)`].concat(cOK?[` vs ${cN}: ${fm(meas(y))}`]:[])}};
+  mk('cQsMuni',{type:'bar',data:{labels:bm.map(([m])=>QS.munis[m]),datasets:[{data:bm.map(([,x])=>meas(x)),backgroundColor:css('--aq'),borderRadius:4,borderSkipped:'start',barPercentage:.7}]},options:o3});
+  $('qsMuniNote').textContent=SF.measure==='value'?'Total value of sales in the period.':'Properties sold in the period.';
+  const gu=groupBy(rs,r=>r[4]),guc=cs?groupBy(cs,r=>r[4]):new Map();
+  $('qsUseT').innerHTML=table(['Usage','Properties','Value',cOK?'Change':'Share'],[...gu].sort((x,y)=>psum(y[1])-psum(x[1])).map(([u,x])=>[esc(QS.uses[u]),nf.format(x.length),qarM(psum(x)),cOK?chg(pct(psum(x),psum(guc.get(u)||[]))):(psum(x)/V*100).toFixed(1)+'%']),[1,2,3]);
+  const gd=groupBy(rs,r=>r[2]),gdc=cs?groupBy(cs,r=>r[2]):new Map();
+  $('qsDistT').innerHTML=table(['District','Municipality','Properties','Value',cOK?'Change':'Median price'],[...gd].sort((x,y)=>psum(y[1])-psum(x[1])).slice(0,15)
+    .map(([d,x])=>[esc(QS.dists[d]),esc(QS.munis[x[0][1]]),nf.format(x.length),qarM(psum(x)),cOK?chg(pct(psum(x),psum(gdc.get(d)||[]))):qarM(mp(x))]),[2,3,4]);
+  $('qsPriceT').innerHTML=table(['Type','Properties','Median price','Median per sq ft'],[...gt].sort((x,y)=>y[1].length-x[1].length).map(([t,x])=>{const f=x.filter(r=>r[5]>0).map(r=>r[6]/r[5]);return[lab(t),nf.format(x.length),qarM(mp(x)),f.length?qar(med(f)):'–']}),[1,2,3]);
+  $('qsBigT').innerHTML=table(['Date','Type','District','Municipality','Usage','Area sq ft','Price'],big.slice(0,10).map(r=>[fmtD(iso(r[0])),esc(QS.types[r[3]]),esc(QS.dists[r[2]]),esc(QS.munis[r[1]]),esc(QS.uses[r[4]]),nf.format(r[5]),qar(r[6])]),[5,6]);
+  $('qsCsv').onclick=()=>{const L=[['Date','Municipality','District','Type','Usage','Area sq ft','Price QAR','Price per sq ft'].join(',')].concat(rs.map(r=>[iso(r[0]),QS.munis[r[1]],QS.dists[r[2]],QS.types[r[3]],QS.uses[r[4]],r[5],r[6],r[5]?Math.round(r[6]/r[5]):''].map(v=>/[",]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v).join(',')));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+L.join('\n')],{type:'text/csv'}));a.download=`qatar-sales-aqarat-qrep_${iso(E.a)}_to_${iso(E.b)}.csv`;a.click()};
+  const F=QS.rows.filter(r=>r[7]);$('qsFlagCard').hidden=!F.length;
+  $('qsFlagT').innerHTML=table(['Date','Type','District','Municipality','Area sq ft','Price'],F.map(r=>[fmtD(iso(r[0])),esc(QS.types[r[3]]),esc(QS.dists[r[2]]),esc(QS.munis[r[1]]),nf.format(r[5]),qar(r[6])]),[4,5],['Total','','','','',qar(psum(F))]);
+  // Aqarat weekly releases (contracts, mortgages): weeks ending in the period
+  const AW=(D.aqarat_weekly||[]).filter(w=>idx(w.to)>=E.a&&idx(w.to)<=E.b&&!w.qrep).sort((x,y)=>y.week-x.week);
+  $('tAqs').innerHTML=AW.length?table(['Week','Dates','Value','Week on week','vs last year','Contracts','Mortgages','Mortgage value','Source'],
+    AW.map(w=>w.sales_qar?[w.week,fmtR(idx(w.from),idx(w.to)),(w.approx?'≈ ':'')+qarM(w.sales_qar),w.change_week_pct!=null?chg(w.change_week_pct):'–',w.change_year_pct!=null?chg(w.change_year_pct):'–',
+      w.transactions!=null?nf.format(w.transactions):'–',w.mortgages&&w.mortgages.count!=null?nf.format(w.mortgages.count):'–',w.mortgages?qarM(w.mortgages.value_qar):'–',(w.sources||[]).map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${i+1}</a>`).join(' ')]
+      :[w.week,fmtR(idx(w.from),idx(w.to)),'<span class="muted">not published</span>','–','–','–','–','–','']),[2,3,4,5,6,7]):'<p class="muted">No Aqarat weekly release ends in this period. Aqarat started weekly releases at week 37 (6–12 Sep 2026).</p>';
+  $('qsNote').innerHTML=`Source: <a href="${esc(QS.source_url)}" target="_blank" rel="noopener">Aqarat QREP, Sell indicators</a> (“Download full report”), collected ${fmtD(QS.generated.slice(0,10))}; data from the MoJ real estate registration database. Prices in QAR; areas in square feet as published. QREP lists properties: a contract covering several properties appears as several rows.`;
 }
-$('aqsMeasure').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;AQS.measure=b.dataset.m;document.querySelectorAll('#aqsMeasure button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderAqSales()});
+
+/* Leasing (Aqarat QREP) */
+function qrRows(a,b){return QR.rows.filter(r=>r[0]>=a&&r[0]<=b&&(RF.muni===''||r[1]==+RF.muni)&&(RF.type===''||r[3]==+RF.type)&&(RF.status===''||r[5]==+RF.status))}
+function renderLease(){
+  if(!QR)return;const E=aqEff(QR.rows[QR.rows.length-1][0]),rs=qrRows(E.a,E.b),cs=E.c?qrRows(E.c[0],E.c[1]):null,cOK=!!(cs&&cs.length);
+  const pN=fmtR(E.a,E.b),cN=E.c?fmtR(E.c[0],E.c[1]):'',C=COLORS();
+  const rsum=a=>a.reduce((t,r)=>t+r[4],0),mr=a=>a.length?med(a.map(r=>r[4])):null,newS=a=>a.length?a.filter(r=>!r[5]).length/a.length*100:null;
+  const scope=[RF.muni!==''?QR.munis[+RF.muni]:'',RF.type!==''?QR.types[+RF.type].toLowerCase()+'s':'',RF.status==='0'?'new contracts':RF.status==='1'?'renewals':''].filter(Boolean).join(', ')||'all of Qatar';
+  $('leaseHead').innerHTML=`<b>${pN}</b>${cOK?` vs <b>${cN}</b>`:''} · ${esc(scope)}: <b>${nf.format(rs.length)} lease contracts</b>${cOK?` (${chg(pct(rs.length,cs.length))})`:''}, median rent <b>${qar(mr(rs))} a month</b>${cOK?` (${chg(pct(mr(rs)||0,mr(cs)))})`:''}.`;
+  $('leaseKpis').innerHTML=kpi([['Lease contracts',nf.format(rs.length),cOK?vsTxt(pct(rs.length,cs.length),nf.format(cs.length)):''],
+    ['Median monthly rent',qar(mr(rs)),cOK?vsTxt(pct(mr(rs)||0,mr(cs)),qar(mr(cs))):''],
+    ['Total monthly rent',qarM(rsum(rs)),cOK?vsTxt(pct(rsum(rs),rsum(cs)),qarM(rsum(cs))):''],
+    ['New contracts',newS(rs)!=null?newS(rs).toFixed(0)+'%':'–',cOK&&newS(cs)!=null?`${(newS(rs)-newS(cs)>0?'+':'')+(newS(rs)-newS(cs)).toFixed(1)} pts vs ${newS(cs).toFixed(0)}%`:'The rest are renewals']]);
+  const gt=groupBy(rs,r=>r[3]),gtc=cs?groupBy(cs,r=>r[3]):new Map();
+  const T=[],tt=[...gt].sort((x,y)=>y[1].length-x[1].length);
+  if(tt[0])T.push(`<b>${esc(QR.types[tt[0][0]])}s</b> are ${(tt[0][1].length/rs.length*100).toFixed(0)}% of contracts, median rent ${qar(mr(tt[0][1]))} a month.`);
+  const ap=rs.filter(r=>QR.types[r[3]]==='Apartment'),vi=rs.filter(r=>QR.types[r[3]]==='Villa');
+  if(ap.length>=5&&vi.length>=5)T.push(`Median rent: apartments ${qar(mr(ap))}, villas ${qar(mr(vi))} a month.`);
+  const tm=[...groupBy(rs,r=>r[1])].sort((x,y)=>y[1].length-x[1].length)[0];if(tm&&RF.muni==='')T.push(`Most contracts: <b>${esc(QR.munis[tm[0]])}</b>, ${(tm[1].length/rs.length*100).toFixed(0)}% of the total.`);
+  const lm=rs.filter(r=>r[6]>0);if(lm.length){const c12=lm.filter(r=>r[6]>=11&&r[6]<=13).length;T.push(`${(c12/lm.length*100).toFixed(0)}% of contracts run about a year; ${(lm.filter(r=>r[6]>=24).length/lm.length*100).toFixed(0)}% run two years or more.`)}
+  if(E.b>=QR.rows[QR.rows.length-1][0]-20)T.push('The period includes the last three weeks, which look low next to earlier months: some contracts may still be registered late, so treat the latest weeks as provisional.');
+  $('leaseTake').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
+  $('qrTypeT').innerHTML=table(cOK?['Unit type','Contracts','Change','Median rent','Change','Share']:['Unit type','Contracts','Median rent','Total monthly rent','Share'],
+    tt.map(([t,x])=>{const y=gtc.get(t)||[];const sh=(x.length/rs.length*100).toFixed(1)+'%';return cOK?[esc(QR.types[t]),nf.format(x.length),chg(pct(x.length,y.length)),qar(mr(x)),y.length?chg(pct(mr(x),mr(y))):'–',sh]:[esc(QR.types[t]),nf.format(x.length),qar(mr(x)),qarM(rsum(x)),sh]}),cOK?[1,2,3,4,5]:[1,2,3,4],
+    cOK?['Total',nf.format(rs.length),chg(pct(rs.length,cs.length)),qar(mr(rs)),chg(pct(mr(rs)||0,mr(cs))),'100%']:['Total',nf.format(rs.length),qar(mr(rs)),qarM(rsum(rs)),'100%']);
+  // weekly: new vs renewal
+  const wk=new Map();for(let w=sunday(E.a);w<=E.b;w+=7)wk.set(w,[[],[]]);rs.forEach(r=>{const w=sunday(r[0]);if(wk.has(w))wk.get(w)[r[5]].push(r)});const weeks=[...wk.keys()],surf=css('--surface');
+  const ds=[['New contracts',0,C[0]],['Renewals',1,C[2]]].map(([l,k,c])=>({label:l,data:weeks.map(w=>wk.get(w)[k].length),backgroundColor:c,borderColor:surf,borderWidth:{top:2},borderRadius:4,borderSkipped:'start',stack:'s',maxBarThickness:64}));
+  $('qrWkLegend').innerHTML=ds.map(d=>`<span><i style="background:${d.backgroundColor}"></i>${d.label}</span>`).join('');
+  const o=opts(false);o.scales.x.stacked=o.scales.y.stacked=true;o.scales.y.ticks.callback=v=>nf.format(v);
+  o.plugins.tooltip.callbacks={title:i=>{const w=weeks[i[0].dataIndex];return 'Week of '+fmtR(Math.max(w,E.a),Math.min(w+6,E.b))},label:c=>` ${c.dataset.label}: ${nf.format(c.raw)}`,
+    footer:i=>{const w=weeks[i[0].dataIndex],a=wk.get(w)[0].concat(wk.get(w)[1]);return a.length?`Total: ${nf.format(a.length)} · median rent ${qar(mr(a))}`:''}};
+  mk('cLease',{type:'bar',data:{labels:weeks.map(wkLabel),datasets:ds},options:o});
+  $('tLease').innerHTML=table(['Week of','New','Renewals','Total','Median rent','Total monthly rent'],weeks.map(w=>{const [n,rn]=wk.get(w),a=n.concat(rn);return[fmtR(Math.max(w,E.a),Math.min(w+6,E.b)),nf.format(n.length),nf.format(rn.length),nf.format(a.length),qar(mr(a)),qarM(rsum(a))]}),[1,2,3,4,5]);
+  // apartments by bedrooms
+  const ab=r=>r[2]===0?'Not given':r[2]>=5?'5+ bedrooms':r[2]+' bedroom'+(r[2]>1?'s':''),order=['1 bedroom','2 bedrooms','3 bedrooms','4 bedrooms','5+ bedrooms','Not given'];
+  const apC=cs?cs.filter(r=>QR.types[r[3]]==='Apartment'):[],ga=groupBy(ap,ab),gac=groupBy(apC,ab);
+  $('qrRoomsT').innerHTML=ap.length?table(cOK?['Bedrooms','Contracts','Median rent','Change']:['Bedrooms','Contracts','Median rent','Middle half'],
+    order.filter(k=>ga.has(k)).map(k=>{const x=ga.get(k),y=gac.get(k)||[];const s=x.map(r=>r[4]).sort((p,q)=>p-q);
+      return cOK?[k,nf.format(x.length),qar(mr(x)),y.length>=3?chg(pct(mr(x),mr(y))):'–']:[k,nf.format(x.length),qar(mr(x)),`${qar(s[Math.floor(s.length*.25)])} – ${qar(s[Math.floor(s.length*.75)])}`]}),[1,2,3]):'<p class="muted">No apartment contracts in this selection.</p>';
+  const gm=groupBy(rs,r=>r[1]);
+  $('qrMuniT').innerHTML=table(['Municipality','Contracts','Apartments: median rent','Villas: median rent'],[...gm].sort((x,y)=>y[1].length-x[1].length).map(([m,x])=>{const a=x.filter(r=>QR.types[r[3]]==='Apartment'),v=x.filter(r=>QR.types[r[3]]==='Villa');
+    return[esc(QR.munis[m]),nf.format(x.length),a.length>=3?qar(mr(a)):'–',v.length>=3?qar(mr(v)):'–']}),[1,2,3]);
+  // quarters (whole year, current dimension filters)
+  const all=qrRows(0,99999),HQ=new Map((D.aqarat_quarterly||[]).filter(x=>x.rent&&x.rent.year===2026&&x.rent.quarter).map(x=>[x.rent.quarter,x.rent]));
+  const qOf=r=>new Date(T0+r[0]*DAY).getUTCMonth()/3|0,gq=groupBy(all,qOf),filt=RF.muni!==''||RF.type!==''||RF.status!=='';
+  $('tLeaseQ').innerHTML=table(['Quarter','Contracts','Total monthly rent','Median rent','Aqarat homepage'],[...gq].sort((x,y)=>x[0]-y[0]).map(([q,x])=>{const h=HQ.get(q+1);
+    const last=Math.max(...x.map(r=>r[0])),qEnd=Math.round((Date.UTC(2026,q*3+3,0)-T0)/DAY);
+    return[`Q${q+1} 2026${last<qEnd?' (so far)':''}`,nf.format(x.length),qarM(rsum(x)),qar(mr(x)),h&&!filt?`${nf.format(h.contracts)} · ${qarM(h.value_qar)}`:'–']}),[1,2,3,4]);
+  $('leaseNote').innerHTML=`Source: <a href="${esc(QR.source_url)}" target="_blank" rel="noopener">Aqarat QREP, Rental indicators</a> (“Download full report”), collected ${fmtD(QR.generated.slice(0,10))}; data from the Ministry of Municipality lease register. Rents are monthly, as registered. Contracts are dated by registration date, which can differ from the contract's start date. Unit types and bedrooms are as QREP lists them.`;
+}
+
+/* Aqarat QREP vs MoJ bulletin, week by week (Sunday–Saturday) */
+function renderSrc(){
+  if(!QS)return;const L=lastIdx(),QL=QS.rows[QS.rows.length-1][0],a=AQF.from,b=Math.min(AQF.to,Math.max(QL,L));
+  const weeks=[];for(let w=sunday(a);w<=b;w+=7)weeks.push(w);
+  const qw=groupBy(QS.rows.filter(r=>!r[7]&&r[0]>=a&&r[0]<=b),r=>sunday(r[0])),mw=groupBy(D.rows.filter(r=>r[0]>=a&&r[0]<=b),r=>sunday(r[0]));
+  const R=weeks.map(w=>{const s=Math.max(w,a),e=Math.min(w+6,b);const q=qw.get(w)||[],m=mw.get(w)||[];return{w,s,e,q,m,qHas:s<=QL,mHas:s<=L,mFull:Math.min(w+4,b)<=L}});
+  const both=R.filter(x=>x.qHas&&x.mFull),qv=both.reduce((t,x)=>t+psum(x.q),0),mv=both.reduce((t,x)=>t+sum(x.m),0),qn=both.reduce((t,x)=>t+x.q.length,0),mn=both.reduce((t,x)=>t+x.m.length,0);
+  $('srcKpis').innerHTML=both.length?kpi([[`Aqarat QREP, ${both.length} week${both.length>1?'s':''} both cover`,qarM(qv),nf.format(qn)+' properties'],['MoJ bulletin, same weeks',qarM(mv),nf.format(mn)+' deals'],
+    ['Difference (QREP vs MoJ)',`<span class="flat">${pct(qv,mv)>0?'+':''}${pct(qv,mv).toFixed(1)}%</span>`,`Count: ${pct(qn,mn)>0?'+':''}${pct(qn,mn).toFixed(1)}%`],
+    ['Weeks QREP has and the MoJ bulletin doesn\'t yet',nf.format(R.filter(x=>x.qHas&&!x.mFull).length),`Latest bulletin: ${fmtD(D.last)}`]])
+    :'<p class="muted" style="grid-column:1/-1;margin:0">No full week in this period is covered by both sources yet.</p>';
+  $('srcLegend').innerHTML=`<span><i style="background:${css('--aq')}"></i>Aqarat QREP</span><span><i style="background:${css('--moj')}"></i>MoJ bulletin</span>`;
+  const o=opts(false);o.scales.y.ticks.callback=v=>v>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M';
+  o.plugins.tooltip.callbacks={title:i=>{const x=R[i[0].dataIndex];return fmtR(x.s,x.e)},label:c=>c.raw==null?` ${c.dataset.label}: not available yet`:` ${c.dataset.label}: ${qarM(c.raw)}`,
+    footer:i=>{const x=R[i[0].dataIndex];return x.qHas&&x.mFull?`QREP vs MoJ: ${(p=>(p>0?'+':'')+p.toFixed(1))(pct(psum(x.q),sum(x.m)))}%`:''}};
+  mk('cSrc',{type:'bar',data:{labels:R.map(x=>wkLabel(x.w)),datasets:[
+    {label:'Aqarat QREP',data:R.map(x=>x.qHas?psum(x.q):null),backgroundColor:css('--aq'),borderRadius:4,borderSkipped:'start',barPercentage:.85,categoryPercentage:.7,maxBarThickness:48},
+    {label:'MoJ bulletin',data:R.map(x=>x.mHas?sum(x.m):null),backgroundColor:css('--moj'),borderRadius:4,borderSkipped:'start',barPercentage:.85,categoryPercentage:.7,maxBarThickness:48}]},options:o});
+  $('tSrc').innerHTML=table(['Week','QREP value','QREP properties','MoJ value','MoJ deals','Difference (value)'],R.slice().reverse().map(x=>[fmtR(x.s,x.e),x.qHas?qarM(psum(x.q)):'–',x.qHas?nf.format(x.q.length):'–',
+    x.mFull?qarM(sum(x.m)):x.mHas?qarM(sum(x.m))+' <span class="muted">(part)</span>':'<span class="muted">bulletin not out yet</span>',x.mHas?nf.format(x.m.length):'–',
+    x.qHas&&x.mFull?(p=>`<span class="d flat">${p>0?'+':''}${p.toFixed(1)}%</span>`)(pct(psum(x.q),sum(x.m))):'–']),[1,2,3,4,5]);
+  $('srcNote').innerHTML='QREP weeks run Sunday to Saturday; the MoJ registers sales Sunday to Thursday, so the same week is compared. Small differences come from properties vs deals, and from late registrations.';
+}
 
 /* tabs */
 const TABS=['sales','aqsales','leasing','compare','social'];
@@ -683,7 +721,7 @@ function paintStatic(){
    `Refreshed automatically on Sunday and Wednesday mornings, or with “Get latest data”. Built by the Capstone Content Engine.`;
   showUpdated()}
 async function load(first){const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});const d=await r.json();const changed=!D||d.generated!==D.generated;D=d;
-  if(first){S.groups=new Set(D.groups.map((_,i)=>i));paintStatic();aqQuick('4');setQuick('month')}else if(changed){paintStatic();syncInputs();render()}return changed}
+  if(first){S.groups=new Set(D.groups.map((_,i)=>i));paintStatic();setQuick('month');aqInit()}else if(changed){paintStatic();syncInputs();render()}return changed}
 $('refresh').addEventListener('click',async()=>{
   window.open(`https://github.com/${REPO}/actions/workflows/${WORKFLOW}`,'_blank','noopener');
   toast('On GitHub, press “Run workflow”. This page updates by itself when the new data is published (about 2–4 minutes).',7000);

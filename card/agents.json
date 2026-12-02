@@ -1735,6 +1735,24 @@
       "languages_ar": [],
       "socials": {},
       "light_bg": true
+    },
+    {
+      "slug": "humaid-abdurahamani",
+      "name": "Humaid Abdurahamani",
+      "name_ar": "",
+      "title": "Leasing Consultant",
+      "title_ar": "",
+      "department": "Leasing",
+      "phone": "+97471573111",
+      "whatsapp": "",
+      "email": "humaid@capstoneproperty.com",
+      "photo": "humaid-abdurahamani.png",
+      "photo_pos": "50% 0%",
+      "light_bg": true,
+      "license": "",
+      "languages": [],
+      "languages_ar": [],
+      "socials": {}
     }
   ]
 }
