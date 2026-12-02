@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A-Frame Premium</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-Regular.ttf);font-weight:400}
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-Light.ttf);font-weight:300}
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-Italic.ttf);font-style:italic;font-weight:400}
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-LightItalic.ttf);font-style:italic;font-weight:300}
+@font-face{font-family:"PN";src:url(fonts/ProximaNova-Light.otf);font-weight:300}
+@font-face{font-family:"PN";src:url(fonts/ProximaNova-Regular.otf);font-weight:400}
+@font-face{font-family:"PN";src:url(fonts/ProximaNova-Semibold.otf);font-weight:600}
+@font-face{font-family:"TJ";src:url(fonts/Tajawal-Light.ttf);font-weight:300}
+@font-face{font-family:"TJ";src:url(fonts/Tajawal-Medium.ttf);font-weight:500}
+@font-face{font-family:"TJ";src:url(fonts/Tajawal-Bold.ttf);font-weight:700}
+
+/* True A1: 594 × 841 mm */
+@page{size:594mm 841mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#15181c}
+
+/* ---------- themes ---------- */
+.sign{
+  --bg-top:#08324a; --bg-mid:#012a3e; --bg-bot:#001b29;
+  --ink:#ffffff; --ink-2:#C0C2CB; --metal-line:rgba(214,186,124,.75); --metal-line-2:rgba(214,186,124,.32);
+  --cta-ink:#00283a; --plate:#00202f;
+}
+.sign.ivory{
+  --bg-top:#F7F4EE; --bg-mid:#F2EEE6; --bg-bot:#EAE4D9;
+  --ink:#003850; --ink-2:#5b6b74; --metal-line:rgba(160,124,62,.8); --metal-line-2:rgba(160,124,62,.35);
+  --cta-ink:#00283a; --plate:#003850;
+}
+
+.sign{
+  position:relative;width:594mm;height:841mm;overflow:hidden;color:var(--ink);
+  background:
+    radial-gradient(60% 30% at 50% 22%, rgba(255,255,255,.06), rgba(255,255,255,0) 70%),
+    linear-gradient(180deg,var(--bg-top) 0%,var(--bg-mid) 45%,var(--bg-bot) 100%);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+  font-feature-settings:"kern","liga";
+}
+.ivory .foiltxt{fill:url(#foilDark)}
+.ivory .q-ar{font-weight:500}
+.abs{position:absolute;left:0;top:0;width:594mm;height:841mm}
+
+/* ---------- logo ---------- */
+.logo{position:absolute;left:50%;top:58mm;width:150mm;transform:translateX(-50%)}
+.logo img{display:block;width:100%}
+.logo .navy{display:none}
+.ivory .logo .white{display:none}.ivory .logo .navy{display:block}
+
+/* ---------- headline ---------- */
+.q{position:absolute;left:0;right:0;top:128mm;text-align:center;font:400 27mm/1 "PF";letter-spacing:.004em}
+.q-ar{position:absolute;left:0;right:0;top:280mm;text-align:center;direction:rtl;font:300 13.5mm/1 "TJ";color:var(--ink-2);letter-spacing:0}
+
+/* ---------- services ---------- */
+.svc{position:absolute;left:0;right:0;top:722mm;text-align:center;font:600 7.4mm/1 "PN";letter-spacing:.52em;padding-left:.52em;text-transform:uppercase}
+.svc-ar{position:absolute;left:0;right:0;top:735mm;text-align:center;direction:rtl;font:500 9.6mm/1.2 "TJ";color:var(--ink-2)}
+
+.foot{position:absolute;left:0;right:0;bottom:30mm;display:flex;justify-content:space-between;padding:0 40mm;
+  font:600 5.2mm/1 "PN";letter-spacing:.42em;text-transform:uppercase;color:var(--ink-2)}
+.foot .ar{font:500 6.4mm/1 "TJ";letter-spacing:0}
+
+@media screen{body{display:flex;justify-content:center;padding:24px}.sign{box-shadow:0 30px 80px rgba(0,0,0,.5);transform-origin:top center}}
+@media print{body{padding:0}}
+</style>
+</head>
+<body>
+<div class="sign" id="sign">
+  <!-- Everything decorative and metallic is SVG so it exports as clean vector to PDF. Units = mm. -->
+  <svg class="abs" viewBox="0 0 594 841" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8E6C33"/>
+        <stop offset=".22" stop-color="#D8BC7C"/>
+        <stop offset=".42" stop-color="#F7E8BB"/>
+        <stop offset=".58" stop-color="#CDA862"/>
+        <stop offset=".8" stop-color="#9C783B"/>
+        <stop offset="1" stop-color="#E4CC91"/>
+      </linearGradient>
+      <linearGradient id="foilDark" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#6E5022"/>
+        <stop offset=".25" stop-color="#B08E4E"/>
+        <stop offset=".44" stop-color="#D9BF82"/>
+        <stop offset=".6" stop-color="#A7803F"/>
+        <stop offset=".82" stop-color="#7A5A28"/>
+        <stop offset="1" stop-color="#B99858"/>
+      </linearGradient>
+      <linearGradient id="foilH" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#9C783B"/>
+        <stop offset=".3" stop-color="#E9D39C"/>
+        <stop offset=".5" stop-color="#F7E8BB"/>
+        <stop offset=".72" stop-color="#C79F58"/>
+        <stop offset="1" stop-color="#A8843F"/>
+      </linearGradient>
+      <linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="#D3B574" stop-opacity="0"/><stop offset="1" stop-color="#D3B574"/></linearGradient>
+      <linearGradient id="fadeR" x1="1" x2="0"><stop offset="0" stop-color="#D3B574" stop-opacity="0"/><stop offset="1" stop-color="#D3B574"/></linearGradient>
+      <!-- arch window: 312 wide, springs at y=430, crown at y=274, base y=690 -->
+      <clipPath id="arch"><path d="M141 690 V480 A156 156 0 0 1 453 480 V690 Z"/></clipPath>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#062c42" stop-opacity=".95"/>
+        <stop offset=".22" stop-color="#0d3f5c" stop-opacity=".55"/>
+        <stop offset=".45" stop-color="#0d3f5c" stop-opacity="0"/>
+        <stop offset=".85" stop-color="#001b29" stop-opacity="0"/>
+        <stop offset="1" stop-color="#001b29" stop-opacity=".45"/>
+      </linearGradient>
+    </defs>
+
+    <!-- double frame -->
+    <rect x="18" y="18" width="558" height="805" fill="none" stroke="var(--metal-line)" stroke-width=".55"/>
+    <rect x="22.5" y="22.5" width="549" height="796" fill="none" stroke="var(--metal-line-2)" stroke-width=".25"/>
+    <g fill="url(#foil)">
+      <rect x="15.6" y="15.6" width="4.8" height="4.8" transform="rotate(45 18 18)"/>
+      <rect x="573.6" y="15.6" width="4.8" height="4.8" transform="rotate(45 576 18)"/>
+      <rect x="15.6" y="820.6" width="4.8" height="4.8" transform="rotate(45 18 823)"/>
+      <rect x="573.6" y="820.6" width="4.8" height="4.8" transform="rotate(45 576 823)"/>
+    </g>
+
+    <!-- hairline under logo -->
+    <line x1="257" y1="112" x2="337" y2="112" stroke="url(#foilH)" stroke-width=".5"/>
+
+    <!-- LET'S TALK in gold foil -->
+    <text x="297" y="250" text-anchor="middle" font-family="PF" font-style="italic" font-weight="400" font-size="98" class="foiltxt" fill="url(#foil)" letter-spacing="-1">Let’s talk.</text>
+
+    <!-- arch photograph -->
+    <g clip-path="url(#arch)">
+      <image href="photo.jpg" x="141" y="324" width="312" height="366" preserveAspectRatio="xMidYMid slice"/>
+      <rect x="141" y="324" width="312" height="366" fill="url(#sky)"/>
+    </g>
+    <!-- arch outlines -->
+    <path d="M141 690 V480 A156 156 0 0 1 453 480 V690" fill="none" stroke="url(#foil)" stroke-width=".9"/>
+    <path d="M132 699 V480 A165 165 0 0 1 462 480 V699" fill="none" stroke="var(--metal-line-2)" stroke-width=".35"/>
+    <!-- arch keystone -->
+    <rect x="294.2" y="308.2" width="5.6" height="5.6" transform="rotate(45 297 311)" fill="url(#foil)"/>
+
+    <!-- base rule beneath arch -->
+    <line x1="112" y1="699" x2="482" y2="699" stroke="var(--metal-line)" stroke-width=".5"/>
+
+    <!-- CTA plate -->
+    <g transform="translate(297 776)">
+      <rect x="-150" y="-17" width="300" height="34" fill="url(#foilH)"/>
+      <rect x="-153.5" y="-20.5" width="307" height="41" fill="none" stroke="var(--metal-line)" stroke-width=".35"/>
+      <text x="-74" y="4.4" text-anchor="middle" font-family="PN" font-weight="600" font-size="11.6" letter-spacing="2.6" fill="var(--cta-ink)">WE’RE OPEN</text>
+      <line x1="0" y1="-8" x2="0" y2="8" stroke="var(--cta-ink)" stroke-opacity=".45" stroke-width=".4"/>
+      <text x="74" y="4.6" text-anchor="middle" font-family="TJ" font-weight="700" font-size="14" fill="var(--cta-ink)" direction="rtl">أبوابنا مفتوحة</text>
+    </g>
+
+    <!-- small rules either side of the arabic line -->
+    <line x1="150" y1="287" x2="200" y2="287" stroke="url(#fadeL)" stroke-width=".4"/>
+    <line x1="394" y1="287" x2="444" y2="287" stroke="url(#fadeR)" stroke-width=".4"/>
+  </svg>
+
+  <div class="logo"><img class="white" src="logo-white.svg" alt="Capstone Property"><img class="navy" src="logo-navy.svg" alt=""></div>
+
+  <div class="q">Buying? Selling? Renting?</div>
+  <div class="q-ar">شراء؟ بيع؟ إيجار؟ لنتحدّث</div>
+
+  <div class="svc">Buy · Sell · Rent · Invest</div>
+  <div class="svc-ar">شراء · بيع · إيجار · استثمار</div>
+
+  <div class="foot"><span>The Pearl · Doha</span><span>capstoneproperty.com</span><span class="ar">اللؤلؤة · الدوحة</span></div>
+</div>
+<script>
+if(location.hash==='#ivory')document.getElementById('sign').classList.add('ivory');
+(function(){
+  if(matchMedia('print').matches||navigator.webdriver)return;
+  const s=document.getElementById('sign'),mm=96/25.4,w=594*mm,h=841*mm;
+  function fit(){const k=Math.min((innerWidth-48)/w,(innerHeight-48)/h,1);s.style.transform='scale('+k+')';document.body.style.height=(h*k+48)+'px'}
+  addEventListener('resize',fit);fit();
+})();
+</script>
+</body>
+</html>
