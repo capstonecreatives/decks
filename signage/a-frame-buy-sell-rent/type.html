@@ -61,8 +61,35 @@ html,body{background:#111417}
   <div class="a cta">We’re Open</div>
 </div>
 <script>
+/* Print build: open with #bleed=3 (bleed only) or #bleed=3&slug=15 (bleed + crop marks).
+   Trim size stays 594 × 841 mm; artwork is shifted by the bleed, background and watermark run into it. */
 (function(){
-  if(matchMedia('print').matches||navigator.webdriver)return;
+  const q=new URLSearchParams(location.hash.slice(1)), b=+q.get('bleed')||0, sl=+q.get('slug')||0;
+  if(!b&&!sl)return;
+  const sign=document.getElementById('sign'), art=document.createElement('div');
+  art.style.cssText=`position:absolute;left:${b}mm;top:${b}mm;width:594mm;height:841mm`;
+  while(sign.firstChild)art.appendChild(sign.firstChild);
+  sign.appendChild(art);
+  sign.style.width=(594+2*b)+'mm'; sign.style.height=(841+2*b)+'mm';
+  const W=594+2*b+2*sl, H=841+2*b+2*sl, st=document.createElement('style');
+  st.textContent=`@page{size:${W}mm ${H}mm;margin:0}html,body{background:#fff!important;padding:0!important;display:block!important}`;
+  document.head.appendChild(st);
+  if(sl){
+    const page=document.createElement('div');
+    page.style.cssText=`position:relative;width:${W}mm;height:${H}mm;background:#fff`;
+    sign.parentNode.insertBefore(page,sign); page.appendChild(sign);
+    sign.style.position='absolute'; sign.style.left=sl+'mm'; sign.style.top=sl+'mm';
+    const x0=sl+b, y0=sl+b, x1=x0+594, y1=y0+841, gap=b+2, len=sl-gap-1;
+    const L=(x1_,y1_,x2_,y2_)=>`<line x1="${x1_}" y1="${y1_}" x2="${x2_}" y2="${y2_}"/>`;
+    let m='';
+    for(const x of [x0,x1]){ m+=L(x,y0-gap,x,y0-gap-len)+L(x,y1+gap,x,y1+gap+len); }
+    for(const y of [y0,y1]){ m+=L(x0-gap,y,x0-gap-len,y)+L(x1+gap,y,x1+gap+len,y); }
+    page.insertAdjacentHTML('beforeend',`<svg style="position:absolute;inset:0" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><g stroke="#000" stroke-width=".25">${m}</g>
+      <text x="${x0}" y="${sl*0.45}" font-family="PN" font-size="3" fill="#000">Capstone Property — A-Frame signboard · Trim 594 × 841 mm (A1) · Bleed ${b} mm · Crop marks at trim</text></svg>`);
+  }
+})();
+(function(){
+  if(matchMedia('print').matches||navigator.webdriver||location.hash)return;
   const s=document.getElementById('sign'),mm=96/25.4,w=594*mm,h=841*mm;
   function fit(){const k=Math.min((innerWidth-48)/w,(innerHeight-48)/h,1);s.style.transform='scale('+k+')';document.body.style.height=(h*k+48)+'px'}
   addEventListener('resize',fit);fit();
