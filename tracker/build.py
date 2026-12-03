@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Feed a Salesforce "All Listings for Listing Dashboard" export into the tracker.
 
-Usage:  python3 tracker/build.py path/to/All_Listings_...xlsx --passcode <this week's passcode>
-        python3 tracker/build.py --passcode <new passcode>      (rotate only, re-uses current data)
+Usage:  python3 tracker/build.py path/to/All_Listings_...xlsx
+Viewers no longer type a passcode: the WhatsApp sign-in lets them in and the page
+opens the feed with the site key in tracker/index.html (SITE_KEY).
 
 The listings are gzipped and encrypted (AES-256-GCM, key from PBKDF2-SHA256)
 into tracker/listings.enc, so the data is unreadable without the passcode.
@@ -18,9 +19,11 @@ from cryptography.hazmat.primitives import hashes
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser()
 ap.add_argument("export", nargs="?")
-ap.add_argument("--passcode", required=True)
+ap.add_argument("--passcode", default=None, help="normally left out: the site key from tracker/index.html is used")
 ap.add_argument("--depts", help="Salesforce Project Name / Department report (.xls/.xlsx) to tag listings with")
 args = ap.parse_args()
+if not args.passcode:
+    args.passcode = re.search(r'const SITE_KEY="([^"]+)"', (pathlib.Path(__file__).resolve().parent / "index.html").read_text()).group(1)
 ITER = 310000
 enc_path = ROOT / "tracker/listings.enc"
 plain_cache = pathlib.Path(os.environ.get("TRACKER_CACHE", "/tmp/tracker-listings.json"))
