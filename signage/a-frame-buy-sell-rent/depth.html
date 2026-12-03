@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A-Frame Blue Hour</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-Regular.ttf);font-weight:400}
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-Light.ttf);font-weight:300}
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-Italic.ttf);font-style:italic;font-weight:400}
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-LightItalic.ttf);font-style:italic;font-weight:300}
+@font-face{font-family:"PN";src:url(fonts/ProximaNova-Light.otf);font-weight:300}
+@font-face{font-family:"PN";src:url(fonts/ProximaNova-Regular.otf);font-weight:400}
+@font-face{font-family:"PN";src:url(fonts/ProximaNova-Semibold.otf);font-weight:600}
+@font-face{font-family:"TJ";src:url(fonts/Tajawal-Light.ttf);font-weight:300}
+@font-face{font-family:"TJ";src:url(fonts/Tajawal-Medium.ttf);font-weight:500}
+@font-face{font-family:"TJ";src:url(fonts/Tajawal-Bold.ttf);font-weight:700}
+
+@page{size:594mm 841mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#111417}
+:root{--gold:#D6BC82;--silver:#C9CCD4}
+.sign{position:relative;width:594mm;height:841mm;overflow:hidden;color:#fff;
+  background:linear-gradient(180deg,#00121b 0%,#00182a 22%,#001f31 42%,#001f31 100%);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;font-feature-settings:"kern","liga"}
+.a{position:absolute}
+
+/* photographic layers share one box */
+.ph{position:absolute;left:var(--px);top:var(--py);width:var(--pw);display:block}
+.sign{--pw:713mm;--px:-59.5mm;--py:361mm}
+
+/* soft atmospheric stars / haze in upper sky */
+.haze{left:0;top:0;width:100%;height:362mm;
+  background:radial-gradient(55% 40% at 50% 100%,rgba(60,110,150,.22),rgba(60,110,150,0) 70%)}
+
+.bottomfade{left:0;right:0;bottom:0;height:250mm;
+  background:linear-gradient(180deg,rgba(0,22,33,0) 0%,rgba(0,22,33,.45) 38%,rgba(0,22,33,.85) 72%,#00161f 100%)}
+
+/* ---------- top ---------- */
+.meta{top:34mm;left:36mm;right:36mm;display:flex;justify-content:space-between;align-items:center;
+  font:600 5.4mm/1 "PN";letter-spacing:.46em;text-transform:uppercase;color:var(--silver)}
+.meta .ar{font:500 6.8mm/1 "TJ";letter-spacing:0}
+.logo{left:50%;top:62mm;width:150mm;transform:translateX(-50%)}
+.logo img{width:100%;display:block}
+
+.q{left:0;right:0;top:160mm;text-align:center;font:400 30mm/1 "PF";letter-spacing:.005em}
+.q-ar{left:0;right:0;top:203mm;text-align:center;direction:rtl;font:500 14mm/1 "TJ";color:var(--silver)}
+.rule{left:50%;top:242mm;transform:translateX(-50%);display:flex;align-items:center;gap:4.5mm}
+.rule span{width:38mm;height:.4mm;background:linear-gradient(90deg,rgba(214,188,130,0),var(--gold))}
+.rule span:last-child{transform:scaleX(-1)}
+.rule i{width:3.2mm;height:3.2mm;background:var(--gold);transform:rotate(45deg)}
+
+/* ---------- hero type (sits between sky and towers) ---------- */
+.hero{left:0;right:0;top:284mm;text-align:center;white-space:nowrap;
+  font:300 150mm/1 "PF";font-style:italic;letter-spacing:-.02em;
+  color:#fff;text-shadow:0 2mm 10mm rgba(0,0,0,.25)}
+
+/* ---------- bottom ---------- */
+.cta{left:50%;top:688mm;transform:translateX(-50%);display:flex;align-items:stretch;
+  border:.5mm solid rgba(214,188,130,.9);background:rgba(0,26,38,.55)}
+.cta::before{content:"";position:absolute;inset:-2.4mm;border:.25mm solid rgba(214,188,130,.45)}
+.cta .en{font:600 12.4mm/1 "PN";letter-spacing:.24em;padding:10mm 14mm 10mm calc(14mm + .24em);text-transform:uppercase}
+.cta .sep{width:.4mm;margin:8mm 0;background:rgba(214,188,130,.8)}
+.cta .ar{font:700 14.6mm/1 "TJ";padding:8.6mm 14mm 11mm;direction:rtl}
+
+.svc{left:0;right:0;top:748mm;text-align:center;font:600 7mm/1 "PN";letter-spacing:.55em;padding-left:.55em;text-transform:uppercase}
+.svc b{color:var(--gold);font-weight:400;margin:0 .15em}
+.svc-ar{left:0;right:0;top:761mm;text-align:center;direction:rtl;font:500 9.4mm/1.2 "TJ";color:var(--silver)}
+.svc-ar b{color:var(--gold);font-weight:300;margin:0 .35em}
+.web{left:0;right:0;bottom:22mm;text-align:center;font:600 5.2mm/1 "PN";letter-spacing:.5em;padding-left:.5em;text-transform:uppercase;color:var(--silver)}
+
+.frame{inset:16mm;border:.35mm solid rgba(214,188,130,.55);pointer-events:none}
+
+@media screen{body{display:flex;justify-content:center;padding:24px}.sign{box-shadow:0 30px 80px rgba(0,0,0,.5);transform-origin:top center}}
+@media print{body{padding:0}}
+</style>
+</head>
+<body>
+<div class="sign" id="sign">
+  <img class="ph" src="plate.jpg" alt="">
+  <div class="a hero">Let’s talk.</div>
+  <img class="ph" src="towers.png" alt="">
+  <div class="a bottomfade"></div>
+  <div class="a frame"></div>
+
+  <div class="a meta"><span>The Pearl · Doha</span><span class="ar">اللؤلؤة · الدوحة</span></div>
+  <div class="a logo"><img src="logo-white.svg" alt="Capstone Property"></div>
+  <div class="a q">Buying? Selling? Renting?</div>
+  <div class="a q-ar">شراء؟ بيع؟ إيجار؟ لنتحدّث</div>
+  <div class="a rule"><span></span><i></i><span></span></div>
+
+  <div class="a cta"><span class="en">We’re Open</span><span class="sep"></span><span class="ar">أبوابنا مفتوحة</span></div>
+  <div class="a svc">Buy<b>·</b>Sell<b>·</b>Rent<b>·</b>Invest</div>
+  <div class="a svc-ar">شراء<b>·</b>بيع<b>·</b>إيجار<b>·</b>استثمار</div>
+  <div class="a web">capstoneproperty.com</div>
+</div>
+<script>
+(function(){
+  if(matchMedia('print').matches||navigator.webdriver)return;
+  const s=document.getElementById('sign'),mm=96/25.4,w=594*mm,h=841*mm;
+  function fit(){const k=Math.min((innerWidth-48)/w,(innerHeight-48)/h,1);s.style.transform='scale('+k+')';document.body.style.height=(h*k+48)+'px'}
+  addEventListener('resize',fit);fit();
+})();
+</script>
+</body>
+</html>
