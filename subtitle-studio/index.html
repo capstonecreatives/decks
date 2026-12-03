@@ -125,7 +125,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--ink);margin-bottom:8p
       <summary>API keys</summary>
       <label class="f">ElevenLabs key (speech to text)<input type="password" id="elKey" autocomplete="off" placeholder="Required"></label>
       <label class="f">Anthropic key (phrasing + translation)<input type="password" id="anKey" autocomplete="off" placeholder="Optional"></label>
-      <p style="margin:0 0 8px">Keys are saved in this browser only. Without an Anthropic key the app groups words by pauses and cannot translate.</p>
+      <p id="keysNote" style="margin:0 0 8px">Keys are saved in this browser only. The Anthropic key is what translates Arabic speech into English captions (and English into Arabic); without it the app groups words by pauses in the spoken language.</p>
     </details>
   </fieldset>
   <fieldset>
@@ -169,7 +169,10 @@ const COUNT_SCALE = 2.4;                        // the "70" moment: much bigger,
 const REVEAL = 0.24, FADE = 0.24;               // smooth word build / phrase fade (no zooms)
 const CLAUDE_MODEL = 'claude-opus-5-5';
 const SDK_URL = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.10.0/+esm';
-const MUX_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/+esm';
+const MB_URL = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.2/+esm';   // reads the video's audio, writes the MP4
+/* Team service: a Google Apps Script (subtitle-studio/team-service.gs) that holds the ElevenLabs and Anthropic keys,
+   so signed-in teammates never need their own. Paste its web-app URL here after deploying it. */
+const TEAM_SERVICE = '';
 const MP_VER = '0.10.14';
 const MP_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/+esm`;
 const MP_MODEL = 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite';
@@ -186,7 +189,16 @@ const S = { file: null, url: '', dur: 0, fps: 30, vw: 0, vh: 0, words: null, src
 const store = (() => { try { return JSON.parse(localStorage.getItem('cp-subtitle-studio') || '{}'); } catch (e) { return {}; } })();
 const save = () => { try { localStorage.setItem('cp-subtitle-studio', JSON.stringify(store)); } catch (e) {} };
 $('elKey').value = store.el || ''; $('anKey').value = store.an || '';
-if (!store.el) $('keys').open = true;
+const teamToken = () => { try { return (JSON.parse(localStorage.getItem('cl-session-v2') || 'null') || {}).token || ''; } catch (e) { return ''; } };
+const team = () => !!(TEAM_SERVICE && teamToken());
+async function teamCall(body) {
+  const r = await fetch(TEAM_SERVICE, { method: 'POST', body: JSON.stringify({ ...body, token: teamToken() }) });
+  let j; try { j = await r.json(); } catch (e) { throw new Error('The team service did not answer (' + r.status + ')'); }
+  if (!j.ok) throw new Error(j.error || 'Team service error');
+  return j;
+}
+if (team()) $('keysNote').textContent = 'Team keys are connected: nothing to set up. A personal key entered here is used instead of the team one.';
+else if (!store.el) $('keys').open = true;
 $('elKey').onchange = () => { store.el = $('elKey').value.trim(); save(); };
 $('anKey').onchange = () => { store.an = $('anKey').value.trim(); save(); };
 for (const id of ['optDiff', 'optHero', 'optBehind']) { if (id in store) $(id).checked = store[id]; $(id).onchange = () => { store[id] = $(id).checked; save(); if (id !== 'optDiff') needMatte(); draw(); }; }
@@ -250,9 +262,34 @@ function seekTo(t) {
 }
 
 /* ---------- 1. speech to text (ElevenLabs Scribe, word timings) ---------- */
-async function decodeAudio(file) {
-  const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
-  try { return await ac.decodeAudioData(await file.arrayBuffer()); } finally { ac.close(); }
+let MB = null;
+const mb = async () => MB || (MB = await import(MB_URL));
+async function openMedia() {
+  const { Input, BlobSource, ALL_FORMATS } = await mb();
+  const input = new Input({ source: new BlobSource(S.file), formats: ALL_FORMATS });
+  const audio = await input.getPrimaryAudioTrack();
+  const video = await input.getPrimaryVideoTrack();
+  const v0 = video ? await video.getFirstTimestamp() : 0;          // the preview's time 0 is the first video frame
+  return { input, audio, v0 };
+}
+// Whole audio track as one AudioBuffer (any codec the file uses: AAC, camera PCM, MP3, Opus…)
+async function readAudio() {
+  const { AudioSampleSink } = await mb();
+  const { input, audio, v0 } = await openMedia();
+  try {
+    if (!audio) throw new Error('This video has no audio track.');
+    if (!(await audio.canDecode())) throw new Error(`This browser cannot read the audio (${await audio.getCodec()}).`);
+    const rate = await audio.getSampleRate(), ch = Math.min(2, await audio.getNumberOfChannels());
+    const parts = []; let n = 0;
+    for await (const smp of new AudioSampleSink(audio).samples(v0)) {
+      const ab = smp.toAudioBuffer(); smp.close();
+      parts.push([...Array(ch)].map((_, c) => ab.getChannelData(Math.min(c, ab.numberOfChannels - 1)).slice()));
+      n += ab.length;
+    }
+    const out = new AudioBuffer({ length: Math.max(1, n), numberOfChannels: ch, sampleRate: rate });
+    for (let c = 0; c < ch; c++) { const d = out.getChannelData(c); let o = 0; for (const p of parts) { d.set(p[c], o); o += p[c].length; } }
+    return out;
+  } finally { input.dispose(); }
 }
 async function wav16k(ab) {
   const n = Math.ceil(ab.duration * 16000), oc = new OfflineAudioContext(1, n, 16000);
@@ -268,18 +305,22 @@ async function wav16k(ab) {
 }
 async function transcribe() {
   const key = $('elKey').value.trim();
-  if (!key) { $('keys').open = true; throw new Error('Add your ElevenLabs key under API keys.'); }
+  if (!key && !team()) { $('keys').open = true; throw new Error('Add your ElevenLabs key under API keys.'); }
   status('st1', 'Reading the audio…'); bar('bar1', 0.1);
-  let upload = S.file, name = S.file.name;
-  try { S.audio = await decodeAudio(S.file); upload = await wav16k(S.audio); name = 'audio.wav'; }
-  catch (e) { S.audio = null; console.warn('audio decode failed, sending the video file', e); }
+  const wav = await wav16k(await readAudio());
   status('st1', 'Listening (ElevenLabs Scribe)…'); bar('bar1', 0.3);
-  const fd = new FormData();
-  fd.append('model_id', 'scribe_v1'); fd.append('timestamps_granularity', 'word'); fd.append('tag_audio_events', 'false');
-  fd.append('file', upload, name);
-  const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': key }, body: fd });
-  if (!r.ok) { const t = await r.text(); throw new Error(`ElevenLabs ${r.status}: ${t.slice(0, 200)}`); }
-  const j = await r.json();
+  let j;
+  if (key) {
+    const fd = new FormData();
+    fd.append('model_id', 'scribe_v1'); fd.append('timestamps_granularity', 'word'); fd.append('tag_audio_events', 'false');
+    fd.append('file', wav, 'audio.wav');
+    const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': key }, body: fd });
+    if (!r.ok) { const t = await r.text(); throw new Error(`ElevenLabs ${r.status}: ${t.slice(0, 200)}`); }
+    j = await r.json();
+  } else {
+    const b64 = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = no; fr.readAsDataURL(wav); });
+    j = await teamCall({ action: 'transcribe', audio: b64 });
+  }
   S.srcLang = (j.language_code || '').slice(0, 2).toLowerCase();
   S.words = (j.words || []).filter(w => w.type === 'word' && String(w.text).trim())
     .map(w => ({ w: String(w.text).trim(), t: +w.start, e: +w.end }));
@@ -355,20 +396,28 @@ ${translate
 ${target === 'ar' ? '- Arabic: words in logical (reading) order. Use the dialect the speaker uses when not translating; when translating, use clear Modern Standard Arabic that sounds natural in the Gulf.' : '- English: sentence case, no trailing full stops.'}`;
 }
 async function claudePhrases(words, target, source) {
-  const { default: Anthropic } = await import(SDK_URL);
-  const client = new Anthropic({ apiKey: $('anKey').value.trim(), dangerouslyAllowBrowser: true });
   const listing = words.map((w, i) => `${i}\t${w.t.toFixed(2)}\t${w.w}`).join('\n');
-  const stream = client.beta.messages.stream({
-    model: CLAUDE_MODEL, max_tokens: 16000,
-    betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-    output_config: { format: { type: 'json_schema', schema: SCHEMA } },
-    system: systemPrompt(target, source),
-    messages: [{ role: 'user', content: `Caption language: ${target}. Spoken language: ${source || 'auto'}.\nTranscript (index, start seconds, word):\n${listing}` }],
-  });
-  const msg = await stream.finalMessage();
-  if (msg.stop_reason === 'refusal') throw new Error('Claude declined this transcript');
-  if (msg.stop_reason === 'max_tokens') throw new Error('Claude ran out of room on this transcript');
-  const text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  const system = systemPrompt(target, source);
+  const user = `Caption language: ${target}. Spoken language: ${source || 'auto'}.\nTranscript (index, start seconds, word):\n${listing}`;
+  const anKey = $('anKey').value.trim();
+  let stop, text;
+  if (anKey) {
+    const { default: Anthropic } = await import(SDK_URL);
+    const client = new Anthropic({ apiKey: anKey, dangerouslyAllowBrowser: true });
+    const stream = client.beta.messages.stream({
+      model: CLAUDE_MODEL, max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
+      system, messages: [{ role: 'user', content: user }],
+    });
+    const msg = await stream.finalMessage();
+    stop = msg.stop_reason; text = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
+  } else {
+    const r = await teamCall({ action: 'phrase', system, user, schema: SCHEMA });
+    stop = r.stop_reason; text = r.text;
+  }
+  if (stop === 'refusal') throw new Error('Claude declined this transcript');
+  if (stop === 'max_tokens') throw new Error('Claude ran out of room on this transcript');
   const out = JSON.parse(text).phrases;
   const N = words.length;
   const phrases = [];
@@ -387,7 +436,7 @@ async function claudePhrases(words, target, source) {
 async function buildPhrases() {
   S.busy = true; $('detect').disabled = true;
   try {
-    const anKey = $('anKey').value.trim();
+    const anKey = $('anKey').value.trim() || team();
     const needTranslate = S.srcLang && S.srcLang !== S.capLang;
     if (anKey) {
       status('st1', needTranslate ? `Phrasing and translating to ${S.capLang === 'ar' ? 'Arabic' : 'English'} (Claude)…` : 'Choosing phrases and key words (Claude)…');
@@ -397,7 +446,7 @@ async function buildPhrases() {
     } else {
       S.phrases = rulePhrases(S.words);
       status('st1', needTranslate
-        ? `Captions are in the spoken language (${S.srcLang.toUpperCase()}). Add an Anthropic key to translate to ${S.capLang.toUpperCase()}.`
+        ? `Captions are in the spoken language (${S.srcLang.toUpperCase()}). To translate them into ${S.capLang === 'en' ? 'English' : 'Arabic'}, add an Anthropic key under API keys.`
         : `${S.phrases.length} captions · grouped by pauses. Add an Anthropic key for smarter key words.`, needTranslate ? 'warn' : '');
     }
     bar('bar1', null); layoutCache.clear(); renderList(); needMatte(); draw();
@@ -699,64 +748,65 @@ $('export').onclick = async () => {
     if (seg.loading) await seg.loading;
     const fps = $('fps').value === 'auto' ? S.fps : +$('fps').value;
     const N = Math.max(1, Math.floor(S.dur * fps));
-    const { Muxer, ArrayBufferTarget } = await import(MUX_URL);
-    // audio
-    if (!S.audio) { try { S.audio = await decodeAudio(S.file); } catch (e) { S.audio = null; } }
-    let aCodec = null, aCfg = null;
-    if (S.audio && 'AudioEncoder' in window) {
-      const ch = Math.min(2, S.audio.numberOfChannels);
-      for (const [mc, codec] of [['aac', 'mp4a.40.2'], ['opus', 'opus']]) {
-        const cfg = { codec, sampleRate: 48000, numberOfChannels: ch, bitrate: 192000 };
-        try { if ((await AudioEncoder.isConfigSupported(cfg)).supported) { aCodec = mc; aCfg = cfg; break; } } catch (e) {}
+    const MBx = await mb();
+    const { Output, Mp4OutputFormat, BufferTarget, CanvasSource, EncodedAudioPacketSource, EncodedPacketSink, AudioSampleSource, AudioSampleSink, canEncodeAudio } = MBx;
+    const endT = N / fps;
+    const output = new Output({ format: new Mp4OutputFormat({ fastStart: 'in-memory' }), target: new BufferTarget() });
+    const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    const vSrc = new CanvasSource(canvas, { codec: 'avc', bitrate: 16_000_000, keyFrameInterval: 2 });
+    output.addVideoTrack(vSrc, { frameRate: fps });
+    // audio: copy the original AAC untouched; anything else (camera PCM, MP3, Opus) is decoded and re-encoded
+    status('st2', 'Preparing the audio…');
+    const media = await openMedia();
+    let aMode = '', aSrc = null, aNote = '';
+    if (!media.audio) aNote = 'the video has no audio track';
+    else {
+      const codec = await media.audio.getCodec();
+      if (codec === 'aac') { aMode = 'copy'; aSrc = new EncodedAudioPacketSource('aac'); }
+      else if (await media.audio.canDecode()) {
+        const ch = Math.min(2, await media.audio.getNumberOfChannels()), sr = await media.audio.getSampleRate();
+        const enc = (await canEncodeAudio('aac', { numberOfChannels: ch, sampleRate: sr, bitrate: 192000 })) ? 'aac' : (await canEncodeAudio('opus', { numberOfChannels: ch, sampleRate: 48000, bitrate: 192000 })) ? 'opus' : '';
+        if (enc) { aMode = enc; aSrc = new AudioSampleSource({ codec: enc, bitrate: 192000 }); if (enc === 'opus') aNote = 'audio saved as Opus because this browser cannot write AAC; Chrome on Mac or Windows writes AAC'; }
+        else aNote = 'this browser cannot encode audio';
+      } else aNote = `this browser cannot read the ${codec} audio`;
+      if (aSrc) output.addAudioTrack(aSrc);
+    }
+    await output.start();
+    if (aMode === 'copy') {
+      const cfg = await media.audio.getDecoderConfig(); let first = true;
+      for await (const pk of new EncodedPacketSink(media.audio).packets()) {
+        const ts = pk.timestamp - media.v0;
+        if (ts >= endT) break;
+        if (ts < 0) continue;
+        await aSrc.add(pk.clone({ timestamp: ts }), first ? { decoderConfig: cfg } : undefined); first = false;
+      }
+    } else if (aMode) {
+      for await (const smp of new AudioSampleSink(media.audio).samples(media.v0, media.v0 + endT)) {
+        smp.setTimestamp(Math.max(0, smp.timestamp - media.v0)); await aSrc.add(smp); smp.close();
       }
     }
-    let vCodec = 'avc1.640028';
-    const vCfg = { codec: vCodec, width: W, height: H, bitrate: 16_000_000, framerate: fps, avc: { format: 'avc' } };
-    if (!(await VideoEncoder.isConfigSupported(vCfg)).supported) { vCfg.codec = vCodec = 'avc1.4d0028'; }
-    const target = new ArrayBufferTarget();
-    const muxer = new Muxer({ target, fastStart: 'in-memory', firstTimestampBehavior: 'offset',
-      video: { codec: 'avc', width: W, height: H },
-      ...(aCodec ? { audio: { codec: aCodec, sampleRate: 48000, numberOfChannels: aCfg.numberOfChannels } } : {}) });
-    let fail = null;
-    const venc = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: e => fail = e });
-    venc.configure(vCfg);
-    const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    if (aSrc) aSrc.close();
+    media.input.dispose();
+    // video, frame by frame
     const R = new Renderer(canvas, 1), o = opts();
-    const t0 = performance.now();
+    const t0 = performance.now(), kf = Math.round(fps * 2);
     for (let i = 0; i < N; i++) {
-      if (fail) throw fail;
       const t = i / fps;
       await seekTo(t + 0.25 / fps);
       R.render(vid, t, o);
-      const vf = new VideoFrame(canvas, { timestamp: Math.round(t * 1e6), duration: Math.round(1e6 / fps) });
-      venc.encode(vf, { keyFrame: i % Math.round(fps * 2) === 0 }); vf.close();
-      while (venc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
+      await vSrc.add(t, 1 / fps, i % kf === 0 ? { keyFrame: true } : undefined);
       if (i % 6 === 0) {
         const el = (performance.now() - t0) / 1000, left = el / (i + 1) * (N - i - 1);
         bar('bar2', i / N); status('st2', `Rendering frame ${i + 1} / ${N} · about ${Math.ceil(left)} s left`);
         if (i % 24 === 0) { prev.out.drawImage(canvas, 0, 0, cv.width, cv.height); }
       }
     }
-    await venc.flush(); venc.close();
-    if (aCodec) {
-      status('st2', 'Encoding the audio…');
-      const aenc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => fail = e });
-      aenc.configure(aCfg);
-      const ab = S.audio, ch = aCfg.numberOfChannels, total = Math.min(ab.length, Math.floor(N / fps * ab.sampleRate)), step = 4800;
-      const chans = [...Array(ch)].map((_, c) => ab.getChannelData(Math.min(c, ab.numberOfChannels - 1)));
-      for (let s = 0; s < total; s += step) {
-        const n = Math.min(step, total - s), data = new Float32Array(n * ch);
-        for (let c = 0; c < ch; c++) data.set(chans[c].subarray(s, s + n), c * n);
-        const ad = new AudioData({ format: 'f32-planar', sampleRate: ab.sampleRate, numberOfFrames: n, numberOfChannels: ch, timestamp: Math.round(s / ab.sampleRate * 1e6), data });
-        aenc.encode(ad); ad.close();
-      }
-      await aenc.flush(); aenc.close();
-      if (fail) throw fail;
-    }
-    muxer.finalize();
+    vSrc.close();
+    await output.finalize();
+    const target = output.target;
     download(new Blob([target.buffer], { type: 'video/mp4' }), `${baseName()}_captions_${S.capLang}.mp4`);
     bar('bar2', null);
-    status('st2', `Done · ${N} frames at ${fps} fps${aCodec ? '' : ' · no audio track (this browser could not read or encode the audio)'}`, aCodec ? '' : 'warn');
+    status('st2', `Done · ${N} frames at ${fps} fps · ${aMode === 'copy' ? 'original audio' : aMode ? 'audio included' : 'NO AUDIO'}${aNote ? ' · ' + aNote : ''}`, aNote ? 'warn' : '');
   } catch (e) { console.error(e); bar('bar2', null); status('st2', 'Export failed: ' + e.message, 'bad'); }
   finally { S.busy = false; $('export').disabled = false; await seekTo(0); prev.prevMask = null; draw(); }
 };
@@ -766,7 +816,7 @@ document.fonts.load('900 126px "Tajawal"'); document.fonts.load('500 62px "Tajaw
 document.fonts.ready.then(() => { layoutCache.clear(); draw(); });
 
 // test hook: lets an automated check load a transcript without calling the speech API
-window.__studio = { S, buildPhrases, renderList, draw, timing, seekTo, needMatte };
+window.__studio = { S, buildPhrases, renderList, draw, timing, seekTo, needMatte, readAudio, wav16k };
 </script>
 </body>
 </html>
