@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A-Frame We're Open</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-Italic.ttf);font-style:italic;font-weight:400}
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-LightItalic.ttf);font-style:italic;font-weight:300}
+@font-face{font-family:"PN";src:url(fonts/ProximaNova-Light.otf);font-weight:300}
+@font-face{font-family:"PN";src:url(fonts/ProximaNova-Regular.otf);font-weight:400}
+@font-face{font-family:"TJ";src:url(fonts/Tajawal-Light.ttf);font-weight:300}
+@font-face{font-family:"TJ";src:url(fonts/Tajawal-Medium.ttf);font-weight:500}
+
+/* 9:16 artwork: 594 × 1056 mm. Brand palette only. */
+@page{size:594mm 1056mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#111417}
+:root{--navy:#003850;--gray:#C0C2CB}
+.sign{position:relative;width:594mm;height:1056mm;overflow:hidden;color:#fff;background:var(--navy);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;font-feature-settings:"kern","liga"}
+.a{position:absolute}
+
+/* line arrow */
+.arrow{left:0;top:0;width:594mm;height:1056mm}
+.sign.right .arrow{transform:scaleX(-1)}
+
+/* logo set vertically, reading top to bottom, top-right corner */
+.vlogo{left:548mm;top:56mm;width:250mm;transform-origin:0 0;transform:rotate(90deg)}
+.vlogo img{display:block;width:100%}
+.sign.right .vlogo{left:46mm;top:306mm;transform:rotate(-90deg)}
+
+.head{left:56mm;bottom:150mm;line-height:.92}
+.head .s{display:block;font:300 176mm/1 "PF";font-style:italic;letter-spacing:-.02em;margin-left:-3mm}
+.head .p{display:block;font:400 186mm/.86 "PN";letter-spacing:-.035em;margin-top:-6mm}
+
+.foot{left:56mm;right:56mm;bottom:66mm;display:flex;justify-content:space-between;align-items:flex-end;color:var(--gray)}
+.foot .en{font:300 15.5mm/1.32 "PN"}
+.foot .ar{font:500 22mm/1.2 "TJ";direction:rtl;text-align:right}
+
+@media screen{body{display:flex;justify-content:center;padding:24px}.sign{box-shadow:0 30px 80px rgba(0,0,0,.5);transform-origin:top center}}
+@media print{body{padding:0}}
+</style>
+</head>
+<body>
+<div class="sign" id="sign">
+  <svg class="a arrow" viewBox="0 0 594 1056" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="miter">
+      <line x1="62" y1="236" x2="430" y2="236"/>
+      <polyline points="232,66 62,236 232,406"/>
+    </g>
+  </svg>
+
+  <div class="a vlogo"><img src="logo-white.svg" alt="Capstone Property"></div>
+
+  <h1 class="a head"><span class="s">We’re</span><span class="p">Open</span></h1>
+
+  <div class="a foot">
+    <div class="en">Come in, ask questions<br>and explore your options.</div>
+    <div class="ar">أبوابنا مفتوحة</div>
+  </div>
+</div>
+<script>
+const q=new URLSearchParams(location.hash.slice(1));
+if(q.get('dir')==='right')document.getElementById('sign').classList.add('right');
+/* Print build: #bleed=3 or #bleed=3&slug=15 (adds crop marks). */
+(function(){
+  const b=+q.get('bleed')||0, sl=+q.get('slug')||0, TW=594, TH=1056;
+  if(!b&&!sl)return;
+  const sign=document.getElementById('sign'), art=document.createElement('div');
+  art.style.cssText=`position:absolute;left:${b}mm;top:${b}mm;width:${TW}mm;height:${TH}mm`;
+  while(sign.firstChild)art.appendChild(sign.firstChild);
+  sign.appendChild(art);
+  sign.style.width=(TW+2*b)+'mm'; sign.style.height=(TH+2*b)+'mm';
+  const W=TW+2*b+2*sl, H=TH+2*b+2*sl, st=document.createElement('style');
+  st.textContent=`@page{size:${W}mm ${H}mm;margin:0}html,body{background:#fff!important;padding:0!important;display:block!important}`;
+  document.head.appendChild(st);
+  if(sl){
+    const page=document.createElement('div');
+    page.style.cssText=`position:relative;width:${W}mm;height:${H}mm;background:#fff`;
+    sign.parentNode.insertBefore(page,sign); page.appendChild(sign);
+    sign.style.position='absolute'; sign.style.left=sl+'mm'; sign.style.top=sl+'mm';
+    const x0=sl+b,y0=sl+b,x1=x0+TW,y1=y0+TH,gap=b+2,len=sl-gap-1;
+    const L=(a,c,d,e)=>`<line x1="${a}" y1="${c}" x2="${d}" y2="${e}"/>`;let m='';
+    for(const x of [x0,x1]){m+=L(x,y0-gap,x,y0-gap-len)+L(x,y1+gap,x,y1+gap+len);}
+    for(const y of [y0,y1]){m+=L(x0-gap,y,x0-gap-len,y)+L(x1+gap,y,x1+gap+len,y);}
+    page.insertAdjacentHTML('beforeend',`<svg style="position:absolute;inset:0" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><g stroke="#000" stroke-width=".25">${m}</g><text x="${x0}" y="${sl*0.45}" font-family="PN" font-size="3" fill="#000">Capstone Property — A-Frame 9:16 · Trim ${TW} × ${TH} mm · Bleed ${b} mm · Arrow ${q.get('dir')==='right'?'right':'left'}</text></svg>`);
+  }
+})();
+(function(){
+  if(matchMedia('print').matches||navigator.webdriver||q.get('bleed')||q.get('slug'))return;
+  const s=document.getElementById('sign'),mm=96/25.4,w=594*mm,h=1056*mm;
+  function fit(){const k=Math.min((innerWidth-48)/w,(innerHeight-48)/h,1);s.style.transform='scale('+k+')';document.body.style.height=(h*k+48)+'px'}
+  addEventListener('resize',fit);fit();
+})();
+</script>
+</body>
+</html>
