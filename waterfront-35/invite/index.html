@@ -77,7 +77,7 @@ canvas{width:100%;max-width:520px;height:auto;aspect-ratio:1080/1350;border-radi
       </div>
     </div>
     <div class="field">
-      <label for="client">Client name</label>
+      <label for="client">Client name <span style="font-weight:400;opacity:.65">(optional)</span></label>
       <input id="client" autocomplete="off" placeholder="e.g. Ahmed Al-Mansoori" maxlength="40">
     </div>
     <div class="field ar-only" hidden>
@@ -186,8 +186,8 @@ function draw(){
   ctx.save(); ctx.translate(px,py-31); ctx.scale(iconW/24,iconW/24); shadow(true,10); ctx.fillStyle=ph?'#25D366':'rgba(255,255,255,0.45)'; ctx.fill(WA); ctx.restore();
   text(pt,px+iconW+14,py,"700 40px PN",{align:'left',blur:12,color:ph?'#fff':'rgba(255,255,255,0.45)'});
 }
-function valid(){const p=$('phone').value.replace(/[^\d]/g,'');return $('client').value.trim()&&$('agent').value.trim()&&p.length>=8;}
-function update(){ $('dl').disabled=!ready||!valid(); $('status').textContent=ready&&!valid()?'Fill in the client name, your name and your number to download.':''; }
+function valid(){const p=$('phone').value.replace(/[^\d]/g,'');return $('agent').value.trim()&&p.length>=8;}
+function update(){ $('dl').disabled=!ready||!valid(); $('status').textContent=ready&&!valid()?'Fill in your name and your number to download.':''; }
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{S.lang=b.dataset.lang;document.querySelectorAll('[data-lang]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelector('.ar-only').hidden=S.lang!=='ar';draw();update();}));
 document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>{S.size=b.dataset.size;document.querySelectorAll('[data-size]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('dl').textContent=S.size==='story'?'Download story (PNG)':'Download post (PNG)';cv.style.display='block';$('fallback').style.display='none';draw();update();}));
 document.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{S.g=b.dataset.g;document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();}));
@@ -196,7 +196,7 @@ let downloads=null;
 (async()=>{ try{ downloads=await window.claude?.use?.('downloads'); }catch(e){ downloads=null; } })();
 $('dl').addEventListener('click',()=>{
   draw();
-  const name=($('client').value.trim()||'client').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||'client';
+  const name=($('client').value.trim()||'Guest').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'').slice(0,40)||'Guest';
   const filename=`35-Waterfront-Invitation_${name}_${S.lang.toUpperCase()}_${S.size==='story'?'Story':'Post'}.png`;
   cv.toBlob(async blob=>{
     if(!blob){$('status').textContent='Could not create the image. Please try again.';return;}
