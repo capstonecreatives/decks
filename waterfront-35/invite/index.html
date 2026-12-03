@@ -172,22 +172,23 @@ function draw(){
   }
   // advisor block
   const ch=176, cy=story?1612:H-ch-52;
-  const ph=phone && phone!=='+974'?phone:'';
-  if(!ar){
-    text('Your advisor',W/2,cy+48,"400 28px PN",{color:'#DCE2EA',blur:10});
-    text(agent||'Your name',W/2,cy+100,fit(agent||'Your name',"600 {s}px PN",46,760),{blur:12,color:agent?'#fff':'rgba(255,255,255,0.45)'});
-  }else{
-    text('مستشارك العقاري',W/2,cy+48,"500 30px TJ",{rtl:true,color:'#DCE2EA',blur:10});
-    text(agent||'اسمك',W/2,cy+102,fit(agent||'اسمك',"700 {s}px TJ",48,760),{rtl:agent?/[؀-ۿ]/.test(agent):true,blur:12,color:agent?'#fff':'rgba(255,255,255,0.45)'});
+  const ph=phone.replace(/\D/g,'').length>3?phone:'';
+  // only what was filled in is drawn, anchored to the bottom of the card
+  const rows=[];
+  if(agent){ rows.push(ar?{t:'مستشارك العقاري',f:"500 30px TJ",o:{rtl:true,color:'#DCE2EA',blur:10},gap:54}:{t:'Your advisor',f:"400 28px PN",o:{color:'#DCE2EA',blur:10},gap:52});
+    rows.push(ar?{t:agent,f:fit(agent,"700 {s}px TJ",48,760),o:{rtl:/[؀-ۿ]/.test(agent),blur:12,color:'#fff'},gap:50}:{t:agent,f:fit(agent,"600 {s}px PN",46,760),o:{blur:12,color:'#fff'},gap:52}); }
+  if(ph) rows.push({phone:ph});
+  let y=cy+152;
+  for(let k=rows.length-1;k>=0;k--){ const r=rows[k];
+    if(r.phone){ ctx.save(); ctx.font="700 40px PN"; const pw=ctx.measureText(r.phone).width; ctx.restore();
+      const iconW=34, total=iconW+14+pw, px=(W-total)/2;
+      ctx.save(); ctx.translate(px,y-31); ctx.scale(iconW/24,iconW/24); shadow(true,10); ctx.fillStyle='#25D366'; ctx.fill(WA); ctx.restore();
+      text(r.phone,px+iconW+14,y,"700 40px PN",{align:'left',blur:12,color:'#fff'}); y-=ar?50:52; }
+    else { text(r.t,W/2,y,r.f,r.o); y-=ar?54:52; }
   }
-  // phone line with icon, always LTR digits
-  const pt=ph||'+974 •••• ••••'; ctx.save(); ctx.font="700 40px PN"; const pw=ctx.measureText(pt).width; ctx.restore();
-  const iconW=34, total=iconW+14+pw, px=(W-total)/2, py=cy+152;
-  ctx.save(); ctx.translate(px,py-31); ctx.scale(iconW/24,iconW/24); shadow(true,10); ctx.fillStyle=ph?'#25D366':'rgba(255,255,255,0.45)'; ctx.fill(WA); ctx.restore();
-  text(pt,px+iconW+14,py,"700 40px PN",{align:'left',blur:12,color:ph?'#fff':'rgba(255,255,255,0.45)'});
 }
-function valid(){const p=$('phone').value.replace(/[^\d]/g,'');return $('agent').value.trim()&&p.length>=8;}
-function update(){ $('dl').disabled=!ready||!valid(); $('status').textContent=ready&&!valid()?'Fill in your name and your number to download.':''; }
+function valid(){return true;}
+function update(){ $('dl').disabled=!ready||!valid(); $('status').textContent=''; }
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{S.lang=b.dataset.lang;document.querySelectorAll('[data-lang]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelector('.ar-only').hidden=S.lang!=='ar';draw();update();}));
 document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>{S.size=b.dataset.size;document.querySelectorAll('[data-size]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('dl').textContent=S.size==='story'?'Download story (PNG)':'Download post (PNG)';cv.style.display='block';$('fallback').style.display='none';draw();update();}));
 document.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{S.g=b.dataset.g;document.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();}));
