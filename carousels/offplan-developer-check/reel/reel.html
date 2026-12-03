@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="robots" content="noindex, nofollow">
+<title>Off-Plan Developer Check — Reel</title>
+<link rel="stylesheet" href="base.css">
+<style>
+html,body{margin:0;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
+.sc{position:absolute;inset:0;width:1080px;height:1920px;overflow:hidden;background:var(--paper);will-change:transform}
+.sc.dark{background:#002a3c;color:#fff}
+.sc .top{top:170px}
+.sc .hd{top:250px}
+.sc .bot{bottom:290px}
+[data-a]{opacity:0}
+.w{display:inline-block;white-space:pre}
+.mask{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+/* s1 */
+.s1 .bg{background-position:42% 0;transform-origin:50% 30%}
+.s1 .shade{background:linear-gradient(180deg,rgba(244,246,250,.45) 0%,rgba(244,246,250,0) 30%,rgba(0,42,60,0) 52%,rgba(0,42,60,.78) 63%,#002a3c 72%,#002a3c 100%)}
+.s1 .copy{top:290px;width:600px}
+.s1 h1{font-size:112px}
+.s1 .sub{font-size:36px;max-width:540px}
+.s1 .map{top:1370px}
+.s1 .map::before{transform-origin:0 50%}
+.s1 .map span{font-size:19px}
+/* s2 */
+.urltxt{display:inline-block}
+.caret{display:inline-block;width:2px;height:22px;background:var(--navy);margin-left:2px;vertical-align:middle}
+/* s3/s4 rings */
+.ring{border-width:5px}
+.okbadge{position:absolute;display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;font:600 20px PX;letter-spacing:.1em;text-transform:uppercase;padding:12px 18px;border-radius:10px;box-shadow:0 14px 30px rgba(0,56,80,.3)}
+.okbadge svg{width:22px}
+.checks.v{flex-direction:column;gap:16px}
+.checks.v .ck{font-size:27px;padding:24px 28px}
+/* s5 */
+.col{top:720px;height:780px}
+.p1{left:0;top:0;width:912px;height:420px}
+.p2{left:0;top:444px;width:444px;height:336px}
+.p3{left:468px;top:444px;width:444px;height:336px}
+.hand{left:540px;top:250px;width:350px}
+.hand li{font-size:23px}
+/* s6 */
+.doc{left:120px;right:120px;top:730px;height:620px}
+.ticks{top:1410px}
+.ticks span{font-size:22px}
+.doc h5{background:none;position:relative;isolation:isolate}
+.doc h5 .hl{position:absolute;left:0;right:0;bottom:0;height:58%;background:rgba(69,130,140,.5);transform-origin:0 50%;z-index:-1}
+/* s7 */
+.s7 .bg{background-position:50% 40%;transform-origin:50% 40%}
+.s7 .copy{top:280px}
+.s7 h2{font-size:84px}
+.s7 .sub{font-size:36px}
+.card{top:850px}
+.card li{font-size:31px}
+.s7 .bot{bottom:290px}
+</style></head>
+<body>
+<div id="stage">
+
+<!-- 01 HOOK -->
+<section class="sc dark s1" id="s1">
+  <div class="bg" data-kb="0 4.8 1.12 1.0"></div><div class="shade"></div>
+  <div class="top" data-a="fade" data-t="0.1"><span>Off-plan buyer's guide</span><span class="ct">Capstone Property</span></div>
+  <div class="copy">
+    <h1><span class="mask"><span class="w" data-a="up" data-t="0.0">Buying</span></span><br><span class="mask"><span class="w" data-a="up" data-t="0.42">off-plan</span></span><br><span class="mask"><span class="w" data-a="up" data-t="0.98">in </span></span><span class="mask"><em class="w" data-a="up" data-t="1.15">Qatar?</em></span></h1>
+    <div class="rule" data-a="wipe" data-t="1.7"></div>
+    <p class="sub" data-a="rise" data-t="2.05">Here's how to check a developer before committing.</p>
+  </div>
+  <div class="map">
+    <div data-a="pop" data-t="2.7"><b>1</b><span>Aqarat</span></div>
+    <div data-a="pop" data-t="2.85"><b>2</b><span>Developer</span></div>
+    <div data-a="pop" data-t="3.0"><b>3</b><span>Project</span></div>
+    <div data-a="pop" data-t="3.15"><b>4</b><span>Track<br>record</span></div>
+    <div data-a="pop" data-t="3.3"><b>5</b><span>Contract</span></div>
+  </div>
+  <div class="bot" data-a="fade" data-t="0.4"><img src="../img/logo-white.png" alt=""><span></span></div>
+</section>
+
+<!-- 02 STEP 1 -->
+<section class="sc" id="s2">
+  <div class="top"><span>Step 1 of 5</span><span class="ct">01 / 05</span></div>
+  <div class="hd">
+    <div class="num" data-a="left" data-t="4.5">01</div>
+    <h2 data-words="5.45">Start with Aqarat.</h2>
+    <p class="body" data-a="rise" data-t="7.0">Visit <strong>aqarat.gov.qa</strong> or use the official Aqarat app.</p>
+  </div>
+  <div class="browser" style="top:720px" data-a="card" data-t="7.1">
+    <div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i>
+      <div class="url" id="url2"><svg viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="7" width="11" height="8" rx="1.5"/><path d="M4 7V4.5a3 3 0 0 1 6 0V7"/></svg><span class="urltxt" data-type="7.5 9.7">https://www.aqarat.gov.qa</span><i class="caret"></i></div></div>
+    <div style="height:570px;overflow:hidden"><img class="shot" src="../img/aqarat-home.jpg" alt="" data-kb="7.1 5.3 1.06 1.0" style="transform-origin:50% 0"></div>
+  </div>
+  <div class="tag" style="left:560px;top:694px" data-a="pop" data-t="9.75">Official website</div>
+  <div class="chips" style="top:1400px">
+    <div class="chip" data-a="rise" data-t="10.35"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><div><b>Qatar Aqarat app</b><small>App Store · Google Play</small></div></div>
+    <div class="chip" data-a="rise" data-t="10.8"><div class="ic" style="background:var(--teal)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><div><b>Real Estate Regulatory Authority</b><small>Qatar's off-plan regulator</small></div></div>
+  </div>
+  <div class="bot"><img src="../img/logo-navy.png" alt=""><div class="road"><i class="on"></i><b></b><i></i><b></b><i></i><b></b><i></i><b></b><i></i></div></div>
+</section>
+
+<!-- 03 STEP 2 -->
+<section class="sc" id="s3">
+  <div class="top"><span>Step 2 of 5</span><span class="ct">02 / 05</span></div>
+  <div class="hd">
+    <div class="num" data-a="left" data-t="12.6">02</div>
+    <h2 data-words="13.6">Look up the developer.</h2>
+    <p class="body" data-a="rise" data-t="15.0">Search the <strong>licensed real estate developers</strong> directory. Verify the company behind the project.</p>
+  </div>
+  <div class="path" style="top:730px"><span data-a="rise" data-t="15.5">Investor's Journey</span><em data-a="fade" data-t="15.6">›</em><span class="on" data-a="rise" data-t="15.7">Connect with Licensed Real Estate Developers</span></div>
+  <div class="browser" style="top:850px" data-a="card" data-t="16.0">
+    <div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><div class="url">aqarat.gov.qa/en/investors-journey/…</div></div>
+    <div style="position:relative;height:538px;overflow:hidden">
+      <img class="shot" src="../img/aqarat-developers.jpg" alt="">
+      <div class="ring" style="left:40px;top:14px;width:384px;height:48px" data-a="ring" data-t="16.6" data-off="18.1"></div>
+      <div class="ring" style="left:44px;top:90px;width:424px;height:136px" data-a="ring" data-t="18.15"></div>
+      <div class="okbadge" style="left:276px;top:196px" data-a="pop" data-t="18.6"><svg viewBox="0 0 22 22" fill="none" stroke="#9fd0d7" stroke-width="2.6"><path d="M4 11.5l4.5 4.5L18 6"/></svg>Licensed</div>
+    </div>
+  </div>
+  <div class="bot"><img src="../img/logo-navy.png" alt=""><div class="road"><i class="done"></i><b class="done"></b><i class="on"></i><b></b><i></i><b></b><i></i><b></b><i></i></div></div>
+</section>
+
+<!-- 04 STEP 3 -->
+<section class="sc" id="s4">
+  <div class="top"><span>Step 3 of 5</span><span class="ct">03 / 05</span></div>
+  <div class="hd">
+    <div class="num" data-a="left" data-t="20.9">03</div>
+    <h2 data-words="21.9">Check the project.</h2>
+    <p class="body" data-a="rise" data-t="23.2">Look for the project's <strong>regulatory information</strong> and relevant <strong>off-plan sales licence</strong>.</p>
+  </div>
+  <div class="path" style="top:730px"><span data-a="rise" data-t="23.7">Real Estate Developers</span><em data-a="fade" data-t="23.8">›</em><span class="on" data-a="rise" data-t="23.9">Off-Plan Sale License</span></div>
+  <div class="browser" style="top:830px" data-a="card" data-t="24.2">
+    <div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><div class="url">aqarat.gov.qa/en/real-estate-developers/off-plan-sale-license</div></div>
+    <div style="position:relative;height:359px;overflow:hidden">
+      <img class="shot" src="../img/aqarat-offplan.jpg" alt="">
+      <div class="ring" style="left:352px;top:8px;width:244px;height:50px" data-a="ring" data-t="26.1"></div>
+    </div>
+  </div>
+  <div class="checks v" style="top:1290px">
+    <div class="ck" data-a="slide" data-t="23.9"><svg viewBox="0 0 24 24" fill="none" stroke="#9fd0d7" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>Regulatory information</div>
+    <div class="ck" data-a="slide" data-t="26.3"><svg viewBox="0 0 24 24" fill="none" stroke="#9fd0d7" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>Off-plan sales licence</div>
+  </div>
+  <div class="bot"><img src="../img/logo-navy.png" alt=""><div class="road"><i class="done"></i><b class="done"></b><i class="done"></i><b class="done"></b><i class="on"></i><b></b><i></i><b></b><i></i></div></div>
+</section>
+
+<!-- 05 STEP 4 -->
+<section class="sc" id="s5">
+  <div class="top"><span>Step 4 of 5</span><span class="ct">04 / 05</span></div>
+  <div class="hd">
+    <div class="num" data-a="left" data-t="28.5">04</div>
+    <h2 data-words="29.5">Go beyond the paperwork.</h2>
+    <p class="body" data-a="rise" data-t="31.5">Research previously delivered projects, construction quality and handover history.</p>
+  </div>
+  <div class="col">
+    <div class="ph p1" data-a="card" data-t="32.0"></div>
+    <div class="ph p2" data-a="card" data-t="32.6"></div>
+    <div class="ph p3" data-a="card" data-t="33.0"></div>
+    <div class="call" style="left:22px;top:22px" data-a="pop" data-t="33.9"><svg viewBox="0 0 22 22" fill="none" stroke="#9fd0d7" stroke-width="2.2"><path d="M4 18L18 4M9 4h9v9"/></svg>Build quality</div>
+    <div class="call" style="left:22px;top:466px" data-a="pop" data-t="34.4"><svg viewBox="0 0 22 22" fill="none" stroke="#9fd0d7" stroke-width="2.2"><path d="M4 18L18 4M9 4h9v9"/></svg>Finishes</div>
+    <div class="call" style="left:490px;top:466px" data-a="pop" data-t="34.8"><svg viewBox="0 0 22 22" fill="none" stroke="#9fd0d7" stroke-width="2.2"><path d="M4 18L18 4M9 4h9v9"/></svg>Upkeep</div>
+    <div class="hand" data-a="card" data-t="35.3"><h4>Handover check</h4><ul>
+      <li data-a="slide" data-t="35.6"><svg viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="2.4"><path d="M4 11.5l4.5 4.5L18 6"/></svg>Delivered on time?</li>
+      <li data-a="slide" data-t="35.8"><svg viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="2.4"><path d="M4 11.5l4.5 4.5L18 6"/></svg>As promised?</li>
+      <li data-a="slide" data-t="36.0"><svg viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="2.4"><path d="M4 11.5l4.5 4.5L18 6"/></svg>Owners satisfied?</li></ul></div>
+  </div>
+  <div class="bot"><img src="../img/logo-navy.png" alt=""><div class="road"><i class="done"></i><b class="done"></b><i class="done"></i><b class="done"></b><i class="done"></i><b class="done"></b><i class="on"></i><b></b><i></i></div></div>
+</section>
+
+<!-- 06 STEP 5 -->
+<section class="sc" id="s6">
+  <div class="top"><span>Step 5 of 5</span><span class="ct">05 / 05</span></div>
+  <div class="hd">
+    <div class="num" data-a="left" data-t="37.0">05</div>
+    <h2 data-words="37.95">Review before you sign.</h2>
+    <p class="body" data-a="rise" data-t="40.2">Check the payment schedule, contract terms, project documentation and escrow arrangements.</p>
+  </div>
+  <div class="doc" data-a="doc" data-t="39.0">
+    <div class="t">Sale &amp; Purchase Agreement</div>
+    <h5><i class="hl" data-a="hl" data-t="40.8"></i>Payment schedule</h5>
+    <div class="tbl"><i class="h"></i><i class="h"></i><i class="h"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h5><i class="hl" data-a="hl" data-t="41.9"></i>Contract terms</h5>
+    <div class="ln" style="width:92%"></div><div class="ln" style="width:84%"></div><div class="ln" style="width:60%"></div>
+    <h5><i class="hl" data-a="hl" data-t="44.8"></i>Escrow account</h5>
+    <div class="ln" style="width:88%"></div><div class="ln" style="width:52%"></div>
+    <div class="seal"></div>
+  </div>
+  <div class="ticks">
+    <span data-a="pop" data-t="40.8"><svg viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="2.6"><path d="M4 11.5l4.5 4.5L18 6"/></svg>Payment schedule</span>
+    <span data-a="pop" data-t="41.9"><svg viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="2.6"><path d="M4 11.5l4.5 4.5L18 6"/></svg>Contract terms</span>
+    <span data-a="pop" data-t="43.15"><svg viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="2.6"><path d="M4 11.5l4.5 4.5L18 6"/></svg>Project documents</span>
+    <span data-a="pop" data-t="44.8"><svg viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="2.6"><path d="M4 11.5l4.5 4.5L18 6"/></svg>Escrow</span>
+  </div>
+  <div class="bot"><img src="../img/logo-navy.png" alt=""><div class="road"><i class="done"></i><b class="done"></b><i class="done"></i><b class="done"></b><i class="done"></i><b class="done"></b><i class="done"></i><b class="done"></b><i class="on"></i></div></div>
+</section>
+
+<!-- 07 CLOSING -->
+<section class="sc dark s7" id="s7">
+  <div class="bg" data-kb="46 9 1.12 1.0"></div><div class="shade"></div>
+  <div class="top"><span>Off-plan buyer's guide</span><span class="ct">Capstone Property</span></div>
+  <div class="copy">
+    <h2 data-words="46.3" data-gap="0.12">A few checks today can prevent <em>expensive surprises</em> tomorrow.</h2>
+    <p class="sub" data-a="rise" data-t="50.15">Save this guide before your next property purchase.</p>
+  </div>
+  <div class="card" data-a="card" data-t="47.6"><h4>Your 5-step checklist</h4><ol>
+    <li><b>1</b>Start with Aqarat<span class="bx"><svg data-a="tick" data-t="48.2" viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="3"><path d="M4 11.5l4.5 4.5L18 6"/></svg></span></li>
+    <li><b>2</b>Look up the developer<span class="bx"><svg data-a="tick" data-t="48.45" viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="3"><path d="M4 11.5l4.5 4.5L18 6"/></svg></span></li>
+    <li><b>3</b>Check the project &amp; licence<span class="bx"><svg data-a="tick" data-t="48.7" viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="3"><path d="M4 11.5l4.5 4.5L18 6"/></svg></span></li>
+    <li><b>4</b>Research their track record<span class="bx"><svg data-a="tick" data-t="48.95" viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="3"><path d="M4 11.5l4.5 4.5L18 6"/></svg></span></li>
+    <li><b>5</b>Review before you sign<span class="bx"><svg data-a="tick" data-t="49.2" viewBox="0 0 22 22" fill="none" stroke="#45828C" stroke-width="3"><path d="M4 11.5l4.5 4.5L18 6"/></svg></span></li>
+  </ol></div>
+  <div class="bot" data-a="fade" data-t="50.6"><img src="../img/logo-white.png" alt=""><span class="save"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Save this post</span></div>
+</section>
+
+</div>
+<script>
+const CUTS=[4.3,12.3,20.5,28.15,36.5,45.95], TR=0.75, DUR=54.6;
+const cl=x=>x<0?0:x>1?1:x, P=(t,a,d)=>cl((t-a)/d);
+const E={out:t=>1-Math.pow(1-t,3),expo:t=>t>=1?1:1-Math.pow(2,-10*t),
+ io:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,
+ back:t=>{const c=1.5,c3=c+1;return 1+c3*Math.pow(t-1,3)+c*Math.pow(t-1,2)}};
+// split headline words
+document.querySelectorAll('[data-words]').forEach(h=>{
+  const t0=+h.dataset.words, gap=+(h.dataset.gap||0.09); let i=0;
+  const wrap=node=>{[...node.childNodes].forEach(n=>{
+    if(n.nodeType===3){const frag=document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(s=>{if(!s)return;if(/^\s+$/.test(s)){frag.appendChild(document.createTextNode(s));return}
+        const m=document.createElement('span');m.className='mask';const w=document.createElement('span');w.className='w';w.textContent=s;
+        w.dataset.a='up';w.dataset.t=(t0+gap*i++).toFixed(3);m.appendChild(w);frag.appendChild(m)});n.replaceWith(frag)}
+    else wrap(n)})};wrap(h)});
+// typing targets
+const types=[...document.querySelectorAll('[data-type]')].map(e=>({e,txt:e.textContent,a:+e.dataset.type.split(' ')[0],b:+e.dataset.type.split(' ')[1]}));
+const els=[...document.querySelectorAll('[data-a]')];
+const kbs=[...document.querySelectorAll('[data-kb]')].map(e=>{const [a,d,s0,s1]=e.dataset.kb.split(' ').map(Number);return{e,a,d,s0,s1}});
+const scenes=[...document.querySelectorAll('.sc')];
+function seek(t){
+  // scene push transitions
+  scenes.forEach((s,i)=>{
+    const qin=i===0?1:E.io(P(t,CUTS[i-1]-TR/2,TR)), qout=i===scenes.length-1?0:E.io(P(t,CUTS[i]-TR/2,TR));
+    const x=(1-qin)*100-qout*28; // outgoing drifts and darkens, incoming slides over
+    s.style.display=(qin<=0||qout>=1)?'none':'block';
+    s.style.transform=`translateX(${x}%)`;s.style.zIndex=i;
+    s.style.filter=qout>0?`brightness(${1-qout*.35})`:'none';
+    s.style.boxShadow=qin<1?'-30px 0 60px rgba(0,0,0,.25)':'none';
+  });
+  for(const e of els){
+    const a=+e.dataset.t, ty=e.dataset.a; let k;
+    switch(ty){
+      case 'fade':k=E.out(P(t,a,.6));e.style.opacity=k;break;
+      case 'up':k=E.expo(P(t,a,.7));e.style.opacity=1;e.style.transform=`translateY(${(1-k)*105}%)`;break;
+      case 'rise':k=E.expo(P(t,a,.8));e.style.opacity=k;e.style.transform=`translateY(${(1-k)*40}px)`;e.style.filter=k<1?`blur(${(1-k)*8}px)`:'none';break;
+      case 'left':k=E.expo(P(t,a,.7));e.style.opacity=k;e.style.transform=`translateX(${(1-k)*-40}px)`;break;
+      case 'slide':k=E.expo(P(t,a,.7));e.style.opacity=k;e.style.transform=`translateX(${(1-k)*60}px)`;break;
+      case 'wipe':k=E.expo(P(t,a,.8));e.style.opacity=1;e.style.transform=`scaleX(${k})`;e.style.transformOrigin='0 50%';break;
+      case 'pop':k=P(t,a,.55);e.style.opacity=E.out(cl(k*2));e.style.transform=`scale(${.7+.3*E.back(k)})`;break;
+      case 'card':k=E.expo(P(t,a,1.0));e.style.opacity=E.out(P(t,a,.5));e.style.transform=`translateY(${(1-k)*90}px) scale(${.96+.04*k})`;break;
+      case 'doc':k=E.expo(P(t,a,1.1));e.style.opacity=E.out(P(t,a,.5));e.style.transform=`translateY(${(1-k)*120}px) rotate(${-2-(1-k)*6}deg)`;break;
+      case 'hl':k=E.expo(P(t,a,.7));e.style.opacity=1;e.style.transform=`scaleX(${k})`;break;
+      case 'tick':k=P(t,a,.45);e.style.opacity=E.out(cl(k*2));e.style.transform=`scale(${.4+.6*E.back(k)})`;break;
+      case 'ring':{k=P(t,a,.6);let o=E.out(cl(k*2));const off=e.dataset.off;if(off)o*=1-E.out(P(t,+off,.35));
+        e.style.opacity=o;e.style.transform=`scale(${1.25-.25*E.back(k)})`;
+        // pulse
+        const g=Math.max(0,t-a-.6);e.style.boxShadow=`0 0 0 ${6+4*Math.sin(g*5)}px rgba(69,130,140,${.18*o})`;break}
+    }
+  }
+  for(const k of kbs){const q=E.out(P(t,k.a,k.d));k.e.style.transform=`scale(${k.s0+(k.s1-k.s0)*q})`}
+  for(const y of types){const q=P(t,y.a,y.b-y.a);y.e.textContent=y.txt.slice(0,Math.round(q*y.txt.length));
+    const url=y.e.parentElement, caret=url.querySelector('.caret');
+    caret.style.opacity=(t>y.a-.3&&t<y.b+.6&&Math.floor(t*3)%2===0)||(t>=y.a&&t<y.b)?1:0;
+    url.classList.toggle('hl',t>=y.b);}
+}
+window.seek=seek;window.DUR=DUR;
+const qs=new URLSearchParams(location.search);seek(+(qs.get('t')||0));
+if(qs.has('play')){const t0=performance.now();(function f(){const t=(performance.now()-t0)/1000;seek(t%DUR);requestAnimationFrame(f)})()}
+</script>
+</body></html>
