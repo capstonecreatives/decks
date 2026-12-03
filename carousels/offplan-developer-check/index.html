@@ -70,6 +70,10 @@ h2{font:400 76px/1.04 PF;color:var(--navy);letter-spacing:-.01em}
 .s1 h1 em{font-style:italic;color:var(--teal)}
 .s1 .sub{margin-top:30px;font:400 31px/1.38 PX;color:#21394a;max-width:470px}
 .s1 .rule{width:70px;height:2px;background:var(--teal);margin-top:34px}
+.band{display:none}
+body.v2 .s1 .shade{background:none}
+body.v2 .s1 .band{display:block;position:absolute;left:0;right:0;top:1010px;bottom:0;background:#002a3c}
+body.v2 .s1 .bg{bottom:340px;background-position:50% 0}
 .map{position:absolute;left:84px;right:84px;top:1060px;display:flex;justify-content:space-between}
 .map::before{content:"";position:absolute;left:24px;right:24px;top:24px;height:2px;background:linear-gradient(90deg,rgba(255,255,255,.7) 50%,transparent 50%) 0 0/14px 2px repeat-x}
 .map div{position:relative;width:150px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
@@ -141,7 +145,7 @@ h2{font:400 76px/1.04 PF;color:var(--navy);letter-spacing:-.01em}
 
 <!-- 01 HOOK -->
 <div class="frame"><section class="slide dark s1" id="s1">
-  <div class="bg"></div><div class="shade"></div><div class="grid"></div>
+  <div class="bg"></div><div class="shade"></div><div class="grid"></div><div class="band"></div>
   <div class="top"><span>Off-plan buyer's guide</span><span class="ct">01 / 07</span></div>
   <div class="copy">
     <h1>Buying<br>off-plan<br>in <em>Qatar?</em></h1>
@@ -291,5 +295,5 @@ h2{font:400 76px/1.04 PF;color:var(--navy);letter-spacing:-.01em}
 </section></div>
 
 </div>
-<script>if(location.search.includes('export'))document.body.classList.add('export')</script>
+<script>if(location.search.includes('export'))document.body.classList.add('export');if(location.search.includes('v=2'))document.body.classList.add('v2')</script>
 </body></html>
