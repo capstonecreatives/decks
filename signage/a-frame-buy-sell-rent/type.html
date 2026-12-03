@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A-Frame Type Only</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-Regular.ttf);font-weight:400}
+@font-face{font-family:"PF";src:url(fonts/Playfair_144pt-Italic.ttf);font-style:italic;font-weight:400}
+@font-face{font-family:"PN";src:url(fonts/ProximaNova-Light.otf);font-weight:300}
+@font-face{font-family:"PN";src:url(fonts/ProximaNova-Regular.otf);font-weight:400}
+@font-face{font-family:"PN";src:url(fonts/ProximaNova-Semibold.otf);font-weight:600}
+
+/* True A1: 594 × 841 mm. Brand palette only: Navy #003850, Light Teal #45828C, Gray #C0C2CB, White. */
+@page{size:594mm 841mm;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#111417}
+:root{--navy:#003850;--teal:#45828C;--gray:#C0C2CB}
+.sign{position:relative;width:594mm;height:841mm;overflow:hidden;color:#fff;
+  background:linear-gradient(180deg,#004260 0%,#003850 38%,#002e43 100%);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;font-feature-settings:"kern","liga"}
+.a{position:absolute}
+
+/* brand emblem as a tone-on-tone architectural watermark */
+.mark{right:-330mm;bottom:-250mm;height:980mm;opacity:.048}
+.mark img{height:100%;display:block}
+
+.frame{inset:18mm;border:.4mm solid rgba(192,194,203,.4)}
+
+.logo{left:50%;top:70mm;width:176mm;transform:translateX(-50%)}
+.logo img{width:100%;display:block}
+
+.h{left:0;right:0;top:196mm;text-align:center;font:400 68mm/1.06 "PF";letter-spacing:-.008em}
+.h em{display:block;font-style:italic;color:var(--gray);margin-top:2mm}
+
+.rule{left:50%;top:476mm;transform:translateX(-50%);width:84mm;height:1mm;background:var(--teal)}
+
+.sub{left:0;right:0;top:508mm;text-align:center;font:300 19mm/1.36 "PN";letter-spacing:.005em}
+
+.cta{left:50%;top:630mm;transform:translateX(-50%);background:var(--teal);
+  font:600 19mm/1 "PN";letter-spacing:.16em;text-transform:uppercase;padding:13mm 26mm 13mm calc(26mm + .16em);white-space:nowrap}
+.cta::after{content:"";position:absolute;inset:-3.4mm;border:.35mm solid rgba(69,130,140,.75)}
+
+@media screen{body{display:flex;justify-content:center;padding:24px}.sign{box-shadow:0 30px 80px rgba(0,0,0,.5);transform-origin:top center}}
+@media print{body{padding:0}}
+</style>
+</head>
+<body>
+<div class="sign" id="sign">
+  <div class="a mark"><img src="emblem-white.svg" alt=""></div>
+  <div class="a frame"></div>
+
+  <div class="a logo"><img src="logo-white.svg" alt="Capstone Property"></div>
+
+  <h1 class="a h">Thinking about<br>buying property<em>in Qatar?</em></h1>
+
+  <div class="a rule"></div>
+
+  <p class="a sub">Come in, ask questions<br>and explore your options.</p>
+
+  <div class="a cta">We’re Open</div>
+</div>
+<script>
+(function(){
+  if(matchMedia('print').matches||navigator.webdriver)return;
+  const s=document.getElementById('sign'),mm=96/25.4,w=594*mm,h=841*mm;
+  function fit(){const k=Math.min((innerWidth-48)/w,(innerHeight-48)/h,1);s.style.transform='scale('+k+')';document.body.style.height=(h*k+48)+'px'}
+  addEventListener('resize',fit);fit();
+})();
+</script>
+</body>
+</html>
