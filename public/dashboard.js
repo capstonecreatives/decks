@@ -1,0 +1,127 @@
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const when = (ms) => (ms ? new Date(ms).toLocaleString() : '');
+const api = async (url, body) => {
+  const r = await fetch(url, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 401) { location.href = '/login'; throw new Error('logged out'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Request failed');
+  return j;
+};
+
+const WA_LABEL = {
+  connected: 'Connected', connecting: 'Connecting…', reconnecting: 'Reconnecting…', waiting_qr: 'Scan QR',
+  not_linked: 'Not linked', logged_out: 'Logged out', replaced: 'Opened elsewhere',
+};
+const LEAD_LABEL = {
+  queued: 'Queued', opening: 'Opening…', opened: 'Opened', waiting_credits: 'Waiting – no credits',
+  failed: 'Failed', skipped: 'Skipped', expired: 'Expired',
+};
+const REASON = { signup_bonus: 'Welcome credits', lead_opened: 'Lead opened', admin_topup: 'Top-up', admin_deduct: 'Adjustment' };
+
+let lastWa = '';
+function renderWa(me) {
+  const { status, qr } = me.wa;
+  $('#wa-status').innerHTML = `<span class="pill ${status}">${esc(WA_LABEL[status] || status)}</span>`;
+  $('#wa-phone').textContent = me.agent.wa_phone && status === 'connected' ? '+' + me.agent.wa_phone : '';
+  const key = status + (qr || '') + (me.wa.lastError || '');
+  if (key === lastWa) return;
+  lastWa = key;
+  const body = $('#wa-body');
+  if (!me.agent.email_verified) {
+    body.innerHTML = '<p class="alert warn">Check your inbox and click the verification link to receive your credits and connect WhatsApp.</p>';
+  } else if (status === 'connected') {
+    body.innerHTML = `<p>✅ Linked. New Property Finder leads are opened automatically, 24/7 — your laptop can be off.</p>
+      <p class="muted small">This app only reads incoming messages. It never sends, never opens a customer chat and never marks anything as read.</p>
+      <button class="btn danger" id="wa-off">Disconnect WhatsApp</button>`;
+  } else if (status === 'waiting_qr' && qr) {
+    body.innerHTML = `<div class="qr"><img alt="WhatsApp QR code" src="${qr}">
+      <ol class="steps"><li>Open WhatsApp on your phone</li><li>Settings → <b>Linked devices</b> → <b>Link a device</b></li>
+      <li>Scan this code</li></ol></div>
+      <p class="muted small">The code refreshes by itself. If it stops, press Connect again.</p>`;
+  } else if (['connecting', 'reconnecting'].includes(status)) {
+    body.innerHTML = '<p>Connecting to WhatsApp…</p>';
+  } else {
+    const why = status === 'logged_out' ? '<p class="alert err">WhatsApp was unlinked. Leads are not being opened until you scan again.</p>'
+      : status === 'replaced' ? '<p class="alert err">This WhatsApp session was opened somewhere else.</p>'
+      : me.wa.lastError ? `<p class="alert warn">Last attempt did not finish: ${esc(me.wa.lastError)}. Press Connect to try again.</p>` : '';
+    body.innerHTML = `${why}<p>Link your WhatsApp once, the same way you link WhatsApp Web. After that, leads are opened even when your laptop is off.</p>
+      <button class="btn" id="wa-on">Connect WhatsApp</button>`;
+  }
+  $('#wa-on')?.addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    try { await api('/api/whatsapp/connect', {}); } catch (err) { alert(err.message); }
+    refresh();
+  });
+  $('#wa-off')?.addEventListener('click', async () => {
+    if (!confirm('Unlink WhatsApp? Leads will stop being opened.')) return;
+    await api('/api/whatsapp/disconnect', {});
+    refresh();
+  });
+}
+
+function renderLeads(leads) {
+  $('#leads').innerHTML = leads.length ? leads.map((l) => `<tr>
+    <td>${esc(when(l.received_at))}</td>
+    <td>${esc(l.ref || '–')}</td>
+    <td>${esc(l.title || '')}<div class="muted small"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.url.replace(/^https?:\/\//, '').slice(0, 60))}</a></div></td>
+    <td><span class="pill ${l.status}">${esc(LEAD_LABEL[l.status] || l.status)}</span>
+      ${l.status === 'opened' ? `<div class="muted small">${esc(when(l.opened_at))}</div>` : ''}
+      ${l.last_error && l.status !== 'opened' ? `<div class="muted small">${esc(l.last_error)}</div>` : ''}</td>
+    <td class="num">${l.charged ? '−' + l.charged : ''}</td>
+    <td>${['failed', 'expired', 'skipped'].includes(l.status) ? `<button class="btn ghost sm" data-retry="${l.id}">Retry</button>` : ''}</td>
+  </tr>`).join('') : '<tr><td colspan="6" class="muted">No leads yet. New Property Finder leads will appear here as they arrive.</td></tr>';
+}
+
+function renderLedger(rows) {
+  $('#ledger').innerHTML = rows.map((r) => `<tr><td>${esc(when(r.created_at))}</td>
+    <td class="num">${r.delta > 0 ? '+' : ''}${r.delta}</td><td class="num">${r.balance_after}</td>
+    <td>${esc(REASON[r.reason] || r.reason)}${r.lead_ref ? ' · ' + esc(r.lead_ref) : ''}${r.note ? ' · ' + esc(r.note) : ''}</td></tr>`).join('');
+}
+
+async function renderNotices(unread) {
+  const box = $('#notices');
+  if (!unread) { box.hidden = true; return; }
+  const items = (await api('/api/notifications')).filter((n) => !n.read_at);
+  box.hidden = !items.length;
+  box.innerHTML = '<div class="row between"><h2>Notifications</h2><button class="btn ghost sm" id="dismiss">Dismiss all</button></div>' +
+    items.map((n) => `<div class="notice">${esc(n.message)} <span class="muted small">${esc(when(n.created_at))}</span></div>`).join('');
+  $('#dismiss').onclick = async () => { await api('/api/notifications/read', {}); box.hidden = true; };
+}
+
+async function refresh() {
+  try {
+    const q = $('#q').value.trim();
+    const [me, leads, ledger] = await Promise.all([api('/api/me'), api('/api/leads?q=' + encodeURIComponent(q)), api('/api/ledger')]);
+    $('#credits').textContent = me.agent.credits;
+    $('#opened24').textContent = me.stats.opened_last_24h || 0;
+    const s = me.stats;
+    $('#stat-line').textContent = `${s.opened || 0} opened all time` +
+      (s.waiting_credits ? ` · ${s.waiting_credits} waiting for credits` : '') + (s.failed ? ` · ${s.failed} failed` : '');
+    renderWa(me);
+    renderLeads(leads);
+    renderLedger(ledger);
+    renderNotices(me.unread);
+  } catch (e) { console.error(e); }
+}
+
+document.addEventListener('click', async (e) => {
+  const id = e.target.dataset?.retry;
+  if (id) { e.target.disabled = true; await api(`/api/leads/${id}/retry`, {}).catch((err) => alert(err.message)); refresh(); }
+});
+$('#fresh').addEventListener('click', async () => {
+  if (!confirm('Skip every lead that has not been opened yet? They will not be opened or charged.')) return;
+  const r = await api('/api/leads/start-fresh', {});
+  alert(`Skipped ${r.skipped} lead(s).`);
+  refresh();
+});
+let qTimer;
+$('#q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(refresh, 300); });
+$('#sim')?.addEventListener('click', async () => {
+  const r = await api('/api/dev/simulate', { text: $('#sim-text').value });
+  alert(`Created ${r.created.length} lead(s).`);
+  refresh();
+});
+
+refresh();
+setInterval(refresh, 4000);

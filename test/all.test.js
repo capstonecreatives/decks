@@ -1,0 +1,240 @@
+import { test, before } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import os from 'node:os';
+import fs from 'node:fs';
+import path from 'node:path';
+
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'pflo-'));
+process.env.DEV_TOOLS = '1';
+process.env.OPEN_MODE = 'http';
+process.env.OPEN_TIMEOUT_MS = '8000';
+
+const { openDb, one, run, all } = await import('../src/db.js');
+const { extractLeads, ingestMessage, leadKey, releaseWaitingLeads } = await import('../src/leads.js');
+const credits = await import('../src/credits.js');
+const worker = await import('../src/worker.js');
+const opener = await import('../src/opener.js');
+const { buildApp } = await import('../src/app.js');
+const { hashPassword } = await import('../src/auth.js');
+
+before(() => openDb(':memory:'));
+
+function makeAgent(email = `a${Math.random()}@x.com`, credits0 = 0) {
+  const r = run('INSERT INTO agents (name,email,phone,password_hash,email_verified,credits) VALUES (?,?,?,?,1,?)',
+    'Test', email, '+974', hashPassword('password1'), credits0);
+  return Number(r.lastInsertRowid);
+}
+
+// ---------------- lead extraction ----------------
+test('extracts lead link, reference and title from a plain text message', () => {
+  const msg = 'You have a new lead!\nReference number: QA-12345\nTitle: 2 Bedroom in The Pearl\n' +
+    'Respond: https://www.propertyfinder.qa/leads/abc123?utm=wa.';
+  const [l] = extractLeads(msg);
+  assert.equal(l.url, 'https://www.propertyfinder.qa/leads/abc123?utm=wa');
+  assert.equal(l.key, 'https://www.propertyfinder.qa/leads/abc123');
+  assert.equal(l.ref, 'QA-12345');
+  assert.equal(l.title, '2 Bedroom in The Pearl');
+});
+
+test('finds links hidden in template / button messages', () => {
+  const msg = { templateMessage: { hydratedTemplate: {
+    hydratedContentText: '*Reference number:* R-9 \nTitle: Villa',
+    hydratedButtons: [{ urlButton: { displayText: 'Respond', url: 'https://propertyfinder.qa/en/leads/XYZ/' } }],
+  } } };
+  const leads = extractLeads(msg);
+  assert.equal(leads.length, 1);
+  assert.equal(leads[0].key, 'https://propertyfinder.qa/en/leads/xyz');
+  assert.equal(leads[0].ref, 'R-9');
+});
+
+test('ignores messages without PF lead links', () => {
+  assert.deepEqual(extractLeads('hi, is the flat available? https://www.propertyfinder.qa/en/plp/buy/x.html'), []);
+  assert.deepEqual(extractLeads('https://evil.com/propertyfinder.qa/leads/1'), []);
+});
+
+test('leadKey matches the userscript rule', () => {
+  assert.equal(leadKey('https://www.propertyfinder.qa/leads/A1/?x=1#y'), 'https://www.propertyfinder.qa/leads/a1');
+});
+
+test('ingest dedupes and ignores leads older than 48h', () => {
+  const id = makeAgent();
+  const text = 'Reference number: D1 https://www.propertyfinder.qa/leads/dup1';
+  assert.equal(ingestMessage(id, { message: text, timestampMs: Date.now() }).length, 1);
+  assert.equal(ingestMessage(id, { message: text, timestampMs: Date.now() }).length, 0);
+  assert.equal(ingestMessage(id, { message: 'https://www.propertyfinder.qa/leads/old1', timestampMs: Date.now() - 49 * 3600e3 }).length, 0);
+});
+
+// ---------------- credits ----------------
+test('signup bonus is given exactly once and recorded in the ledger', () => {
+  const id = makeAgent();
+  assert.equal(credits.grantSignupBonus(id), true);
+  assert.equal(credits.grantSignupBonus(id), false);
+  assert.equal(credits.getBalance(id), 100);
+  const l = all('SELECT * FROM credit_ledger WHERE agent_id = ?', id);
+  assert.equal(l.length, 1);
+  assert.equal(l[0].reason, 'signup_bonus');
+});
+
+test('admin deduction never takes the balance below zero', () => {
+  const id = makeAgent(undefined, 3);
+  const r = credits.adjustCredits(id, -10);
+  assert.equal(r.balance, 0);
+  assert.equal(r.delta, -3);
+  assert.throws(() => credits.adjustCredits(id, 0));
+});
+
+// ---------------- worker ----------------
+function leadRow(agentId, key) {
+  return one('SELECT * FROM leads WHERE agent_id = ? AND lead_key = ?', agentId, key);
+}
+
+test('successful open charges exactly 1 credit', async () => {
+  const id = makeAgent(undefined, 5);
+  ingestMessage(id, { message: 'Reference number: W1 https://www.propertyfinder.qa/leads/w1', timestampMs: Date.now() });
+  worker.setOpener(async () => ({ ok: true, finalUrl: 'https://wa.me/97400000000', method: 'http' }));
+  await worker.processLead(leadRow(id, 'https://www.propertyfinder.qa/leads/w1'));
+  const l = leadRow(id, 'https://www.propertyfinder.qa/leads/w1');
+  assert.equal(l.status, 'opened');
+  assert.equal(l.charged, 1);
+  assert.equal(credits.getBalance(id), 4);
+});
+
+test('failed opens are retried and never charged', async () => {
+  const id = makeAgent(undefined, 5);
+  ingestMessage(id, { message: 'https://www.propertyfinder.qa/leads/f1', timestampMs: Date.now() });
+  worker.setOpener(async () => ({ ok: false, error: 'HTTP 502' }));
+  const key = 'https://www.propertyfinder.qa/leads/f1';
+  assert.equal(await worker.processLead(leadRow(id, key)), 'retry');
+  assert.ok(leadRow(id, key).next_attempt_at > Date.now());
+  run(`UPDATE leads SET next_attempt_at = 0 WHERE lead_key = ?`, key);
+  assert.equal(await worker.processLead(leadRow(id, key)), 'retry');
+  assert.equal(await worker.processLead(leadRow(id, key)), 'failed');
+  assert.equal(credits.getBalance(id), 5);
+  assert.ok(one(`SELECT 1 FROM notifications WHERE agent_id = ? AND kind = 'lead_failed'`, id));
+});
+
+test('no credits: lead waits, then is released by a top-up', async () => {
+  const id = makeAgent(undefined, 0);
+  const key = 'https://www.propertyfinder.qa/leads/nc1';
+  ingestMessage(id, { message: key, timestampMs: Date.now() });
+  worker.setOpener(async () => ({ ok: true, method: 'http' }));
+  assert.equal(await worker.processLead(leadRow(id, key)), 'waiting_credits');
+  assert.ok(one(`SELECT 1 FROM notifications WHERE agent_id = ? AND kind = 'no_credits'`, id));
+  credits.adjustCredits(id, 10);
+  assert.deepEqual(releaseWaitingLeads(id), { released: 1, expired: 0 });
+  assert.equal(await worker.processLead(leadRow(id, key)), 'opened');
+  assert.equal(credits.getBalance(id), 9);
+});
+
+test('worker opens only one lead at a time per agent and stops at 0 credits', async () => {
+  const id = makeAgent(undefined, 2);
+  for (let i = 0; i < 4; i++) ingestMessage(id, { message: `https://www.propertyfinder.qa/leads/many${i}`, timestampMs: Date.now() - i * 1000 });
+  worker.setOpener(async () => ({ ok: true, method: 'http' }));
+  for (let i = 0; i < 6; i++) await worker.tick();
+  const st = all(`SELECT status, COUNT(*) n FROM leads WHERE agent_id = ? GROUP BY status`, id);
+  assert.deepEqual(Object.fromEntries(st.map((r) => [r.status, r.n])), { opened: 2, waiting_credits: 2 });
+  assert.equal(credits.getBalance(id), 0);
+});
+
+// ---------------- opener against a fake Property Finder ----------------
+let waHits = 0;
+const fakePF = http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x');
+  if (u.pathname === '/leads/redirect') { res.writeHead(302, { Location: 'https://wa.me/97455555555?text=hi' }); return res.end(); }
+  if (u.pathname === '/leads/chain') { res.writeHead(302, { Location: '/leads/chain2', 'Set-Cookie': 's=1; Path=/' }); return res.end(); }
+  if (u.pathname === '/leads/chain2') {
+    if (!/s=1/.test(req.headers.cookie || '')) { res.writeHead(400); return res.end('no cookie'); }
+    res.writeHead(301, { Location: 'https://api.whatsapp.com/send?phone=974' }); return res.end();
+  }
+  if (u.pathname === '/leads/meta') { res.end('<html><head><meta http-equiv="refresh" content="0;url=https://wa.me/974"></head></html>'); return; }
+  if (u.pathname === '/leads/js') {
+    res.setHeader('Content-Type', 'text/html');
+    res.end('<html><body>Loading<script>setTimeout(function(){location.href="https://"+"wa.me/97411111111"},300)</script></body></html>');
+    return;
+  }
+  if (u.pathname === '/leads/nowa') { res.end('<html>Login required</html>'); return; }
+  res.writeHead(404); res.end('nope');
+});
+await new Promise((r) => fakePF.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${fakePF.address().port}`;
+test.after(() => { fakePF.close(); return opener.closeBrowser(); });
+
+test('opener: stops at the redirect to WhatsApp without requesting it', async () => {
+  const r = await opener.openViaHttp(base + '/leads/redirect');
+  assert.equal(r.ok, true);
+  assert.equal(r.kind, 'redirect');
+  assert.match(r.finalUrl, /^https:\/\/wa\.me\//);
+});
+
+test('opener: follows a multi-hop chain and keeps cookies', async () => {
+  const r = await opener.openViaHttp(base + '/leads/chain');
+  assert.equal(r.ok, true, r.error);
+  assert.match(r.finalUrl, /api\.whatsapp\.com/);
+});
+
+test('opener: meta refresh page counts, 404 and pages without WhatsApp fail', async () => {
+  assert.equal((await opener.openViaHttp(base + '/leads/meta')).kind, 'html_link');
+  const nf = await opener.openViaHttp(base + '/leads/missing');
+  assert.equal(nf.ok, false); assert.equal(nf.status, 404);
+  assert.equal((await opener.openViaHttp(base + '/leads/nowa')).ok, false);
+});
+
+test('opener (browser): JavaScript redirect is caught and WhatsApp is blocked', { timeout: 60000 }, async (t) => {
+  if (!(await opener.browserAvailable())) return t.skip('playwright not installed');
+  const r = await opener.openViaBrowser(base + '/leads/js');
+  assert.equal(r.ok, true, r.error);
+  assert.match(r.finalUrl, /wa\.me\/97411111111/);
+  // auto mode: http sees no WhatsApp link (it is built in JS), browser finds it
+  const auto = await opener.openLead(base + '/leads/js', 'auto');
+  assert.equal(auto.ok, true); assert.equal(auto.method, 'browser');
+});
+
+// ---------------- HTTP routes ----------------
+test('register → 100 credits → dashboard API → admin top-up', async () => {
+  const fakeWa = { getState: () => ({ status: undefined, qr: null }), connect: async () => 'connecting', disconnect: async () => {} };
+  run('DELETE FROM agents');
+  const app = buildApp({ wa: fakeWa });
+  const srv = app.listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const reg = await fetch(url + '/register', { method: 'POST', redirect: 'manual',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ name: 'Admin', email: 'boss@x.com', phone: '+97455', password: 'longpassword', accept: '1' }) });
+    assert.equal(reg.status, 302);
+    const cookie = reg.headers.get('set-cookie').split(';')[0];
+    const me = await (await fetch(url + '/api/me', { headers: { cookie } })).json();
+    assert.equal(me.agent.credits, 100);
+    assert.equal(me.agent.is_admin, true, 'first account becomes admin');
+    assert.equal(me.wa.status, 'not_linked');
+
+    // second agent is not admin
+    const reg2 = await fetch(url + '/register', { method: 'POST', redirect: 'manual',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ name: 'Agent', email: 'agent@x.com', phone: '+97466', password: 'longpassword', accept: '1' }) });
+    const cookie2 = reg2.headers.get('set-cookie').split(';')[0];
+    assert.equal((await fetch(url + '/api/admin/agents', { headers: { cookie: cookie2 } })).status, 403);
+
+    // CSRF guard: a form POST to the API is refused
+    const csrf = await fetch(url + '/api/leads/start-fresh', { method: 'POST', headers: { cookie, 'Content-Type': 'application/x-www-form-urlencoded' }, body: '' });
+    assert.equal(csrf.status, 415);
+
+    // wrong password
+    const bad = await fetch(url + '/login', { method: 'POST', redirect: 'manual',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'email=agent@x.com&password=nope' });
+    assert.equal(bad.status, 401);
+
+    // dev simulate creates a lead
+    const sim = await (await fetch(url + '/api/dev/simulate', { method: 'POST', headers: { cookie: cookie2, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'Reference number: S1 Title: Flat https://www.propertyfinder.qa/leads/sim1' }) })).json();
+    assert.equal(sim.created.length, 1);
+
+    const agentId = one('SELECT id FROM agents WHERE email = ?', 'agent@x.com').id;
+    const top = await (await fetch(url + `/api/admin/agents/${agentId}/credits`, { method: 'POST',
+      headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: 50, note: 'paid cash' }) })).json();
+    assert.equal(top.balance, 150);
+
+    const csv = await (await fetch(url + '/leads.csv', { headers: { cookie: cookie2 } })).text();
+    assert.match(csv, /S1/);
+  } finally { srv.close(); }
+});

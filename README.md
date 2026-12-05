@@ -1,0 +1,100 @@
+# PF Lead Opener
+
+Opens new Property Finder lead links from WhatsApp **on a server, 24/7**, so it keeps
+working when the agent's browser is closed or laptop is off. It replaces the
+"WhatsApp PropertyFinder Lead Opener" userscript.
+
+It never sends a message, never opens a customer chat and never marks anything as read.
+
+## How it works
+
+1. **Register:** an agent signs up and gets `SIGNUP_CREDITS` (100) free credits.
+2. **Link WhatsApp once:** Dashboard → Connect WhatsApp → scan the QR code from
+   *WhatsApp → Settings → Linked devices*. The server is now a linked device. It
+   only listens, and does not show as "online", so the phone still gets notifications.
+3. **A lead arrives:** any incoming 1-to-1 message containing a
+   `propertyfinder.*/leads/...` link becomes a lead. The reference number and title
+   are read from the message. The same link is never handled twice. Leads older than
+   48h, group messages and your own messages are ignored.
+4. **Opening:** the server requests the PF link and follows its redirects. It
+   **stops at the hop to wa.me / api.whatsapp.com and never requests it**, the same
+   point where the userscript turned back. If PF redirects with JavaScript, headless
+   Chromium runs the page, and every request to WhatsApp is blocked.
+5. **Credits:** 1 credit is charged **only after a successful open**. Failures are
+   retried 3 times (after 1, 5 and 15 minutes) and are free. Every change is in
+   the credit history.
+6. **0 credits:** leads wait as "Waiting – no credits" and the agent is notified.
+   When an admin tops up, waiting leads still inside 48h are opened automatically.
+7. **Alerts** (in the dashboard, and by email if SMTP is set): low credits (≤10),
+   0 credits, WhatsApp unlinked, a lead that failed 3 times.
+8. **Admin page:** every agent's credits, WhatsApp status and counts, plus
+   top-up / deduct with a note.
+
+## Run locally
+
+Requires Node.js 22.13+ (it uses the built-in `node:sqlite`).
+
+```bash
+npm install
+```
+
+```bash
+DEV_TOOLS=1 npm start
+```
+
+Open http://localhost:3000 and register. The first account is the admin. With
+`DEV_TOOLS=1` the dashboard has a box for simulating a PF message.
+
+For the JavaScript-redirect fallback, add Chromium:
+
+```bash
+npm install playwright && npx playwright install chromium
+```
+
+```bash
+npm test
+```
+
+## Deploy
+
+It must run on an **always-on server with a persistent disk**, because `DATA_DIR`
+holds the database and the WhatsApp sessions. A small VPS, Railway or Render with
+a volume, or Fly.io all work. With Docker:
+
+```bash
+docker build -t pf-lead-opener .
+```
+
+```bash
+docker run -d --restart=always -p 3000:3000 -v pflo-data:/data -e BASE_URL=https://your-domain -e COOKIE_SECURE=1 pf-lead-opener
+```
+
+Put it behind HTTPS (Caddy, nginx or the host's TLS). See `.env.example` for all settings.
+
+## First real test (do this before onboarding agents)
+
+1. Link your own WhatsApp and wait for a real PF lead.
+2. Confirm in the dashboard that it shows **Opened**, and note the *method* (`http` or `browser`).
+3. **Check in your Property Finder account that the lead registered as opened or
+   responded.** If it did not, PF needs something only the agent's own click
+   provides; try `OPEN_MODE=browser` and test again.
+
+## Known limits
+
+- Uses an unofficial WhatsApp client (Baileys). WhatsApp may restrict numbers that
+  use unofficial clients. Agents accept this at signup.
+- A linked device drops if the phone stays offline for about 14 days. The agent is
+  alerted and must scan again.
+- Top-ups are manual (admin page). Online payment is not built yet.
+- WhatsApp session files in `DATA_DIR` are not encrypted. Protect that disk.
+
+## Code map
+
+| File | What it does |
+|---|---|
+| `src/whatsapp.js` | One linked-device connection per agent, QR, reconnects, restores on restart |
+| `src/leads.js` | Finds PF lead links in messages, dedupes, 48h window |
+| `src/opener.js` | Follows the PF redirect and stops before WhatsApp (HTTP or headless Chromium) |
+| `src/worker.js` | Queue: opens leads, charges credits, retries, expires |
+| `src/credits.js` | Balance + ledger: signup bonus, charge per lead, admin top-ups |
+| `src/app.js` | Routes: register/login, dashboard API, CSV, admin |

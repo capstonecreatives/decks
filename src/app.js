@@ -1,0 +1,207 @@
+// HTTP routes. Separate from server.js so tests can build the app without
+// starting WhatsApp or the worker.
+import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { config } from './config.js';
+import { all, one, run } from './db.js';
+import {
+  createSession, destroySession, hashPassword, loadAgent, loginRateLimited, randomToken,
+  requireAdmin, requireAgent, sessionCookie, verifyPassword,
+} from './auth.js';
+import { adjustCredits, grantSignupBonus } from './credits.js';
+import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, startFresh } from './leads.js';
+import { sendEmail } from './notify.js';
+import { adminPage, dashboardPage, loginPage, registerPage } from './views.js';
+
+const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
+
+// whatsapp + worker are injected so tests can use fakes.
+export function buildApp({ wa, kickWorker = () => {} }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(express.static(publicDir, { maxAge: '1h' }));
+  app.use(express.urlencoded({ extended: false, limit: '20kb' }));
+  app.use(express.json({ limit: '20kb' }));
+  app.use(loadAgent);
+
+  // API writes must be JSON: a cross-site HTML form cannot send that, which
+  // (with SameSite=Lax cookies) protects against CSRF.
+  app.use('/api', (req, res, next) => {
+    if (req.method !== 'GET' && !req.is('application/json')) {
+      return res.status(415).json({ error: 'Send JSON' });
+    }
+    next();
+  });
+
+  const publicAgent = (a) => ({
+    id: a.id, name: a.name, email: a.email, phone: a.phone, credits: a.credits,
+    is_admin: !!a.is_admin, email_verified: !!a.email_verified,
+    wa_status: a.wa_status, wa_phone: a.wa_phone, wa_connected_at: a.wa_connected_at,
+  });
+
+  // ---------- pages ----------
+  app.get('/', (req, res) => res.redirect(req.agent ? '/dashboard' : '/login'));
+  app.get('/login', (req, res) => (req.agent ? res.redirect('/dashboard') :
+    res.send(loginPage({ notice: req.query.registered ? 'Account created. Log in to continue.' :
+      req.query.verified ? 'Email verified — your free credits are in your account.' : '' }))));
+  app.get('/register', (req, res) => res.send(registerPage({ bonus: config.signupCredits })));
+
+  app.post('/register', async (req, res) => {
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const phone = String(req.body.phone || '').trim();
+    const password = String(req.body.password || '');
+    const values = { name, email, phone };
+    const fail = (error) => res.status(400).send(registerPage({ error, values, bonus: config.signupCredits }));
+    if (!name || !email || !phone) return fail('Please fill in every field.');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('That email address does not look right.');
+    if (password.length < 8) return fail('Password must be at least 8 characters.');
+    if (!req.body.accept) return fail('Please tick the box to confirm you understand how WhatsApp is linked.');
+    if (one('SELECT id FROM agents WHERE email = ?', email)) return fail('An account with that email already exists.');
+
+    const isFirst = !one('SELECT id FROM agents LIMIT 1');
+    const isAdmin = isFirst || config.adminEmails.includes(email);
+    const needsVerify = !!config.smtpUrl;
+    const token = needsVerify ? randomToken(24) : null;
+    const r = run(`INSERT INTO agents (name, email, phone, password_hash, is_admin, email_verified, verify_token)
+                   VALUES (?,?,?,?,?,?,?)`, name, email, phone, hashPassword(password), isAdmin ? 1 : 0,
+    needsVerify ? 0 : 1, token);
+    const id = Number(r.lastInsertRowid);
+    if (needsVerify) {
+      await sendEmail(email, 'Verify your PF Lead Opener account',
+        `Hi ${name},\n\nConfirm your email to receive your ${config.signupCredits} free credits:\n` +
+        `${config.baseUrl}/verify?token=${token}\n`);
+    } else {
+      grantSignupBonus(id);
+    }
+    res.setHeader('Set-Cookie', sessionCookie(createSession(id)));
+    res.redirect('/dashboard');
+  });
+
+  app.get('/verify', (req, res) => {
+    const a = one('SELECT id FROM agents WHERE verify_token = ?', String(req.query.token || ''));
+    if (!a) return res.status(400).send(loginPage({ error: 'That verification link is invalid or was already used.' }));
+    run('UPDATE agents SET email_verified = 1, verify_token = NULL WHERE id = ?', a.id);
+    grantSignupBonus(a.id);
+    res.redirect('/login?verified=1');
+  });
+
+  app.post('/login', (req, res) => {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (loginRateLimited(`${req.ip}|${email}`)) {
+      return res.status(429).send(loginPage({ error: 'Too many attempts. Try again in 15 minutes.', email }));
+    }
+    const a = one('SELECT * FROM agents WHERE email = ?', email);
+    if (!a || !verifyPassword(String(req.body.password || ''), a.password_hash)) {
+      return res.status(401).send(loginPage({ error: 'Wrong email or password.', email }));
+    }
+    res.setHeader('Set-Cookie', sessionCookie(createSession(a.id)));
+    res.redirect('/dashboard');
+  });
+
+  app.post('/logout', (req, res) => {
+    destroySession(req.sessionToken);
+    res.setHeader('Set-Cookie', sessionCookie('', 0));
+    res.redirect('/login');
+  });
+
+  app.get('/dashboard', requireAgent, (req, res) => res.send(dashboardPage({ ...req.agent, __dev: config.devTools })));
+  app.get('/admin', requireAgent, requireAdmin, (req, res) => res.send(adminPage(req.agent)));
+
+  app.get('/leads.csv', requireAgent, (req, res) => {
+    const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const iso = (ms) => (ms ? new Date(ms).toISOString() : '');
+    const rows = listLeads(req.agent.id, { limit: 100000 });
+    const csv = ['received_at,message_sent_at,opened_at,reference,title,status,credits_charged,lead_link,error']
+      .concat(rows.map((l) => [iso(l.received_at), iso(l.msg_ts), iso(l.opened_at), l.ref, l.title, l.status,
+        l.charged, l.url, l.last_error].map(cell).join(','))).join('\n');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="pf-leads.csv"');
+    res.send(csv);
+  });
+
+  // ---------- agent API ----------
+  app.get('/api/me', requireAgent, (req, res) => {
+    const unread = one('SELECT COUNT(*) n FROM notifications WHERE agent_id = ? AND read_at IS NULL', req.agent.id).n;
+    res.json({ agent: publicAgent(req.agent), stats: leadStats(req.agent.id), unread,
+      wa: { ...wa.getState(req.agent.id), status: wa.getState(req.agent.id).status || req.agent.wa_status } });
+  });
+
+  app.get('/api/leads', requireAgent, (req, res) => {
+    res.json(listLeads(req.agent.id, { q: String(req.query.q || '').slice(0, 100), limit: 300 }));
+  });
+
+  app.get('/api/ledger', requireAgent, (req, res) => {
+    res.json(all(`SELECT l.*, d.ref AS lead_ref FROM credit_ledger l LEFT JOIN leads d ON d.id = l.lead_id
+                  WHERE l.agent_id = ? ORDER BY l.id DESC LIMIT 200`, req.agent.id));
+  });
+
+  app.get('/api/notifications', requireAgent, (req, res) => {
+    res.json(all('SELECT * FROM notifications WHERE agent_id = ? ORDER BY id DESC LIMIT 30', req.agent.id));
+  });
+  app.post('/api/notifications/read', requireAgent, (req, res) => {
+    run('UPDATE notifications SET read_at = ? WHERE agent_id = ? AND read_at IS NULL', Date.now(), req.agent.id);
+    res.json({ ok: true });
+  });
+
+  app.post('/api/whatsapp/connect', requireAgent, async (req, res) => {
+    if (!req.agent.email_verified) return res.status(403).json({ error: 'Verify your email first.' });
+    try { res.json({ status: await wa.connect(req.agent.id) }); }
+    catch (e) { console.error(e); res.status(500).json({ error: 'Could not start WhatsApp: ' + e.message }); }
+  });
+  app.post('/api/whatsapp/disconnect', requireAgent, async (req, res) => {
+    await wa.disconnect(req.agent.id);
+    res.json({ ok: true });
+  });
+
+  app.post('/api/leads/:id/retry', requireAgent, (req, res) => {
+    const ok = retryLead(req.agent.id, Number(req.params.id));
+    if (ok) kickWorker();
+    res.status(ok ? 200 : 404).json({ ok });
+  });
+  app.post('/api/leads/start-fresh', requireAgent, (req, res) => {
+    res.json({ skipped: startFresh(req.agent.id) });
+  });
+
+  // ---------- admin API ----------
+  app.get('/api/admin/agents', requireAgent, requireAdmin, (req, res) => {
+    res.json(all(`SELECT a.id, a.name, a.email, a.phone, a.credits, a.is_admin, a.email_verified,
+        a.wa_status, a.wa_phone, a.created_at,
+        SUM(l.status = 'opened') AS opened, SUM(l.status = 'waiting_credits') AS waiting,
+        SUM(l.status = 'failed') AS failed
+      FROM agents a LEFT JOIN leads l ON l.agent_id = a.id
+      GROUP BY a.id ORDER BY a.id DESC`));
+  });
+
+  app.post('/api/admin/agents/:id/credits', requireAgent, requireAdmin, (req, res) => {
+    const id = Number(req.params.id);
+    try {
+      const r = adjustCredits(id, req.body.amount, { note: String(req.body.note || '').slice(0, 200) || null, by: req.agent.id });
+      const released = r.delta > 0 ? releaseWaitingLeads(id) : { released: 0, expired: 0 };
+      if (released.released) kickWorker();
+      res.json({ ...r, ...released });
+    } catch (e) {
+      res.status(400).json({ error: e.message });
+    }
+  });
+
+  // ---------- dev tools (DEV_TOOLS=1 only) ----------
+  if (config.devTools) {
+    app.post('/api/dev/simulate', requireAgent, (req, res) => {
+      const created = ingestMessage(req.agent.id, {
+        message: String(req.body.text || ''),
+        timestampMs: Date.now() - Number(req.body.minutesAgo || 0) * 60e3,
+        sender: 'Property Finder QA (simulated)',
+      });
+      if (created.length) kickWorker();
+      res.json({ created });
+    });
+  }
+
+  app.use((err, req, res, _next) => {
+    console.error(err);
+    res.status(500).json({ error: 'Server error' });
+  });
+  return app;
+}
