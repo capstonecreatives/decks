@@ -7,10 +7,11 @@ import { config } from './config.js';
 import { all, one, run } from './db.js';
 import {
   completePasswordReset, createPasswordReset, createSession, destroySession, findPasswordReset, hashPassword,
-  loadAgent, loginRateLimited, randomToken,
+  loadAgent, loginRateLimited, randomToken, readablePassword,
   requireAdmin, requireAgent, sessionCookie, verifyPassword,
 } from './auth.js';
 import { activateIfReady, adjustCredits } from './credits.js';
+import { isSuperAdminEmail } from './roles.js';
 import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, startFresh } from './leads.js';
 import { emailEnabled, notify, sendEmail } from './notify.js';
 import { adminPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
@@ -39,7 +40,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
 
   const publicAgent = (a) => ({
     id: a.id, name: a.name, email: a.email, phone: a.phone, credits: a.credits,
-    is_admin: !!a.is_admin, email_verified: !!a.email_verified, approved: !!a.approved,
+    is_admin: !!a.is_admin, email_verified: !!a.email_verified, approved: !!a.approved, unlimited: !!a.unlimited,
     wa_status: a.wa_status, wa_phone: a.wa_phone, wa_connected_at: a.wa_connected_at,
   });
 
@@ -114,14 +115,15 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     if (!req.body.accept) return fail('Please tick the box to confirm you understand how WhatsApp is linked.');
     if (one('SELECT id FROM agents WHERE email = ?', email)) return fail('An account with that email already exists.');
 
-    const isFirst = !one('SELECT id FROM agents LIMIT 1');
-    const isAdmin = isFirst || config.adminEmails.includes(email);
+    // Super admin = an email in ADMIN_EMAILS. Only when that is not set (local
+    // development) does the first account to register become the admin.
+    const isAdmin = config.adminEmails.length ? isSuperAdminEmail(email) : !one('SELECT id FROM agents LIMIT 1');
     const needsVerify = emailEnabled();
     const token = needsVerify ? randomToken(24) : null;
     const approved = isAdmin || !config.requireApproval;
-    const r = run(`INSERT INTO agents (name, email, phone, password_hash, is_admin, email_verified, verify_token, approved)
-                   VALUES (?,?,?,?,?,?,?,?)`, name, email, phone, hashPassword(password), isAdmin ? 1 : 0,
-    needsVerify ? 0 : 1, token, approved ? 1 : 0);
+    const r = run(`INSERT INTO agents (name, email, phone, password_hash, is_admin, email_verified, verify_token, approved, unlimited)
+                   VALUES (?,?,?,?,?,?,?,?,?)`, name, email, phone, hashPassword(password), isAdmin ? 1 : 0,
+    needsVerify && !isAdmin ? 0 : 1, token, approved ? 1 : 0, isAdmin ? 1 : 0);
     const id = Number(r.lastInsertRowid);
     if (!approved) {
       for (const admin of all('SELECT id FROM agents WHERE is_admin = 1')) {
@@ -228,7 +230,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
 
   // ---------- admin API ----------
   app.get('/api/admin/agents', requireAgent, requireAdmin, (req, res) => {
-    res.json(all(`SELECT a.id, a.name, a.email, a.phone, a.credits, a.is_admin, a.email_verified, a.approved,
+    res.json(all(`SELECT a.id, a.name, a.email, a.phone, a.credits, a.is_admin, a.email_verified, a.approved, a.unlimited,
         a.wa_status, a.wa_phone, a.created_at,
         SUM(l.status = 'opened') AS opened, SUM(l.status = 'waiting_credits') AS waiting,
         SUM(l.status = 'failed') AS failed
@@ -254,13 +256,41 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     if (id === req.agent.id) return res.status(400).json({ error: 'You cannot suspend yourself.' });
     const a = one('SELECT is_admin FROM agents WHERE id = ?', id);
     if (!a) return res.status(404).json({ error: 'Agent not found' });
-    if (a.is_admin) return res.status(400).json({ error: 'Admins cannot be suspended here.' });
+    if (a.is_admin) return res.status(400).json({ error: 'The super admin cannot be suspended.' });
     run('UPDATE agents SET approved = 0 WHERE id = ?', id);
     run(`UPDATE leads SET status = 'skipped', last_error = 'Account suspended'
          WHERE agent_id = ? AND status IN ('queued','waiting_credits')`, id);
     await wa.disconnect(id);
     notify(id, 'suspended', 'Your account was suspended by an admin. Leads are no longer being opened.');
     res.json({ ok: true });
+  });
+
+  // Unlimited credits on/off. Turning it on releases any leads that were
+  // waiting for credits.
+  app.post('/api/admin/agents/:id/unlimited', requireAgent, requireAdmin, (req, res) => {
+    const id = Number(req.params.id);
+    if (!one('SELECT id FROM agents WHERE id = ?', id)) return res.status(404).json({ error: 'Agent not found' });
+    const on = !!req.body.on;
+    run('UPDATE agents SET unlimited = ? WHERE id = ?', on ? 1 : 0, id);
+    const released = on ? releaseWaitingLeads(id) : { released: 0, expired: 0 };
+    if (released.released) kickWorker();
+    notify(id, 'credits', on ? 'You now have unlimited credits: every lead is opened and nothing is charged.'
+      : 'Unlimited credits were turned off. Leads now use your credit balance again.', { email: false });
+    res.json({ ok: true, unlimited: on, ...released });
+  });
+
+  // Manual password reset by the super admin: returns a temporary password
+  // to pass on to the agent, and logs the agent out everywhere.
+  app.post('/api/admin/agents/:id/reset-password', requireAgent, requireAdmin, (req, res) => {
+    const id = Number(req.params.id);
+    const a = one('SELECT id, name, email FROM agents WHERE id = ?', id);
+    if (!a) return res.status(404).json({ error: 'Agent not found' });
+    if (id === req.agent.id) return res.status(400).json({ error: 'Change your own password from the login page instead.' });
+    const temp = readablePassword();
+    run('UPDATE agents SET password_hash = ? WHERE id = ?', hashPassword(temp), id);
+    run('DELETE FROM sessions WHERE agent_id = ?', id);
+    console.log(`[auth] super admin ${req.agent.id} reset the password of agent ${id}`);
+    res.json({ ok: true, email: a.email, password: temp });
   });
 
   app.post('/api/admin/agents/:id/credits', requireAgent, requireAdmin, (req, res) => {

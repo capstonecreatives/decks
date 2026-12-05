@@ -9,6 +9,10 @@ function writeLedger(agentId, delta, balanceAfter, reason, { leadId = null, note
        VALUES (?,?,?,?,?,?,?,?)`, agentId, delta, balanceAfter, reason, leadId, note, by, Date.now());
 }
 
+export function isUnlimited(agentId) {
+  return !!one('SELECT unlimited FROM agents WHERE id = ?', agentId)?.unlimited;
+}
+
 export function getBalance(agentId) {
   return one('SELECT credits FROM agents WHERE id = ?', agentId)?.credits ?? 0;
 }
@@ -54,6 +58,7 @@ export function adjustCredits(agentId, amount, { note = null, by = null } = {}) 
 // successfully, so a failed open never costs anything. Returns false if the
 // balance was already 0 (e.g. an admin removed credits mid-open).
 export function chargeForLead(agentId, leadId) {
+  if (isUnlimited(agentId)) return true;   // unlimited accounts are never charged
   const charged = tx(() => {
     const r = run('UPDATE agents SET credits = credits - ? WHERE id = ? AND credits >= ?',
       config.creditsPerLead, agentId, config.creditsPerLead);

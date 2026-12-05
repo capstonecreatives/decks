@@ -322,3 +322,79 @@ test('forgot password: emailed link sets a new password once, logs out, no accou
     setMailTransport(null);
   }
 });
+
+test('unlimited account: lead opens with 0 credits and nothing is charged', async () => {
+  const id = makeAgent(undefined, 0);
+  run('UPDATE agents SET unlimited = 1 WHERE id = ?', id);
+  const key = 'https://www.propertyfinder.qa/leads/unl1';
+  ingestMessage(id, { message: key, timestampMs: Date.now() });
+  worker.setOpener(async () => ({ ok: true, method: 'http' }));
+  assert.equal(await worker.processLead(leadRow(id, key)), 'opened');
+  assert.equal(leadRow(id, key).charged, 0);
+  assert.equal(credits.getBalance(id), 0);
+  assert.equal(one('SELECT COUNT(*) n FROM credit_ledger WHERE agent_id = ?', id).n, 0);
+});
+
+test('roles: only ADMIN_EMAILS is super admin; others demoted; emergency password reset', async () => {
+  const { config } = await import('../src/config.js');
+  const { syncRoles, applyAdminPasswordReset } = await import('../src/roles.js');
+  const { verifyPassword } = await import('../src/auth.js');
+  const boss = makeAgent('owner@x.com');
+  const other = makeAgent('other-admin@x.com');
+  run('UPDATE agents SET is_admin = 1 WHERE id = ?', other);
+  config.adminEmails = ['owner@x.com'];
+  try {
+    syncRoles();
+    const b = one('SELECT is_admin, approved, unlimited FROM agents WHERE id = ?', boss);
+    assert.deepEqual({ ...b }, { is_admin: 1, approved: 1, unlimited: 1 });
+    assert.equal(one('SELECT is_admin FROM agents WHERE id = ?', other).is_admin, 0);
+    assert.equal(one(`SELECT COUNT(*) n FROM agents WHERE is_admin = 1`).n, 1);
+
+    process.env.ADMIN_RESET_PASSWORD = 'emergency-pass-1';
+    assert.equal(applyAdminPasswordReset(), 1);
+    assert.ok(verifyPassword('emergency-pass-1', one('SELECT password_hash FROM agents WHERE id = ?', boss).password_hash));
+    // other accounts untouched
+    assert.ok(verifyPassword('password1', one('SELECT password_hash FROM agents WHERE id = ?', other).password_hash));
+  } finally {
+    delete process.env.ADMIN_RESET_PASSWORD;
+    config.adminEmails = [];
+  }
+});
+
+test('super admin: manual password reset and unlimited toggle via the API', async () => {
+  const fakeWa = { getState: () => ({}), connect: async () => '', disconnect: async () => {} };
+  const app = buildApp({ wa: fakeWa });
+  const srv = app.listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  const form = (path, body) => fetch(url + path, { method: 'POST', redirect: 'manual',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
+  const api = (path, cookie, body = {}) => fetch(url + path, { method: 'POST',
+    headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  try {
+    const admin = makeAgent('sa@x.com');
+    run('UPDATE agents SET is_admin = 1 WHERE id = ?', admin);
+    const agent = makeAgent('ag@x.com', 0);
+    const adminCookie = (await form('/login', { email: 'sa@x.com', password: 'password1' })).headers.get('set-cookie').split(';')[0];
+    const agentCookie = (await form('/login', { email: 'ag@x.com', password: 'password1' })).headers.get('set-cookie').split(';')[0];
+
+    // agent cannot use admin actions
+    assert.equal((await api(`/api/admin/agents/${agent}/reset-password`, agentCookie)).status, 403);
+    assert.equal((await api(`/api/admin/agents/${agent}/unlimited`, agentCookie, { on: true })).status, 403);
+
+    // waiting lead is released when unlimited is turned on
+    const key = 'https://www.propertyfinder.qa/leads/rel1';
+    ingestMessage(agent, { message: key, timestampMs: Date.now() });
+    run(`UPDATE leads SET status = 'waiting_credits' WHERE lead_key = ?`, key);
+    const u = await (await api(`/api/admin/agents/${agent}/unlimited`, adminCookie, { on: true })).json();
+    assert.equal(u.released, 1);
+    const me = await (await fetch(url + '/api/me', { headers: { cookie: agentCookie } })).json();
+    assert.equal(me.agent.unlimited, true);
+
+    const r = await (await api(`/api/admin/agents/${agent}/reset-password`, adminCookie)).json();
+    assert.match(r.password, /^[a-z2-9]{4}-[a-z2-9]{4}-[a-z2-9]{4}$/);
+    assert.equal((await fetch(url + '/api/me', { headers: { cookie: agentCookie } })).status, 401, 'agent logged out');
+    assert.equal((await form('/login', { email: 'ag@x.com', password: 'password1' })).status, 401);
+    assert.equal((await form('/login', { email: 'ag@x.com', password: r.password })).status, 302);
+    assert.equal((await api(`/api/admin/agents/${admin}/reset-password`, adminCookie)).status, 400, 'not on yourself');
+  } finally { srv.close(); }
+});

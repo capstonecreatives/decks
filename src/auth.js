@@ -20,6 +20,13 @@ export function verifyPassword(pw, stored) {
 
 export const randomToken = (n = 32) => crypto.randomBytes(n).toString('hex');
 
+// Easy to read out or type: no 0/O, 1/l/I. e.g. "kq7m-x4pt-9hdw"
+export function readablePassword() {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  const pick = () => Array.from(crypto.randomBytes(4), (b) => chars[b % chars.length]).join('');
+  return `${pick()}-${pick()}-${pick()}`;
+}
+
 export const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
 
 const RESET_TTL_MS = 60 * 60 * 1000;   // reset links work for 1 hour

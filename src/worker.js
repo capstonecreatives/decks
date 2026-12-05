@@ -1,7 +1,7 @@
 // Background queue: opens queued leads, charges credits, retries failures.
 import { config } from './config.js';
 import { all, one, run } from './db.js';
-import { chargeForLead, getBalance } from './credits.js';
+import { chargeForLead, getBalance, isUnlimited } from './credits.js';
 import { notify } from './notify.js';
 import { openLead } from './opener.js';
 
@@ -29,7 +29,7 @@ export async function processLead(lead) {
     run(`UPDATE leads SET status = 'skipped', last_error = 'Account suspended' WHERE id = ?`, lead.id);
     return 'skipped';
   }
-  if (getBalance(lead.agent_id) < config.creditsPerLead) {
+  if (!isUnlimited(lead.agent_id) && getBalance(lead.agent_id) < config.creditsPerLead) {
     run(`UPDATE leads SET status = 'waiting_credits' WHERE id = ?`, lead.id);
     const last = lastNoCreditNotice.get(lead.agent_id) || 0;
     if (Date.now() - last > 6 * 3600e3) {

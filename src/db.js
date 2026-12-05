@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS agents (
   is_admin        INTEGER NOT NULL DEFAULT 0,
   email_verified  INTEGER NOT NULL DEFAULT 0,
   approved        INTEGER NOT NULL DEFAULT 0,
+  unlimited       INTEGER NOT NULL DEFAULT 0,   -- never charged, never waits for credits
   verify_token    TEXT,
   signup_bonus_given INTEGER NOT NULL DEFAULT 0,
   credits         INTEGER NOT NULL DEFAULT 0,
@@ -95,6 +96,7 @@ function migrate() {
     db.exec('ALTER TABLE agents ADD COLUMN approved INTEGER NOT NULL DEFAULT 0');
     db.exec('UPDATE agents SET approved = 1');
   }
+  if (!cols.includes('unlimited')) db.exec('ALTER TABLE agents ADD COLUMN unlimited INTEGER NOT NULL DEFAULT 0');
 }
 
 export function getDb() {

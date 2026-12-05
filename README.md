@@ -45,8 +45,18 @@ npm install
 DEV_TOOLS=1 npm start
 ```
 
-Open http://localhost:3000 and register. The first account is the admin. Any email listed in
-`ADMIN_EMAILS` is also made an admin every time the app starts (set it, then restart). With
+Open http://localhost:3000 and register.
+
+## Roles
+
+- **Super admin:** the email(s) in `ADMIN_EMAILS`, synced on every start. Always approved and
+  unlimited. Approves/suspends agents, adds or removes credits, gives **∞ unlimited** credits,
+  resets agents' passwords (gets a temporary password to pass on).
+- **Agent:** everyone else. Any other account that was an admin is changed to agent.
+- With `ADMIN_EMAILS` empty (local development only) the first account to register is admin.
+- **Super admin forgot their password?** In Railway → Variables set `ADMIN_RESET_PASSWORD` to a
+  temporary password (8+ characters). The app restarts and sets it on the super admin account.
+  Log in, then **delete the variable**. With
 `DEV_TOOLS=1` the dashboard has a box for simulating a PF message.
 
 For the JavaScript-redirect fallback, add Chromium:

@@ -96,7 +96,7 @@ async function refresh() {
   try {
     const q = $('#q').value.trim();
     const [me, leads, ledger] = await Promise.all([api('/api/me'), api('/api/leads?q=' + encodeURIComponent(q)), api('/api/ledger')]);
-    $('#credits').textContent = me.agent.credits;
+    $('#credits').textContent = me.agent.unlimited ? '∞ Unlimited' : me.agent.credits;
     $('#opened24').textContent = me.stats.opened_last_24h || 0;
     const s = me.stats;
     $('#stat-line').textContent = `${s.opened || 0} opened all time` +

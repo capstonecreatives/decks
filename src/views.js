@@ -13,7 +13,7 @@ export function layout(title, body, { agent = null, script = '' } = {}) {
   <a class="brand" href="/">PF Lead Opener</a>
   ${agent ? `<nav>
     <a href="/dashboard">Dashboard</a>
-    ${agent.is_admin ? '<a href="/admin">Admin</a>' : ''}
+    ${agent.is_admin ? '<a href="/admin">Super admin</a>' : ''}
     <form method="post" action="/logout"><button class="link">Log out</button></form>
   </nav>` : ''}
 </header>
@@ -106,9 +106,9 @@ ${agent.__dev ? `<section class="card"><h2>Dev: simulate a Property Finder messa
   <button class="btn" id="sim">Inject message</button></section>` : ''}
 `, { agent, script: '/dashboard.js' });
 
-export const adminPage = (agent) => layout('Admin', `
+export const adminPage = (agent) => layout('Super admin', `
 <section class="card">
-  <p class="muted small" style="margin-top:0">New sign-ups appear at the top as <b>Pending approval</b>. Approving gives them their welcome credits and lets them connect WhatsApp.</p>
+  <p class="muted small" style="margin-top:0">New sign-ups appear at the top as <b>Pending approval</b>. Approving gives them their welcome credits and lets them connect WhatsApp. <b>∞ Unlimited</b> accounts are never charged and never wait for credits. <b>Reset password</b> gives you a temporary password to pass on.</p>
   <div class="row between"><h2>Agents</h2><input id="q" placeholder="Search name / email" class="small-input"></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Agent</th><th>WhatsApp</th><th>Credits</th><th>Opened</th><th>Waiting</th><th>Failed</th><th>Joined</th><th>Adjust credits</th></tr></thead>
