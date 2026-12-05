@@ -174,8 +174,9 @@ export function buildApp({ wa, kickWorker = () => {} }) {
   app.get('/admin', requireAgent, requireAdmin, (req, res) => res.send(adminPage(req.agent)));
   app.get('/admin/leads', requireAgent, requireAdmin, (req, res) => res.send(adminLeadsPage(req.agent)));
   app.get('/admin/agents/:id', requireAgent, requireAdmin, (req, res) => {
-    if (!one('SELECT id FROM agents WHERE id = ?', Number(req.params.id))) return res.status(404).send('No such agent');
-    res.send(adminAgentPage(req.agent, Number(req.params.id)));
+    const a = one('SELECT id, name FROM agents WHERE id = ?', Number(req.params.id));
+    if (!a) return res.status(404).send('No such agent');
+    res.send(adminAgentPage(req.agent, a.id, a.name));
   });
 
   // CSV of leads. Agents get their own; the super admin can export any agent

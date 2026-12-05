@@ -2,39 +2,79 @@
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export function layout(title, body, { agent = null, script = '' } = {}) {
-  const imp = agent && agent._imp_id ? `<div class="imp">You are logged in as <b>${esc(agent.name)}</b> (${esc(agent.email)}) — everything you do here happens on their account.
-    <form method="post" action="/admin/return"><button class="btn sm">Back to super admin</button></form></div>` : '';
-  return `<!DOCTYPE html>
+const ICON = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+};
+const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
+
+const head = (title) => `<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · PF Lead Opener</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
-</head><body>
-<header class="top">
-  <a class="brand" href="/">PF Lead Opener</a>
-  ${agent ? `<nav>
-    <a href="/dashboard">Dashboard</a>
-    ${agent.is_admin ? '<a href="/admin">Overview</a><a href="/admin/leads">All leads</a>' : ''}
-    <form method="post" action="/logout"><button class="link">Log out</button></form>
-  </nav>` : ''}
-</header>
-${imp}<main>${body}</main>
-${[].concat(script || []).map((src) => `<script src="${src}" defer></script>`).join('')}
-</body></html>`;
+</head>`;
+
+const brand = `<a class="brand" href="/"><span class="logo">${icon('bolt')}</span><span>PF Lead<br><b>Opener</b></span></a>`;
+
+export function layout(title, body, { agent = null, script = '', active = '' } = {}) {
+  const scripts = [].concat(script || []).map((src) => `<script src="${src}" defer></script>`).join('');
+  if (!agent) {
+    return `${head(title)}<body class="auth">
+<div class="auth-wrap">
+  <div class="auth-hero">
+    ${brand}
+    <h1 class="hero">Open every lead.<br><span class="grad">Automatically.</span></h1>
+    <p class="muted">Property Finder leads from WhatsApp are opened for you 24/7, even when your laptop is off.</p>
+  </div>
+  <div class="auth-card">${body}</div>
+</div>
+${scripts}</body></html>`;
+  }
+  const imp = agent._imp_id ? `<div class="imp">You are logged in as <b>${esc(agent.name)}</b> (${esc(agent.email)}). Everything you do here happens on their account.
+    <form method="post" action="/admin/return"><button class="btn sm">Back to super admin</button></form></div>` : '';
+  const link = (href, key, ic, label) => `<a href="${href}" class="${active === key ? 'on' : ''}">${icon(ic)}<span>${label}</span></a>`;
+  const initials = esc((String(agent.name || '').match(/\p{L}+/gu) || ['?']).map((w) => w[0]).slice(0, 2).join('').toUpperCase());
+  return `${head(title)}<body class="app">
+<aside class="side">
+  ${brand}
+  <nav>
+    ${link('/dashboard', 'dashboard', 'home', 'My dashboard')}
+    ${agent.is_admin ? `<div class="nav-label">Super admin</div>
+    ${link('/admin', 'overview', 'chart', 'Overview')}
+    ${link('/admin/leads', 'leads', 'list', 'All leads')}` : ''}
+  </nav>
+  <div class="me">
+    <span class="avatar">${initials}</span>
+    <span class="who"><b>${esc(agent.name)}</b><small>${agent.is_admin ? 'Super admin' : 'Agent'}</small></span>
+    <form method="post" action="/logout"><button class="icon-btn" title="Log out" aria-label="Log out">${icon('out')}</button></form>
+  </div>
+</aside>
+<div class="shell">
+  ${imp}
+  <header class="topbar">
+    <div><h1>${esc(title)}</h1><div class="sub"><span id="clock"></span><span class="live">● Opener running 24/7</span></div></div>
+  </header>
+  <main>${body}</main>
+</div>
+<script src="/shell.js" defer></script>
+${scripts}</body></html>`;
 }
 
 const authForm = (title, action, fields, submit, foot, error, notice) => layout(title, `
-<section class="card narrow">
-  <h1>${esc(title)}</h1>
+  <h2>${esc(title)}</h2>
   ${error ? `<p class="alert err">${esc(error)}</p>` : ''}
   ${notice ? `<p class="alert ok">${esc(notice)}</p>` : ''}
   <form method="post" action="${action}" class="stack">
     ${fields}
-    <button class="btn">${esc(submit)}</button>
+    <button class="btn wide">${esc(submit)}</button>
   </form>
-  <p class="muted">${foot}</p>
-</section>`);
+  <p class="muted small foot">${foot}</p>`);
 
 export const loginPage = ({ error, notice, email = '' } = {}) => authForm('Log in', '/login', `
     <label>Email<input type="email" name="email" required value="${esc(email)}" autocomplete="email"></label>
@@ -64,7 +104,7 @@ export const registerPage = ({ error, values = {}, bonus } = {}) => authForm('Cr
       unofficial clients.</label>`,
   `Create account — get ${bonus} free credits`, 'Already registered? <a href="/login">Log in</a>', error);
 
-export const dashboardPage = (agent) => layout('Dashboard', `
+export const dashboardPage = (agent) => layout('My dashboard', `
 <section class="grid3">
   <div class="card stat"><div class="label">Credits</div><div class="big" id="credits">–</div>
     <div class="muted small">1 credit per lead opened. Failed opens are free.</div></div>
@@ -106,14 +146,11 @@ export const dashboardPage = (agent) => layout('Dashboard', `
 ${agent.__dev ? `<section class="card"><h2>Dev: simulate a Property Finder message</h2>
   <textarea id="sim-text" rows="4">New lead! Reference number: PF-TEST-1 Title: 2BR Apartment, The Pearl https://www.propertyfinder.qa/leads/test-${Date.now()}</textarea>
   <button class="btn" id="sim">Inject message</button></section>` : ''}
-`, { agent, script: '/dashboard.js' });
+`, { agent, script: '/dashboard.js', active: 'dashboard' });
 
-const adminNav = (active) => `<div class="tabs">
-  <a href="/admin" class="${active === 'overview' ? 'on' : ''}">Overview &amp; agents</a>
-  <a href="/admin/leads" class="${active === 'leads' ? 'on' : ''}">All leads</a>
-</div>`;
+const adminNav = () => '';
 
-export const adminPage = (agent) => layout('Super admin', `
+export const adminPage = (agent) => layout('Overview', `
 ${adminNav('overview')}
 <section class="grid4" id="kpis"></section>
 
@@ -139,9 +176,9 @@ ${adminNav('overview')}
     <thead><tr><th>Agent</th><th>WhatsApp</th><th>Credits</th><th>Opened</th><th>Waiting</th><th>Failed</th><th>Joined</th><th>Adjust credits</th></tr></thead>
     <tbody id="agents"></tbody>
   </table></div>
-</section>`, { agent, script: ['/common.js', '/admin.js'] });
+</section>`, { agent, script: ['/common.js', '/admin.js'], active: 'overview' });
 
-export const adminAgentPage = (agent, id) => layout('Agent', `
+export const adminAgentPage = (agent, id, name = 'Agent') => layout(name, `
 ${adminNav('')}
 <p><a href="/admin">← All agents</a></p>
 <section class="card" id="profile" data-id="${Number(id)}"><p class="muted">Loading…</p></section>
@@ -162,7 +199,7 @@ ${adminNav('')}
   <section class="card"><h2>Credit history</h2><div class="table-wrap"><table>
     <thead><tr><th>When</th><th>Change</th><th>Balance</th><th>Reason</th></tr></thead><tbody id="ledger"></tbody></table></div></section>
   <section class="card"><h2>Alerts sent to this agent</h2><div id="alerts"></div></section>
-</section>`, { agent, script: ['/common.js', '/admin-agent.js'] });
+</section>`, { agent, script: ['/common.js', '/admin-agent.js'], active: 'overview' });
 
 export const adminLeadsPage = (agent) => layout('All leads', `
 ${adminNav('leads')}
@@ -182,4 +219,4 @@ ${adminNav('leads')}
     <thead><tr><th>Received</th><th>Agent</th><th>Reference</th><th>Title</th><th>Status</th><th>Time to open</th><th>Credit</th></tr></thead>
     <tbody id="leads"></tbody>
   </table></div>
-</section>`, { agent, script: ['/common.js', '/admin-leads.js'] });
+</section>`, { agent, script: ['/common.js', '/admin-leads.js'], active: 'leads' });
