@@ -20,6 +20,8 @@ const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 
 export function buildApp({ wa, kickWorker = () => {} }) {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);   // behind Railway/Render/nginx: real client IP for the login limiter
+  app.get('/healthz', (_req, res) => res.json({ ok: true }));
   app.use(express.static(publicDir, { maxAge: '1h' }));
   app.use(express.urlencoded({ extended: false, limit: '20kb' }));
   app.use(express.json({ limit: '20kb' }));

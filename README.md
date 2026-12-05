@@ -55,7 +55,22 @@ npm install playwright && npx playwright install chromium
 npm test
 ```
 
-## Deploy
+## Deploy on Railway
+
+1. railway.com → **New Project** → **Deploy from GitHub repo** → `capstonecreatives/decks`.
+2. Open the new service → **Settings** → **Source** → set **Branch** to `pf-lead-opener`.
+   (The `Dockerfile` and `railway.json` are picked up automatically.)
+3. Right-click the service on the canvas → **Attach volume** → mount path **`/data`**.
+4. **Settings → Networking → Generate Domain** (port 3000). Copy the `https://….up.railway.app` address.
+5. **Variables** → add:
+   - `BASE_URL` = that address
+   - `COOKIE_SECURE` = `1`
+   - `ADMIN_EMAILS` = your email
+6. Deploy. Open the address and register: the first account is the admin.
+
+Keep it at **1 replica**: two copies would fight over the same WhatsApp link.
+
+## Deploy (other hosts)
 
 It must run on an **always-on server with a persistent disk**, because `DATA_DIR`
 holds the database and the WhatsApp sessions. A small VPS, Railway or Render with
