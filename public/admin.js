@@ -1,6 +1,28 @@
 const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const { esc, num, dur, kpi, pill, WA, when } = window.UI;
 let agents = [];
+
+async function loadOverview() {
+  const o = await UI.api('/api/admin/overview');
+  const L = o.leads, A = o.agents, C = o.credits;
+  $('#kpis').innerHTML = [
+    kpi('Leads opened today', num(L.opened_24h), `${num(L.opened_7d)} in 7 days · ${num(L.opened_30d)} in 30 days`),
+    kpi('Success rate (30d)', L.success_rate_30d == null ? '–' : L.success_rate_30d + '%', `${num(L.failed_30d)} failed · ${num(L.expired_30d)} expired`),
+    kpi('Median time to open', dur(L.median_open_seconds_30d), 'from PF sending the lead (30d)'),
+    kpi('Waiting / queued now', `${num(L.waiting_now)} / ${num(L.queued_now)}`, L.waiting_now ? 'waiting = agent has no credits' : 'nothing stuck'),
+    kpi('Agents', num(A.agents), `${num(A.not_approved)} not approved · ${num(A.unlimited)} unlimited`),
+    kpi('WhatsApp linked', num(A.wa_connected), A.wa_needs_attention ? `<span style="color:var(--err)">${num(A.wa_needs_attention)} need to re-scan</span>` : 'all linked accounts OK'),
+    kpi('Credits used (30d)', num(C.used_30d), `${num(C.topped_up_30d)} topped up · ${num(C.welcome_30d)} welcome`),
+    kpi('Credits held by agents', num(A.credits_outstanding), 'excluding unlimited accounts'),
+  ].join('');
+  $('#chart-note').textContent = `Last 30 days · ${o.timeZone} time`;
+  UI.barChart($('#chart'), o.daily, { table: $('#chart-table') });
+  $('#top').innerHTML = o.top.map((a) => `<tr>
+    <td><a href="/admin/agents/${a.id}"><b>${esc(a.name)}</b></a><div class="muted small">${esc(a.email)}</div></td>
+    <td class="num"><b>${num(a.opened_30d)}</b></td><td class="num">${num(a.failed_30d)}</td><td class="num">${num(a.waiting_now)}</td>
+    <td class="num">${a.unlimited ? '∞' : num(a.credits)}</td><td>${pill(a.wa_status, WA[a.wa_status] || a.wa_status)}</td>
+    <td class="small">${esc(when(a.last_lead_at)) || '–'}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">No agents yet.</td></tr>';
+}
 
 async function load() {
   const r = await fetch('/api/admin/agents');
@@ -13,14 +35,14 @@ function render() {
   const q = $('#q').value.trim().toLowerCase();
   const rows = agents.filter((a) => !q || (a.name + ' ' + a.email).toLowerCase().includes(q));
   $('#agents').innerHTML = rows.map((a) => `<tr>
-    <td><b>${esc(a.name)}</b>${a.is_admin ? ' <span class="pill opened">super admin</span>' : ''}<div class="muted small">${esc(a.email)} · ${esc(a.phone || '')}</div>
+    <td><a href="/admin/agents/${a.id}"><b>${esc(a.name)}</b></a>${a.is_admin ? ' <span class="pill opened">super admin</span>' : ''}<div class="muted small">${esc(a.email)} · ${esc(a.phone || '')}</div>
       ${a.email_verified ? '' : '<div class="small" style="color:var(--warn)">email not verified</div>'}
       <div style="margin-top:6px">${a.approved
         ? (a.is_admin ? '' : `<button class="btn ghost sm" data-resetpw="${a.id}">Reset password</button> <button class="btn danger sm" data-suspend="${a.id}">Suspend</button>`)
         : `<span class="pill waiting_credits">Pending approval</span> <button class="btn sm" data-approve="${a.id}">Approve</button>`}</div></td>
-    <td><span class="pill ${a.wa_status}">${esc(a.wa_status)}</span><div class="muted small">${a.wa_phone ? '+' + esc(a.wa_phone) : ''}</div></td>
+    <td>${pill(a.wa_status, WA[a.wa_status] || a.wa_status)}<div class="muted small">${a.wa_phone ? '+' + esc(a.wa_phone) : ''}</div></td>
     <td class="num"><b>${a.unlimited ? '∞' : a.credits}</b>
-      <div><button class="btn ghost sm" data-unlimited="${a.id}" data-on="${a.unlimited ? 0 : 1}">${a.unlimited ? 'Remove ∞' : 'Make ∞'}</button></div></td>
+      ${a.is_admin ? '' : `<div><button class="btn ghost sm" data-unlimited="${a.id}" data-on="${a.unlimited ? 0 : 1}">${a.unlimited ? 'Remove ∞' : 'Make ∞'}</button></div>`}</td>
     <td class="num">${a.opened || 0}</td><td class="num">${a.waiting || 0}</td><td class="num">${a.failed || 0}</td>
     <td class="small">${esc(a.created_at)}</td>
     <td><div class="adj"><input type="number" step="1" placeholder="+100" data-amt="${a.id}">
@@ -47,7 +69,7 @@ document.addEventListener('click', async (e) => {
       const r = await post(`/api/admin/agents/${ds.unlimited}/unlimited`, { on });
       if (r.released) alert(`${r.released} waiting lead(s) released.`);
     } catch (err) { alert(err.message); }
-    return load();
+    load(); loadOverview().catch(() => {}); return;
   }
   if (ds.resetpw) {
     const a = agents.find((x) => String(x.id) === ds.resetpw);
@@ -85,4 +107,5 @@ document.addEventListener('click', async (e) => {
 });
 $('#q').addEventListener('input', render);
 load();
-setInterval(load, 15000);
+loadOverview().catch((e) => console.error(e));
+setInterval(() => { load(); loadOverview().catch(() => {}); }, 30000);

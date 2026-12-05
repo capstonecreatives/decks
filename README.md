@@ -52,6 +52,12 @@ Open http://localhost:3000 and register.
 - **Super admin:** the email(s) in `ADMIN_EMAILS`, synced on every start. Always approved and
   unlimited. Approves/suspends agents, adds or removes credits, gives **∞ unlimited** credits,
   resets agents' passwords (gets a temporary password to pass on).
+- **Super admin pages:** *Overview* (leads opened today/7d/30d, success rate, median time to
+  open, waiting/queued, agents, WhatsApp links needing a re-scan, credits used and held, a
+  30-day chart, top agents), *All leads* (every agent, search, status filter, CSV), and a page
+  per agent (profile, stats, chart, full lead log, credit history, alerts sent) with **Log in as**
+  (opens their account in a 2-hour session with a "Back to super admin" banner; logged as
+  `[audit]` in the server log).
 - **Agent:** everyone else. Any other account that was an admin is changed to agent.
 - With `ADMIN_EMAILS` empty (local development only) the first account to register is admin.
 - **Super admin forgot their password?** In Railway → Variables set `ADMIN_RESET_PASSWORD` to a

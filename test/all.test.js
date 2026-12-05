@@ -398,3 +398,65 @@ test('super admin: manual password reset and unlimited toggle via the API', asyn
     assert.equal((await api(`/api/admin/agents/${admin}/reset-password`, adminCookie)).status, 400, 'not on yourself');
   } finally { srv.close(); }
 });
+
+test('super admin can log in as an agent and come back; agents cannot', async () => {
+  const fakeWa = { getState: () => ({}), connect: async () => '', disconnect: async () => {} };
+  const app = buildApp({ wa: fakeWa });
+  const srv = app.listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  const form = (path, body, cookie) => fetch(url + path, { method: 'POST', redirect: 'manual',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...(cookie ? { cookie } : {}) }, body: new URLSearchParams(body || {}) });
+  const cookies = (r) => Object.fromEntries(r.headers.getSetCookie().map((c) => c.split(';')[0].split('=')));
+  try {
+    const admin = makeAgent('imp-admin@x.com');
+    run('UPDATE agents SET is_admin = 1 WHERE id = ?', admin);
+    const agent = makeAgent('imp-agent@x.com', 7);
+    const other = makeAgent('imp-other@x.com');
+    const adminSid = cookies(await form('/login', { email: 'imp-admin@x.com', password: 'password1' })).sid;
+    const otherSid = cookies(await form('/login', { email: 'imp-other@x.com', password: 'password1' })).sid;
+
+    assert.equal((await form(`/admin/agents/${agent}/login-as`, {}, `sid=${otherSid}`)).status, 403);
+
+    const r = await form(`/admin/agents/${agent}/login-as`, {}, `sid=${adminSid}`);
+    assert.equal(r.status, 302);
+    const c = cookies(r);
+    assert.ok(c.sid && c.sid !== adminSid);
+    assert.equal(c.sid_admin, adminSid);
+    const me = await (await fetch(url + '/api/me', { headers: { cookie: `sid=${c.sid}` } })).json();
+    assert.equal(me.agent.email, 'imp-agent@x.com');
+    const dash = await (await fetch(url + '/dashboard', { headers: { cookie: `sid=${c.sid}` } })).text();
+    assert.match(dash, /You are logged in as/);
+    // while "logged in as", the admin pages are closed
+    assert.equal((await fetch(url + '/api/admin/overview', { headers: { cookie: `sid=${c.sid}` } })).status, 403);
+
+    const back = await form('/admin/return', {}, `sid=${c.sid}; sid_admin=${adminSid}`);
+    assert.equal(back.headers.get('location'), `/admin/agents/${agent}`);
+    assert.equal(cookies(back).sid, adminSid);
+    assert.equal((await fetch(url + '/api/me', { headers: { cookie: `sid=${c.sid}` } })).status, 401, 'impersonation session ended');
+    assert.equal((await fetch(url + '/api/admin/overview', { headers: { cookie: `sid=${adminSid}` } })).status, 200);
+
+    // a forged sid_admin pointing at a non-admin session does not grant anything
+    const forged = await form('/admin/return', {}, `sid_admin=${otherSid}`);
+    assert.equal(forged.headers.get('location'), '/login');
+  } finally { srv.close(); }
+});
+
+test('analytics: overview and agent detail numbers', async () => {
+  const { overview, agentDetail } = await import('../src/analytics.js');
+  const id = makeAgent('stats@x.com', 10);
+  const now = Date.now();
+  for (let i = 0; i < 3; i++) {
+    run(`INSERT INTO leads (agent_id, lead_key, url, msg_ts, received_at, status, opened_at) VALUES (?,?,?,?,?,'opened',?)`,
+      id, 'st' + i, 'u', now - 60e3, now - 60e3, now - 30e3);
+  }
+  run(`INSERT INTO leads (agent_id, lead_key, url, msg_ts, received_at, status) VALUES (?,?,?,?,?,'failed')`, id, 'stf', 'u', now, now);
+  const d = agentDetail(id);
+  assert.equal(d.leads.opened_24h, 3);
+  assert.equal(d.leads.success_rate_30d, 75);
+  assert.equal(d.leads.median_open_seconds_30d, 30);
+  assert.equal(d.daily.length, 30);
+  assert.equal(d.daily.at(-1).opened, 3);
+  const o = overview();
+  assert.ok(o.leads.opened_all >= 3);
+  assert.ok(o.top.some((a) => a.id === id && a.opened_30d === 3));
+});

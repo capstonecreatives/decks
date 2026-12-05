@@ -57,10 +57,12 @@ export function completePasswordReset(token, newPassword) {
   return r.agent_id;
 }
 
-export function createSession(agentId) {
+export function createSession(agentId, { impersonatorId = null } = {}) {
   const token = randomToken();
-  run('INSERT INTO sessions (token, agent_id, expires_at) VALUES (?,?,?)',
-    token, agentId, Date.now() + SESSION_DAYS * 864e5);
+  // A super admin's "log in as" session lasts 2 hours, not 30 days.
+  const ttl = impersonatorId ? 2 * 3600e3 : SESSION_DAYS * 864e5;
+  run('INSERT INTO sessions (token, agent_id, expires_at, impersonator_id) VALUES (?,?,?,?)',
+    token, agentId, Date.now() + ttl, impersonatorId);
   return token;
 }
 
@@ -87,9 +89,14 @@ export function loadAgent(req, _res, next) {
   const token = readCookie(req, 'sid');
   req.sessionToken = token;
   if (token) {
-    const row = one(`SELECT a.* FROM sessions s JOIN agents a ON a.id = s.agent_id
+    const row = one(`SELECT a.*, s.impersonator_id AS _imp_id, i.name AS _imp_name
+                     FROM sessions s JOIN agents a ON a.id = s.agent_id
+                     LEFT JOIN agents i ON i.id = s.impersonator_id AND i.is_admin = 1
                      WHERE s.token = ? AND s.expires_at > ?`, token, Date.now());
-    if (row) req.agent = row;
+    if (row && (!row._imp_id || row._imp_name)) {
+      req.agent = row;
+      if (row._imp_id) req.impersonator = { id: row._imp_id, name: row._imp_name };
+    }
   }
   next();
 }

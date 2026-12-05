@@ -97,6 +97,8 @@ function migrate() {
     db.exec('UPDATE agents SET approved = 1');
   }
   if (!cols.includes('unlimited')) db.exec('ALTER TABLE agents ADD COLUMN unlimited INTEGER NOT NULL DEFAULT 0');
+  const scols = db.prepare('PRAGMA table_info(sessions)').all().map((c) => c.name);
+  if (!scols.includes('impersonator_id')) db.exec('ALTER TABLE sessions ADD COLUMN impersonator_id INTEGER');
 }
 
 export function getDb() {

@@ -42,6 +42,9 @@ export const config = {
   // WhatsApp. Set REQUIRE_APPROVAL=0 to let anyone start straight away.
   requireApproval: env.REQUIRE_APPROVAL !== '0',
 
+  // Days in charts and reports are counted in this time zone.
+  timeZone: env.TIMEZONE || 'Asia/Qatar',
+
   adminEmails: (env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
   cookieSecure: env.COOKIE_SECURE === '1',
   devTools: env.DEV_TOOLS === '1',

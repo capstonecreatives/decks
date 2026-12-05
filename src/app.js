@@ -12,9 +12,10 @@ import {
 } from './auth.js';
 import { activateIfReady, adjustCredits } from './credits.js';
 import { isSuperAdminEmail } from './roles.js';
+import { agentDetail, allLeads, overview } from './analytics.js';
 import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, startFresh } from './leads.js';
 import { emailEnabled, notify, sendEmail } from './notify.js';
-import { adminPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
+import { adminAgentPage, adminLeadsPage, adminPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -171,17 +172,32 @@ export function buildApp({ wa, kickWorker = () => {} }) {
 
   app.get('/dashboard', requireAgent, (req, res) => res.send(dashboardPage({ ...req.agent, __dev: config.devTools })));
   app.get('/admin', requireAgent, requireAdmin, (req, res) => res.send(adminPage(req.agent)));
+  app.get('/admin/leads', requireAgent, requireAdmin, (req, res) => res.send(adminLeadsPage(req.agent)));
+  app.get('/admin/agents/:id', requireAgent, requireAdmin, (req, res) => {
+    if (!one('SELECT id FROM agents WHERE id = ?', Number(req.params.id))) return res.status(404).send('No such agent');
+    res.send(adminAgentPage(req.agent, Number(req.params.id)));
+  });
 
-  app.get('/leads.csv', requireAgent, (req, res) => {
-    const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  // CSV of leads. Agents get their own; the super admin can export any agent
+  // (?agent=ID) or everyone (/admin/leads.csv).
+  function sendLeadsCsv(res, rows, filename, withAgent) {
+    const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"';
     const iso = (ms) => (ms ? new Date(ms).toISOString() : '');
-    const rows = listLeads(req.agent.id, { limit: 100000 });
-    const csv = ['received_at,message_sent_at,opened_at,reference,title,status,credits_charged,lead_link,error']
-      .concat(rows.map((l) => [iso(l.received_at), iso(l.msg_ts), iso(l.opened_at), l.ref, l.title, l.status,
-        l.charged, l.url, l.last_error].map(cell).join(','))).join('\n');
+    const head = (withAgent ? 'agent,agent_email,' : '') +
+      'received_at,message_sent_at,opened_at,reference,title,status,credits_charged,lead_link,error';
+    const csv = [head].concat(rows.map((l) => [...(withAgent ? [l.agent_name, l.agent_email] : []),
+      iso(l.received_at), iso(l.msg_ts), iso(l.opened_at), l.ref, l.title, l.status,
+      l.charged, l.url, l.last_error].map(cell).join(','))).join('\n');
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="pf-leads.csv"');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.send(csv);
+  }
+  app.get('/leads.csv', requireAgent, (req, res) => {
+    sendLeadsCsv(res, listLeads(req.agent.id, { limit: 100000 }), 'pf-leads.csv', false);
+  });
+  app.get('/admin/leads.csv', requireAgent, requireAdmin, (req, res) => {
+    const agentId = req.query.agent ? Number(req.query.agent) : null;
+    sendLeadsCsv(res, allLeads({ agentId, limit: 100000 }), agentId ? `pf-leads-agent-${agentId}.csv` : 'pf-leads-all.csv', true);
   });
 
   // ---------- agent API ----------
@@ -279,6 +295,32 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     res.json({ ok: true, unlimited: on, ...released });
   });
 
+  // "Log in as": the super admin opens the agent's own account. The original
+  // admin session is kept; "Back to super admin" ends this one.
+  app.post('/admin/agents/:id/login-as', requireAgent, requireAdmin, (req, res) => {
+    const id = Number(req.params.id);
+    const a = one('SELECT id, name, is_admin FROM agents WHERE id = ?', id);
+    if (!a) return res.status(404).send('No such agent');
+    if (a.is_admin) return res.status(400).send('That is a super admin account.');
+    const token = createSession(id, { impersonatorId: req.agent.id });
+    console.log(`[audit] super admin ${req.agent.id} logged in as agent ${id}`);
+    res.setHeader('Set-Cookie', [sessionCookie(token, 2 * 3600), `sid_admin=${req.sessionToken}; Path=/admin/return; HttpOnly; SameSite=Lax; Max-Age=${30 * 86400}` + (config.cookieSecure ? '; Secure' : '')]);
+    res.redirect('/dashboard');
+  });
+
+  app.post('/admin/return', (req, res) => {
+    const adminToken = (req.headers.cookie || '').match(/(?:^|;\s*)sid_admin=([a-f0-9]+)/)?.[1];
+    if (req.impersonator) {
+      console.log(`[audit] super admin ${req.impersonator.id} left agent ${req.agent.id}'s account`);
+      destroySession(req.sessionToken);
+    }
+    const admin = adminToken && one(`SELECT a.id FROM sessions s JOIN agents a ON a.id = s.agent_id
+      WHERE s.token = ? AND s.expires_at > ? AND a.is_admin = 1 AND s.impersonator_id IS NULL`, adminToken, Date.now());
+    res.setHeader('Set-Cookie', [sessionCookie(admin ? adminToken : '', admin ? 30 * 86400 : 0),
+      'sid_admin=; Path=/admin/return; HttpOnly; SameSite=Lax; Max-Age=0']);
+    res.redirect(admin ? (req.agent ? `/admin/agents/${req.agent.id}` : '/admin') : '/login');
+  });
+
   // Manual password reset by the super admin: returns a temporary password
   // to pass on to the agent, and logs the agent out everywhere.
   app.post('/api/admin/agents/:id/reset-password', requireAgent, requireAdmin, (req, res) => {
@@ -291,6 +333,26 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     run('DELETE FROM sessions WHERE agent_id = ?', id);
     console.log(`[auth] super admin ${req.agent.id} reset the password of agent ${id}`);
     res.json({ ok: true, email: a.email, password: temp });
+  });
+
+  app.get('/api/admin/overview', requireAgent, requireAdmin, (req, res) => res.json(overview()));
+
+  app.get('/api/admin/leads', requireAgent, requireAdmin, (req, res) => {
+    res.json(allLeads({ q: String(req.query.q || '').slice(0, 100), status: String(req.query.status || ''),
+      agentId: req.query.agent ? Number(req.query.agent) : null, limit: 500 }));
+  });
+
+  // Everything about one account: profile, stats, leads, credit history, alerts.
+  app.get('/api/admin/agents/:id', requireAgent, requireAdmin, (req, res) => {
+    const id = Number(req.params.id);
+    const d = agentDetail(id);
+    if (!d) return res.status(404).json({ error: 'Agent not found' });
+    d.wa_live = wa.getState(id);
+    d.ledger = all(`SELECT l.*, d.ref AS lead_ref FROM credit_ledger l LEFT JOIN leads d ON d.id = l.lead_id
+                    WHERE l.agent_id = ? ORDER BY l.id DESC LIMIT 300`, id);
+    d.notifications = all('SELECT * FROM notifications WHERE agent_id = ? ORDER BY id DESC LIMIT 50', id);
+    d.recent_leads = listLeads(id, { limit: 300 });
+    res.json(d);
   });
 
   app.post('/api/admin/agents/:id/credits', requireAgent, requireAdmin, (req, res) => {

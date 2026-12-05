@@ -3,6 +3,8 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function layout(title, body, { agent = null, script = '' } = {}) {
+  const imp = agent && agent._imp_id ? `<div class="imp">You are logged in as <b>${esc(agent.name)}</b> (${esc(agent.email)}) — everything you do here happens on their account.
+    <form method="post" action="/admin/return"><button class="btn sm">Back to super admin</button></form></div>` : '';
   return `<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -13,12 +15,12 @@ export function layout(title, body, { agent = null, script = '' } = {}) {
   <a class="brand" href="/">PF Lead Opener</a>
   ${agent ? `<nav>
     <a href="/dashboard">Dashboard</a>
-    ${agent.is_admin ? '<a href="/admin">Super admin</a>' : ''}
+    ${agent.is_admin ? '<a href="/admin">Overview</a><a href="/admin/leads">All leads</a>' : ''}
     <form method="post" action="/logout"><button class="link">Log out</button></form>
   </nav>` : ''}
 </header>
-<main>${body}</main>
-${script ? `<script src="${script}" defer></script>` : ''}
+${imp}<main>${body}</main>
+${[].concat(script || []).map((src) => `<script src="${src}" defer></script>`).join('')}
 </body></html>`;
 }
 
@@ -106,12 +108,78 @@ ${agent.__dev ? `<section class="card"><h2>Dev: simulate a Property Finder messa
   <button class="btn" id="sim">Inject message</button></section>` : ''}
 `, { agent, script: '/dashboard.js' });
 
+const adminNav = (active) => `<div class="tabs">
+  <a href="/admin" class="${active === 'overview' ? 'on' : ''}">Overview &amp; agents</a>
+  <a href="/admin/leads" class="${active === 'leads' ? 'on' : ''}">All leads</a>
+</div>`;
+
 export const adminPage = (agent) => layout('Super admin', `
+${adminNav('overview')}
+<section class="grid4" id="kpis"></section>
+
 <section class="card">
-  <p class="muted small" style="margin-top:0">New sign-ups appear at the top as <b>Pending approval</b>. Approving gives them their welcome credits and lets them connect WhatsApp. <b>∞ Unlimited</b> accounts are never charged and never wait for credits. <b>Reset password</b> gives you a temporary password to pass on.</p>
-  <div class="row between"><h2>Agents</h2><input id="q" placeholder="Search name / email" class="small-input"></div>
+  <div class="row between"><h2>Leads opened per day</h2><span class="muted small" id="chart-note"></span></div>
+  <div id="chart" class="chart" role="img" aria-label="Leads opened per day, last 30 days"></div>
+  <details><summary class="muted small">Show as table</summary><div class="table-wrap"><table id="chart-table"></table></div></details>
+</section>
+
+<section class="card">
+  <h2>Top agents (last 30 days)</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Agent</th><th>Opened 30d</th><th>Failed 30d</th><th>Waiting now</th><th>Credits</th><th>WhatsApp</th><th>Last lead</th></tr></thead>
+    <tbody id="top"></tbody>
+  </table></div>
+</section>
+
+<section class="card">
+  <p class="muted small" style="margin-top:0">New sign-ups appear at the top as <b>Pending approval</b>. Approving gives them their welcome credits and lets them connect WhatsApp. <b>∞ Unlimited</b> accounts are never charged and never wait for credits. <b>Reset password</b> gives you a temporary password to pass on. Click a name to see everything about that account.</p>
+  <div class="row between"><h2>Agents</h2>
+    <div class="row"><input id="q" placeholder="Search name / email" class="small-input"><a class="btn ghost" href="/admin/leads.csv">Download all leads (CSV)</a></div></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Agent</th><th>WhatsApp</th><th>Credits</th><th>Opened</th><th>Waiting</th><th>Failed</th><th>Joined</th><th>Adjust credits</th></tr></thead>
     <tbody id="agents"></tbody>
   </table></div>
-</section>`, { agent, script: '/admin.js' });
+</section>`, { agent, script: ['/common.js', '/admin.js'] });
+
+export const adminAgentPage = (agent, id) => layout('Agent', `
+${adminNav('')}
+<p><a href="/admin">← All agents</a></p>
+<section class="card" id="profile" data-id="${Number(id)}"><p class="muted">Loading…</p></section>
+<section class="grid4" id="kpis"></section>
+<section class="card">
+  <h2>Leads opened per day</h2>
+  <div id="chart" class="chart" role="img" aria-label="Leads opened per day, last 30 days"></div>
+  <details><summary class="muted small">Show as table</summary><div class="table-wrap"><table id="chart-table"></table></div></details>
+</section>
+<section class="card">
+  <div class="row between"><h2>Leads</h2><a class="btn ghost" href="/admin/leads.csv?agent=${Number(id)}">Download CSV</a></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Received</th><th>Reference</th><th>Title</th><th>Status</th><th>Time to open</th><th>Credit</th></tr></thead>
+    <tbody id="leads"></tbody>
+  </table></div>
+</section>
+<section class="grid2">
+  <section class="card"><h2>Credit history</h2><div class="table-wrap"><table>
+    <thead><tr><th>When</th><th>Change</th><th>Balance</th><th>Reason</th></tr></thead><tbody id="ledger"></tbody></table></div></section>
+  <section class="card"><h2>Alerts sent to this agent</h2><div id="alerts"></div></section>
+</section>`, { agent, script: ['/common.js', '/admin-agent.js'] });
+
+export const adminLeadsPage = (agent) => layout('All leads', `
+${adminNav('leads')}
+<section class="card">
+  <div class="row between"><h2>All leads, every agent</h2>
+    <div class="row">
+      <input id="q" placeholder="Search ref, title, agent" class="small-input">
+      <select id="status" class="small-input">
+        <option value="">All statuses</option><option value="opened">Opened</option><option value="queued">Queued</option>
+        <option value="waiting_credits">Waiting – no credits</option><option value="failed">Failed</option>
+        <option value="expired">Expired</option><option value="skipped">Skipped</option>
+      </select>
+      <a class="btn ghost" href="/admin/leads.csv">Download CSV</a>
+    </div></div>
+  <p class="muted small" id="count"></p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Received</th><th>Agent</th><th>Reference</th><th>Title</th><th>Status</th><th>Time to open</th><th>Credit</th></tr></thead>
+    <tbody id="leads"></tbody>
+  </table></div>
+</section>`, { agent, script: ['/common.js', '/admin-leads.js'] });
