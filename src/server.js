@@ -1,11 +1,19 @@
 import { config } from './config.js';
-import { openDb } from './db.js';
+import { getDb, openDb } from './db.js';
 import { buildApp } from './app.js';
 import * as wa from './whatsapp.js';
 import { kickWorker, startWorker, stopWorker } from './worker.js';
 import { closeBrowser } from './opener.js';
 
 openDb();
+// Emails in ADMIN_EMAILS are made admins on every start, so the owner can
+// always recover admin access by setting the variable and restarting.
+if (config.adminEmails.length) {
+  const marks = config.adminEmails.map(() => '?').join(',');
+  const n = getDb().prepare(`UPDATE agents SET is_admin = 1 WHERE is_admin = 0 AND lower(email) IN (${marks})`)
+    .run(...config.adminEmails).changes;
+  if (n) console.log(`[admin] promoted ${n} account(s) from ADMIN_EMAILS`);
+}
 wa.onLeads(() => kickWorker());
 const app = buildApp({ wa, kickWorker });
 const server = app.listen(config.port, () => {

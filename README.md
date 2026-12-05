@@ -42,7 +42,8 @@ npm install
 DEV_TOOLS=1 npm start
 ```
 
-Open http://localhost:3000 and register. The first account is the admin. With
+Open http://localhost:3000 and register. The first account is the admin. Any email listed in
+`ADMIN_EMAILS` is also made an admin every time the app starts (set it, then restart). With
 `DEV_TOOLS=1` the dashboard has a box for simulating a PF message.
 
 For the JavaScript-redirect fallback, add Chromium:
