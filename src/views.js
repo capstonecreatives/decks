@@ -37,7 +37,19 @@ const authForm = (title, action, fields, submit, foot, error, notice) => layout(
 export const loginPage = ({ error, notice, email = '' } = {}) => authForm('Log in', '/login', `
     <label>Email<input type="email" name="email" required value="${esc(email)}" autocomplete="email"></label>
     <label>Password<input type="password" name="password" required autocomplete="current-password"></label>`,
-  'Log in', 'New here? <a href="/register">Create an account</a> — you get free credits to start.', error, notice);
+  'Log in', '<a href="/forgot">Forgot password?</a><br>New here? <a href="/register">Create an account</a>.', error, notice);
+
+export const forgotPage = ({ error, notice, email = '', enabled = true } = {}) => authForm('Forgot password', '/forgot',
+  enabled ? `<p class="muted" style="margin:0">Enter your account email and we'll send you a link to set a new password.</p>
+    <label>Email<input type="email" name="email" required value="${esc(email)}" autocomplete="email"></label>`
+    : '<p class="alert warn">Password reset by email is not set up yet. Ask the admin to reset your password.</p>',
+  'Send reset link', '<a href="/login">Back to log in</a>', error, notice);
+
+export const resetPage = ({ token, error } = {}) => authForm('Set a new password', '/reset', `
+    <input type="hidden" name="token" value="${esc(token)}">
+    <label>New password<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <label>Repeat new password<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>`,
+  'Save new password', '<a href="/login">Back to log in</a>', error);
 
 export const registerPage = ({ error, values = {}, bonus } = {}) => authForm('Create your account', '/register', `
     <label>Full name<input name="name" required value="${esc(values.name)}" autocomplete="name"></label>

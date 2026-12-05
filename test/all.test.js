@@ -264,3 +264,61 @@ test('register → 100 credits → dashboard API → admin top-up', async () => 
     assert.equal((await fetch(url + `/api/admin/agents/${adminId}/suspend`, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: '{}' })).status, 400);
   } finally { srv.close(); }
 });
+
+test('forgot password: emailed link sets a new password once, logs out, no account leak', async () => {
+  const { config } = await import('../src/config.js');
+  const { setMailTransport } = await import('../src/notify.js');
+  const sent = [];
+  setMailTransport(async (m) => { sent.push(m); });
+  config.resendApiKey = 'test';           // pretend email is configured
+  const fakeWa = { getState: () => ({}), connect: async () => '', disconnect: async () => {} };
+  const app = buildApp({ wa: fakeWa });
+  const srv = app.listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  const form = (path, body, cookie) => fetch(url + path, { method: 'POST', redirect: 'manual',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...(cookie ? { cookie } : {}) },
+    body: new URLSearchParams(body) });
+  try {
+    const id = makeAgent('reset@x.com');
+    const login = await form('/login', { email: 'reset@x.com', password: 'password1' });
+    const oldCookie = login.headers.get('set-cookie').split(';')[0];
+
+    // unknown email: same message, no mail sent
+    const unknown = await (await form('/forgot', { email: 'nobody@x.com' })).text();
+    assert.match(unknown, /If that email has an account/);
+    assert.equal(sent.length, 0);
+
+    const known = await (await form('/forgot', { email: 'RESET@x.com' })).text();
+    assert.match(known, /If that email has an account/);
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0].to, 'reset@x.com');
+    const token = sent[0].text.match(/token=([a-f0-9]+)/)[1];
+    // only the hash is stored
+    assert.ok(!one('SELECT 1 FROM password_resets WHERE token_hash = ?', token));
+
+    assert.equal((await fetch(url + '/reset?token=' + token)).status, 200);
+    assert.equal((await fetch(url + '/reset?token=bogus')).status, 400);
+    const mismatch = await form('/reset', { token, password: 'newpassword1', password2: 'different1' });
+    assert.equal(mismatch.status, 400);
+
+    const ok = await form('/reset', { token, password: 'newpassword1', password2: 'newpassword1' });
+    assert.equal(ok.status, 302);
+    assert.equal(ok.headers.get('location'), '/login?reset=1');
+
+    // link is single-use; old session is logged out; old password fails, new works
+    assert.equal((await form('/reset', { token, password: 'another12', password2: 'another12' })).status, 400);
+    assert.equal((await fetch(url + '/api/me', { headers: { cookie: oldCookie } })).status, 401);
+    assert.equal((await form('/login', { email: 'reset@x.com', password: 'password1' })).status, 401);
+    assert.equal((await form('/login', { email: 'reset@x.com', password: 'newpassword1' })).status, 302);
+
+    // expired links do not work
+    const { createPasswordReset } = await import('../src/auth.js');
+    const t2 = createPasswordReset(id);
+    run('UPDATE password_resets SET expires_at = 1');
+    assert.equal((await fetch(url + '/reset?token=' + t2)).status, 400);
+  } finally {
+    srv.close();
+    config.resendApiKey = '';
+    setMailTransport(null);
+  }
+});

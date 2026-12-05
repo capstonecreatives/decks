@@ -29,7 +29,13 @@ export const config = {
 
   // Email (optional). Without SMTP_URL, notifications are shown in the
   // dashboard only and email verification is skipped.
+  // Email. Use ONE of: BREVO_API_KEY, RESEND_API_KEY (HTTP APIs, work on
+  // Railway, which blocks SMTP on its cheaper plans) or SMTP_URL.
+  brevoApiKey: env.BREVO_API_KEY || '',
+  resendApiKey: env.RESEND_API_KEY || '',
   smtpUrl: env.SMTP_URL || '',
+  // "Name <address>" or just an address. With Brevo it must be a sender you
+  // verified in Brevo (Senders & IP); with Resend, an address on your domain.
   mailFrom: env.MAIL_FROM || 'PF Lead Opener <no-reply@localhost>',
 
   // New accounts need an admin's approval before they get credits or can link

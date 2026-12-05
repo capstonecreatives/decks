@@ -6,13 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
 import { all, one, run } from './db.js';
 import {
-  createSession, destroySession, hashPassword, loadAgent, loginRateLimited, randomToken,
+  completePasswordReset, createPasswordReset, createSession, destroySession, findPasswordReset, hashPassword,
+  loadAgent, loginRateLimited, randomToken,
   requireAdmin, requireAgent, sessionCookie, verifyPassword,
 } from './auth.js';
 import { activateIfReady, adjustCredits } from './credits.js';
 import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, startFresh } from './leads.js';
-import { notify, sendEmail } from './notify.js';
-import { adminPage, dashboardPage, loginPage, registerPage } from './views.js';
+import { emailEnabled, notify, sendEmail } from './notify.js';
+import { adminPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -46,7 +47,58 @@ export function buildApp({ wa, kickWorker = () => {} }) {
   app.get('/', (req, res) => res.redirect(req.agent ? '/dashboard' : '/login'));
   app.get('/login', (req, res) => (req.agent ? res.redirect('/dashboard') :
     res.send(loginPage({ notice: req.query.registered ? 'Account created. Log in to continue.' :
-      req.query.verified ? 'Email verified — your free credits are in your account.' : '' }))));
+      req.query.verified ? 'Email verified — your free credits are in your account.' :
+        req.query.reset ? 'Password changed. Log in with your new password.' : '' }))));
+
+  // ---------- forgot / reset password ----------
+  app.get('/forgot', (req, res) => res.send(forgotPage({ enabled: emailEnabled() })));
+
+  app.post('/forgot', async (req, res) => {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (!emailEnabled()) return res.status(503).send(forgotPage({ enabled: false }));
+    if (loginRateLimited(`forgot|${req.ip}|${email}`)) {
+      return res.status(429).send(forgotPage({ error: 'Too many requests. Try again in 15 minutes.', email }));
+    }
+    // Same answer whether or not the account exists, so this page can't be
+    // used to find out who is registered.
+    const done = forgotPage({ notice: 'If that email has an account, a reset link is on its way. ' +
+      'It works for 1 hour. Check your spam folder too.' });
+    const a = one('SELECT id, name FROM agents WHERE email = ?', email);
+    if (a) {
+      const token = createPasswordReset(a.id);
+      await sendEmail(email, 'Reset your PF Lead Opener password',
+        `Hi ${a.name},\n\nSomeone (hopefully you) asked to reset your PF Lead Opener password.\n` +
+        `Set a new one here (link works for 1 hour, once):\n${config.baseUrl}/reset?token=${token}\n\n` +
+        "If you didn't ask for this, ignore this email; your password stays the same.\n");
+      console.log(`[auth] password reset requested for agent=${a.id}`);
+    }
+    res.send(done);
+  });
+
+  app.get('/reset', (req, res) => {
+    const token = String(req.query.token || '');
+    if (!findPasswordReset(token)) {
+      return res.status(400).send(forgotPage({ enabled: emailEnabled(),
+        error: 'That reset link is invalid, already used or expired. Ask for a new one below.' }));
+    }
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.send(resetPage({ token }));
+  });
+
+  app.post('/reset', (req, res) => {
+    const token = String(req.body.token || '');
+    const pw = String(req.body.password || '');
+    if (pw.length < 8) return res.status(400).send(resetPage({ token, error: 'Password must be at least 8 characters.' }));
+    if (pw !== String(req.body.password2 || '')) return res.status(400).send(resetPage({ token, error: 'The two passwords do not match.' }));
+    const agentId = completePasswordReset(token, pw);
+    if (!agentId) {
+      return res.status(400).send(forgotPage({ enabled: emailEnabled(),
+        error: 'That reset link is invalid, already used or expired. Ask for a new one below.' }));
+    }
+    console.log(`[auth] password reset completed for agent=${agentId}`);
+    res.setHeader('Set-Cookie', sessionCookie('', 0));
+    res.redirect('/login?reset=1');
+  });
   app.get('/register', (req, res) => res.send(registerPage({ bonus: config.signupCredits })));
 
   app.post('/register', async (req, res) => {
@@ -64,7 +116,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
 
     const isFirst = !one('SELECT id FROM agents LIMIT 1');
     const isAdmin = isFirst || config.adminEmails.includes(email);
-    const needsVerify = !!config.smtpUrl;
+    const needsVerify = emailEnabled();
     const token = needsVerify ? randomToken(24) : null;
     const approved = isAdmin || !config.requireApproval;
     const r = run(`INSERT INTO agents (name, email, phone, password_hash, is_admin, email_verified, verify_token, approved)

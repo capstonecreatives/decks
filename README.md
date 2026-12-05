@@ -59,6 +59,19 @@ npm install playwright && npx playwright install chromium
 npm test
 ```
 
+## Email (forgot password, alerts)
+
+Without email the app works, but "Forgot password?" is switched off and alerts show only in
+the dashboard. Railway blocks SMTP on its cheaper plans, so use **Brevo** (free, 300/day):
+
+1. Sign up at brevo.com → **Senders, Domains & Dedicated IPs → Senders → Add a sender** with
+   your Gmail address, and click the confirmation email Brevo sends you.
+2. **SMTP & API → API keys → Generate a new API key.**
+3. In Railway → service → **Variables**, add `BREVO_API_KEY` = the key and
+   `MAIL_FROM` = `PF Lead Opener <the Gmail you verified>`.
+
+Once email works, new accounts must also confirm their email before getting credits.
+
 ## Deploy on Railway
 
 1. railway.com → **New Project** → **Deploy from GitHub repo** → `capstonecreatives/decks`.

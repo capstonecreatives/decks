@@ -20,6 +20,36 @@ export function verifyPassword(pw, stored) {
 
 export const randomToken = (n = 32) => crypto.randomBytes(n).toString('hex');
 
+export const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
+
+const RESET_TTL_MS = 60 * 60 * 1000;   // reset links work for 1 hour
+
+// Returns the raw token for the email; only its hash is stored, so a leaked
+// database cannot be used to reset anyone's password.
+export function createPasswordReset(agentId) {
+  const token = randomToken(32);
+  run('DELETE FROM password_resets WHERE agent_id = ? OR expires_at < ?', agentId, Date.now());
+  run('INSERT INTO password_resets (token_hash, agent_id, expires_at) VALUES (?,?,?)',
+    sha256(token), agentId, Date.now() + RESET_TTL_MS);
+  return token;
+}
+
+export function findPasswordReset(token) {
+  if (!token) return null;
+  return one('SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?',
+    sha256(token), Date.now()) || null;
+}
+
+// Sets the new password, burns the link, and logs the account out everywhere.
+export function completePasswordReset(token, newPassword) {
+  const r = findPasswordReset(token);
+  if (!r) return null;
+  run('UPDATE agents SET password_hash = ? WHERE id = ?', hashPassword(newPassword), r.agent_id);
+  run('UPDATE password_resets SET used_at = ? WHERE token_hash = ?', Date.now(), r.token_hash);
+  run('DELETE FROM sessions WHERE agent_id = ?', r.agent_id);
+  return r.agent_id;
+}
+
 export function createSession(agentId) {
   const token = randomToken();
   run('INSERT INTO sessions (token, agent_id, expires_at) VALUES (?,?,?)',

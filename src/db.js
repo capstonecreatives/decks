@@ -61,6 +61,12 @@ CREATE TABLE IF NOT EXISTS credit_ledger (
   created_by    INTEGER,
   created_at    INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash TEXT PRIMARY KEY,               -- sha256 of the emailed token
+  agent_id   INTEGER NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL,
+  used_at    INTEGER
+);
 CREATE TABLE IF NOT EXISTS notifications (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   agent_id   INTEGER NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
