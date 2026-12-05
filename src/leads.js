@@ -50,7 +50,11 @@ export function extractLeads(message) {
 export function ingestMessage(agentId, { message, timestampMs, sender = '' }) {
   const found = extractLeads(message);
   if (!found.length) return [];
-  if (!one('SELECT approved FROM agents WHERE id = ?', agentId)?.approved) return [];
+  const agent = one('SELECT approved, opener_on FROM agents WHERE id = ?', agentId);
+  if (!agent?.approved) return [];
+  // Auto-open switched off by the agent: keep a record, but don't open or charge.
+  const status = agent.opener_on ? 'queued' : 'skipped';
+  const note = agent.opener_on ? null : 'Opener was off';
   const now = Date.now();
   const ts = timestampMs || now;
   const maxAge = config.maxLeadAgeHours * 3600e3;
@@ -62,14 +66,25 @@ export function ingestMessage(agentId, { message, timestampMs, sender = '' }) {
   tx(() => {
     for (const l of found) {
       const r = run(`INSERT OR IGNORE INTO leads
-          (agent_id, lead_key, url, ref, title, sender, msg_ts, received_at, status, next_attempt_at)
-          VALUES (?,?,?,?,?,?,?,?, 'queued', 0)`,
-        agentId, l.key, l.url, l.ref, l.title, sender, ts, now);
-      if (r.changes === 1) created.push({ ...l, id: Number(r.lastInsertRowid) });
+          (agent_id, lead_key, url, ref, title, sender, msg_ts, received_at, status, next_attempt_at, last_error)
+          VALUES (?,?,?,?,?,?,?,?,?, 0, ?)`,
+        agentId, l.key, l.url, l.ref, l.title, sender, ts, now, status, note);
+      if (r.changes === 1) created.push({ ...l, id: Number(r.lastInsertRowid), status });
     }
   });
-  for (const l of created) console.log(`[leads] agent=${agentId} new lead ${l.ref || l.key}`);
+  for (const l of created) console.log(`[leads] agent=${agentId} new lead ${l.ref || l.key}${status === 'skipped' ? ' (opener off: not opened)' : ''}`);
   return created;
+}
+
+// The agent's own on/off switch. Turning it off skips anything still queued
+// or waiting (nothing is charged); a lead already being opened finishes.
+export function setOpener(agentId, on) {
+  return tx(() => {
+    run('UPDATE agents SET opener_on = ? WHERE id = ?', on ? 1 : 0, agentId);
+    const skipped = on ? 0 : run(`UPDATE leads SET status = 'skipped', last_error = 'Opener was off'
+      WHERE agent_id = ? AND status IN ('queued','waiting_credits')`, agentId).changes;
+    return { on: !!on, skipped };
+  });
 }
 
 // After a top-up: give held leads another go (if still inside the window).
@@ -84,6 +99,7 @@ export function releaseWaitingLeads(agentId) {
   });
 }
 
+// Retry is a deliberate "open this one", so it works even with the opener off.
 export function retryLead(agentId, leadId) {
   return run(`UPDATE leads SET status = 'queued', attempts = 0, next_attempt_at = 0, last_error = NULL
     WHERE id = ? AND agent_id = ? AND status IN ('failed','expired','skipped','waiting_credits')`,

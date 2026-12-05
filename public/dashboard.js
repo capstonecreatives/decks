@@ -92,6 +92,32 @@ async function renderNotices(unread) {
   $('#dismiss').onclick = async () => { await api('/api/notifications/read', {}); box.hidden = true; };
 }
 
+let openerBusy = false;
+function renderOpener(a) {
+  const on = a.opener_on;
+  const sw = $('#opener-switch');
+  sw.setAttribute('aria-checked', String(on));
+  sw.disabled = openerBusy || !a.approved;
+  $('#opener-card').classList.toggle('off', !on);
+  $('#opener-text').innerHTML = !a.approved ? 'Available once your account is approved.'
+    : on ? '<b style="color:var(--ok)">On.</b> New Property Finder leads are opened automatically, 24/7.'
+    : '<b>Off.</b> New leads are only listed — not opened and not charged. Turn on to resume.';
+  const live = document.getElementById('live');
+  if (live) { live.textContent = on ? '● Opener running 24/7' : '● Opener off'; live.classList.toggle('off', !on); }
+}
+$('#opener-switch').addEventListener('click', async () => {
+  const sw = $('#opener-switch');
+  const turnOn = sw.getAttribute('aria-checked') !== 'true';
+  if (!turnOn && !confirm('Turn auto-open off? New leads will not be opened (and not charged) until you turn it back on.')) return;
+  openerBusy = true; sw.disabled = true;
+  try {
+    const r = await api('/api/opener', { on: turnOn });
+    if (!turnOn && r.skipped) alert(`${r.skipped} lead(s) that were waiting were skipped.`);
+  } catch (e) { alert(e.message); }
+  openerBusy = false;
+  refresh();
+});
+
 async function refresh() {
   try {
     const q = $('#q').value.trim();
@@ -102,6 +128,7 @@ async function refresh() {
     $('#stat-line').textContent = `${s.opened || 0} opened all time` +
       (s.waiting_credits ? ` · ${s.waiting_credits} waiting for credits` : '') + (s.failed ? ` · ${s.failed} failed` : '');
     renderWa(me);
+    renderOpener(me.agent);
     renderLeads(leads);
     renderLedger(ledger);
     renderNotices(me.unread);

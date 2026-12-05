@@ -58,7 +58,7 @@ ${scripts}</body></html>`;
 <div class="shell">
   ${imp}
   <header class="topbar">
-    <div><h1>${esc(title)}</h1><div class="sub"><span id="clock"></span><span class="live">● Opener running 24/7</span></div></div>
+    <div><h1>${esc(title)}</h1><div class="sub"><span id="clock"></span><span class="live" id="live">● Opener running 24/7</span></div></div>
   </header>
   <main>${body}</main>
 </div>
@@ -112,6 +112,14 @@ export const dashboardPage = (agent) => layout('My dashboard', `
     <div class="muted small" id="wa-phone"></div></div>
   <div class="card stat"><div class="label">Opened (24h)</div><div class="big" id="opened24">–</div>
     <div class="muted small" id="stat-line"></div></div>
+</section>
+
+<section class="card opener" id="opener-card">
+  <div>
+    <h2 style="margin:0 0 4px">Auto-open leads</h2>
+    <div class="muted small" id="opener-text">Loading…</div>
+  </div>
+  <button class="switch" id="opener-switch" role="switch" aria-checked="false" aria-label="Auto-open leads" disabled><span></span></button>
 </section>
 
 <section class="card" id="notices" hidden></section>

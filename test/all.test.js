@@ -460,3 +460,54 @@ test('analytics: overview and agent detail numbers', async () => {
   assert.ok(o.leads.opened_all >= 3);
   assert.ok(o.top.some((a) => a.id === id && a.opened_30d === 3));
 });
+
+test('auto-open switch: off records leads without opening or charging; on resumes; retry still works', async () => {
+  const { setOpener, retryLead } = await import('../src/leads.js');
+  const id = makeAgent(undefined, 5);
+  worker.setOpener(async () => ({ ok: true, method: 'http' }));
+  const q = 'https://www.propertyfinder.qa/leads/sw-queued';
+  ingestMessage(id, { message: q, timestampMs: Date.now() });
+
+  assert.deepEqual(setOpener(id, false), { on: false, skipped: 1 });
+  assert.equal(leadRow(id, q).status, 'skipped');
+
+  const off = 'https://www.propertyfinder.qa/leads/sw-off';
+  const created = ingestMessage(id, { message: off, timestampMs: Date.now() });
+  assert.equal(created[0].status, 'skipped');
+  assert.equal(leadRow(id, off).last_error, 'Opener was off');
+  await worker.tick();
+  assert.equal(leadRow(id, off).status, 'skipped');
+  assert.equal(credits.getBalance(id), 5);
+
+  // a deliberate retry opens it even while off
+  assert.equal(retryLead(id, leadRow(id, off).id), true);
+  assert.equal(await worker.processLead(leadRow(id, off)), 'opened');
+  assert.equal(credits.getBalance(id), 4);
+
+  setOpener(id, true);
+  const on = 'https://www.propertyfinder.qa/leads/sw-on';
+  ingestMessage(id, { message: on, timestampMs: Date.now() });
+  assert.equal(await worker.processLead(leadRow(id, on)), 'opened');
+  assert.equal(credits.getBalance(id), 3);
+});
+
+test('auto-open switch API: agent toggles own account only', async () => {
+  const fakeWa = { getState: () => ({}), connect: async () => '', disconnect: async () => {} };
+  const app = buildApp({ wa: fakeWa });
+  const srv = app.listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const id = makeAgent('switch@x.com');
+    const sid = (await fetch(url + '/login', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'email=switch@x.com&password=password1' })).headers.get('set-cookie').split(';')[0];
+    const post = (body) => fetch(url + '/api/opener', { method: 'POST', headers: { cookie: sid, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    assert.equal((await post({ on: 'yes' })).status, 400);
+    assert.equal((await post({ on: false })).status, 200);
+    assert.equal(one('SELECT opener_on FROM agents WHERE id = ?', id).opener_on, 0);
+    const me = await (await fetch(url + '/api/me', { headers: { cookie: sid } })).json();
+    assert.equal(me.agent.opener_on, false);
+    await post({ on: true });
+    assert.equal(one('SELECT opener_on FROM agents WHERE id = ?', id).opener_on, 1);
+    assert.equal((await fetch(url + '/api/opener', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"on":false}' })).status, 401);
+  } finally { srv.close(); }
+});

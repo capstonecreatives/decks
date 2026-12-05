@@ -28,9 +28,12 @@ It never sends a message, never opens a customer chat and never marks anything a
    the credit history.
 6. **0 credits:** leads wait as "Waiting – no credits" and the agent is notified.
    When an admin tops up, waiting leads still inside 48h are opened automatically.
-7. **Alerts** (in the dashboard, and by email if SMTP is set): low credits (≤10),
+7. **Auto-open switch (agent):** each agent can turn auto-open **off** from their dashboard.
+   While off, new leads are listed as "Skipped – opener was off" and are neither opened nor
+   charged (Retry still opens one by hand). Turning it on resumes with new leads.
+8. **Alerts** (in the dashboard, and by email if SMTP is set): low credits (≤10),
    0 credits, WhatsApp unlinked, a lead that failed 3 times.
-8. **Admin page:** every agent's credits, WhatsApp status and counts, plus
+9. **Admin page:** every agent's credits, WhatsApp status and counts, plus
    top-up / deduct with a note.
 
 ## Run locally

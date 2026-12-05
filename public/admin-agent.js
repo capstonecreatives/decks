@@ -12,7 +12,7 @@ async function load() {
     <div class="row between">
       <div><h1 style="margin:0">${esc(a.name)} ${a.is_admin ? pill('opened', 'super admin') : ''} ${a.approved ? '' : pill('waiting_credits', 'not approved')}</h1>
         <div class="muted">${esc(a.email)} · ${esc(a.phone || '')} · joined ${esc(a.created_at)}</div>
-        <div class="muted small">WhatsApp: ${pill(wa, WA[wa] || wa)} ${a.wa_phone ? '+' + esc(a.wa_phone) : ''}
+        <div class="muted small">Auto-open: ${a.opener_on ? pill('opened', 'On') : pill('skipped', 'Off (switched off by agent)')} · WhatsApp: ${pill(wa, WA[wa] || wa)} ${a.wa_phone ? '+' + esc(a.wa_phone) : ''}
           ${a.wa_connected_at ? ' · linked ' + esc(new Date(a.wa_connected_at).toLocaleString()) : ''}
           ${d.wa_live?.lastError ? ' · last error: ' + esc(d.wa_live.lastError) : ''}
           · email ${a.email_verified ? 'verified' : 'not verified'}${d.last_login_at ? ' · last login ' + esc(when(d.last_login_at)) : ''}</div></div>

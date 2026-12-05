@@ -54,6 +54,7 @@ export function overview() {
       SUM(wa_status = 'connected') AS wa_connected,
       SUM(wa_status IN ('logged_out','replaced')) AS wa_needs_attention,
       SUM(unlimited = 1) AS unlimited,
+      SUM(opener_on = 0 AND approved = 1) AS opener_off,
       SUM(CASE WHEN unlimited = 0 THEN credits ELSE 0 END) AS credits_outstanding
     FROM agents`);
   for (const k of Object.keys(agents)) agents[k] = agents[k] || 0;
@@ -63,7 +64,7 @@ export function overview() {
       SUM(CASE WHEN reason = 'signup_bonus' AND created_at > ? THEN delta ELSE 0 END) AS welcome_30d
     FROM credit_ledger`, now - 30 * DAY, now - 30 * DAY, now - 30 * DAY);
   for (const k of Object.keys(credits)) credits[k] = credits[k] || 0;
-  const top = all(`SELECT a.id, a.name, a.email, a.credits, a.unlimited, a.wa_status, a.approved,
+  const top = all(`SELECT a.id, a.name, a.email, a.credits, a.unlimited, a.opener_on, a.wa_status, a.approved,
       SUM(l.status = 'opened' AND l.opened_at > ?) AS opened_30d,
       SUM(l.status = 'failed' AND l.received_at > ?) AS failed_30d,
       SUM(l.status = 'waiting_credits') AS waiting_now,
@@ -74,7 +75,7 @@ export function overview() {
 }
 
 export function agentDetail(agentId) {
-  const a = one(`SELECT id, name, email, phone, credits, unlimited, is_admin, approved, email_verified,
+  const a = one(`SELECT id, name, email, phone, credits, unlimited, opener_on, is_admin, approved, email_verified,
       wa_status, wa_phone, wa_connected_at, created_at FROM agents WHERE id = ?`, agentId);
   if (!a) return null;
   const used = one(`SELECT -SUM(delta) AS n FROM credit_ledger WHERE agent_id = ? AND reason = 'lead_opened'`, agentId).n || 0;

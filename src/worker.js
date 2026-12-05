@@ -29,6 +29,9 @@ export async function processLead(lead) {
     run(`UPDATE leads SET status = 'skipped', last_error = 'Account suspended' WHERE id = ?`, lead.id);
     return 'skipped';
   }
+  // Opener switched off: only leads the agent retried by hand (attempts reset
+  // to 0 and no error) would still be queued here, and those should open.
+  // Anything that arrived while off was already stored as skipped.
   if (!isUnlimited(lead.agent_id) && getBalance(lead.agent_id) < config.creditsPerLead) {
     run(`UPDATE leads SET status = 'waiting_credits' WHERE id = ?`, lead.id);
     const last = lastNoCreditNotice.get(lead.agent_id) || 0;

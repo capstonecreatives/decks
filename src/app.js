@@ -13,7 +13,7 @@ import {
 import { activateIfReady, adjustCredits } from './credits.js';
 import { isSuperAdminEmail } from './roles.js';
 import { agentDetail, allLeads, overview } from './analytics.js';
-import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, startFresh } from './leads.js';
+import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, setOpener, startFresh } from './leads.js';
 import { emailEnabled, notify, sendEmail } from './notify.js';
 import { adminAgentPage, adminLeadsPage, adminPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
 
@@ -42,6 +42,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
   const publicAgent = (a) => ({
     id: a.id, name: a.name, email: a.email, phone: a.phone, credits: a.credits,
     is_admin: !!a.is_admin, email_verified: !!a.email_verified, approved: !!a.approved, unlimited: !!a.unlimited,
+    opener_on: !!a.opener_on,
     wa_status: a.wa_status, wa_phone: a.wa_phone, wa_connected_at: a.wa_connected_at,
   });
 
@@ -241,13 +242,22 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     if (ok) kickWorker();
     res.status(ok ? 200 : 404).json({ ok });
   });
+  app.post('/api/opener', requireAgent, (req, res) => {
+    if (typeof req.body.on !== 'boolean') return res.status(400).json({ error: 'Send {"on": true|false}' });
+    const r = setOpener(req.agent.id, req.body.on);
+    console.log(`[opener] agent=${req.agent.id} turned auto-open ${r.on ? 'ON' : 'OFF'}` +
+      (req.impersonator ? ` (by super admin ${req.impersonator.id})` : ''));
+    if (r.on) kickWorker();
+    res.json(r);
+  });
+
   app.post('/api/leads/start-fresh', requireAgent, (req, res) => {
     res.json({ skipped: startFresh(req.agent.id) });
   });
 
   // ---------- admin API ----------
   app.get('/api/admin/agents', requireAgent, requireAdmin, (req, res) => {
-    res.json(all(`SELECT a.id, a.name, a.email, a.phone, a.credits, a.is_admin, a.email_verified, a.approved, a.unlimited,
+    res.json(all(`SELECT a.id, a.name, a.email, a.phone, a.credits, a.is_admin, a.email_verified, a.approved, a.unlimited, a.opener_on,
         a.wa_status, a.wa_phone, a.created_at,
         SUM(l.status = 'opened') AS opened, SUM(l.status = 'waiting_credits') AS waiting,
         SUM(l.status = 'failed') AS failed
