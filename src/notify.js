@@ -56,13 +56,13 @@ export async function sendEmail(to, subject, text) {
 }
 
 const SUBJECTS = {
-  low_credits: 'Your PF Lead Opener credits are running low',
-  no_credits: 'PF Lead Opener paused: no credits left',
-  wa_logged_out: 'PF Lead Opener: WhatsApp disconnected — scan the QR again',
-  lead_failed: 'PF Lead Opener: a lead could not be opened',
-  new_signup: 'PF Lead Opener: new sign-up waiting for approval',
-  approved: 'Your PF Lead Opener account is approved',
-  suspended: 'Your PF Lead Opener account was suspended',
+  low_credits: 'Your Aura credits are running low',
+  no_credits: 'Aura paused: no credits left',
+  wa_logged_out: 'Aura: WhatsApp disconnected — scan the QR again',
+  lead_failed: 'Aura: a lead could not be opened',
+  new_signup: 'Aura: new sign-up waiting for approval',
+  approved: 'Your Aura account is approved',
+  suspended: 'Your Aura account was suspended',
 };
 
 export function notify(agentId, kind, message, { email = true } = {}) {
@@ -72,7 +72,7 @@ export function notify(agentId, kind, message, { email = true } = {}) {
   if (email) {
     const agent = one('SELECT email FROM agents WHERE id = ?', agentId);
     if (agent) {
-      sendEmail(agent.email, SUBJECTS[kind] || 'PF Lead Opener',
+      sendEmail(agent.email, SUBJECTS[kind] || 'Aura',
         `${message}\n\nOpen your dashboard: ${config.baseUrl}/dashboard`).catch(() => {});
     }
   }

@@ -12,7 +12,7 @@ applyAdminPasswordReset();
 wa.onLeads(() => kickWorker());
 const app = buildApp({ wa, kickWorker });
 const server = app.listen(config.port, () => {
-  console.log(`PF Lead Opener listening on ${config.baseUrl} (open mode: ${config.openMode})`);
+  console.log(`Aura listening on ${config.baseUrl} (open mode: ${config.openMode})`);
 });
 startWorker();
 wa.restoreAll();

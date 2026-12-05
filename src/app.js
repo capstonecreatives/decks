@@ -69,8 +69,8 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     const a = one('SELECT id, name FROM agents WHERE email = ?', email);
     if (a) {
       const token = createPasswordReset(a.id);
-      await sendEmail(email, 'Reset your PF Lead Opener password',
-        `Hi ${a.name},\n\nSomeone (hopefully you) asked to reset your PF Lead Opener password.\n` +
+      await sendEmail(email, 'Reset your Aura password',
+        `Hi ${a.name},\n\nSomeone (hopefully you) asked to reset your Aura password.\n` +
         `Set a new one here (link works for 1 hour, once):\n${config.baseUrl}/reset?token=${token}\n\n` +
         "If you didn't ask for this, ignore this email; your password stays the same.\n");
       console.log(`[auth] password reset requested for agent=${a.id}`);
@@ -134,7 +134,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
       }
     }
     if (needsVerify) {
-      await sendEmail(email, 'Verify your PF Lead Opener account',
+      await sendEmail(email, 'Verify your Aura account',
         `Hi ${name},\n\nConfirm your email to receive your ${config.signupCredits} free credits:\n` +
         `${config.baseUrl}/verify?token=${token}\n`);
     } else {

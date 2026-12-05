@@ -7,7 +7,7 @@ async function load() {
   const d = await api(`/api/admin/agents/${ID}`);
   const a = d.agent, L = d.leads;
   const wa = d.wa_live?.status || a.wa_status;
-  document.title = `${a.name} · PF Lead Opener`;
+  document.title = `${a.name} · Aura`;
   $('#profile').innerHTML = `
     <div class="row between">
       <div><h1 style="margin:0">${esc(a.name)} ${a.is_admin ? pill('opened', 'super admin') : ''} ${a.approved ? '' : pill('waiting_credits', 'not approved')}</h1>

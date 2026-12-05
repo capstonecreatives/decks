@@ -14,13 +14,14 @@ const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const head = (title) => `<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} · PF Lead Opener</title>
+<title>${esc(title)} · Aura</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>`;
 
-const brand = `<a class="brand" href="/"><span class="logo">${icon('bolt')}</span><span>PF Lead<br><b>Opener</b></span></a>`;
+const brand = `<a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6.8"/><circle cx="12" cy="12" r="10.2" opacity=".45"/></svg></span><b>Aura</b></a>`;
 
 export function layout(title, body, { agent = null, script = '', active = '' } = {}) {
   const scripts = [].concat(script || []).map((src) => `<script src="${src}" defer></script>`).join('');
