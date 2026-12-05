@@ -10,7 +10,7 @@ openDb();
 // always recover admin access by setting the variable and restarting.
 if (config.adminEmails.length) {
   const marks = config.adminEmails.map(() => '?').join(',');
-  const n = getDb().prepare(`UPDATE agents SET is_admin = 1 WHERE is_admin = 0 AND lower(email) IN (${marks})`)
+  const n = getDb().prepare(`UPDATE agents SET is_admin = 1, approved = 1 WHERE (is_admin = 0 OR approved = 0) AND lower(email) IN (${marks})`)
     .run(...config.adminEmails).changes;
   if (n) console.log(`[admin] promoted ${n} account(s) from ADMIN_EMAILS`);
 }

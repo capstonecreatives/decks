@@ -50,6 +50,7 @@ export function extractLeads(message) {
 export function ingestMessage(agentId, { message, timestampMs, sender = '' }) {
   const found = extractLeads(message);
   if (!found.length) return [];
+  if (!one('SELECT approved FROM agents WHERE id = ?', agentId)?.approved) return [];
   const now = Date.now();
   const ts = timestampMs || now;
   const maxAge = config.maxLeadAgeHours * 3600e3;

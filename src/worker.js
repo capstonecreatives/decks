@@ -25,6 +25,10 @@ function expireOld() {
 }
 
 export async function processLead(lead) {
+  if (!one('SELECT approved FROM agents WHERE id = ?', lead.agent_id)?.approved) {
+    run(`UPDATE leads SET status = 'skipped', last_error = 'Account suspended' WHERE id = ?`, lead.id);
+    return 'skipped';
+  }
   if (getBalance(lead.agent_id) < config.creditsPerLead) {
     run(`UPDATE leads SET status = 'waiting_credits' WHERE id = ?`, lead.id);
     const last = lastNoCreditNotice.get(lead.agent_id) || 0;

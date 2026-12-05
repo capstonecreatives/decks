@@ -24,12 +24,15 @@ function renderWa(me) {
   const { status, qr } = me.wa;
   $('#wa-status').innerHTML = `<span class="pill ${status}">${esc(WA_LABEL[status] || status)}</span>`;
   $('#wa-phone').textContent = me.agent.wa_phone && status === 'connected' ? '+' + me.agent.wa_phone : '';
-  const key = status + (qr || '') + (me.wa.lastError || '');
+  const key = status + (qr || '') + (me.wa.lastError || '') + me.agent.approved;
   if (key === lastWa) return;
   lastWa = key;
   const body = $('#wa-body');
   if (!me.agent.email_verified) {
     body.innerHTML = '<p class="alert warn">Check your inbox and click the verification link to receive your credits and connect WhatsApp.</p>';
+  } else if (!me.agent.approved) {
+    body.innerHTML = '<p class="alert warn">Thanks for registering. Your account is waiting for approval by the admin. ' +
+      'Once approved, your free credits are added and you can connect WhatsApp here.</p>';
   } else if (status === 'connected') {
     body.innerHTML = `<p>✅ Linked. New Property Finder leads are opened automatically, 24/7 — your laptop can be off.</p>
       <p class="muted small">This app only reads incoming messages. It never sends, never opens a customer chat and never marks anything as read.</p>

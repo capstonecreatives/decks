@@ -8,7 +8,10 @@ It never sends a message, never opens a customer chat and never marks anything a
 
 ## How it works
 
-1. **Register:** an agent signs up and gets `SIGNUP_CREDITS` (100) free credits.
+1. **Register:** an agent signs up. Their account is **pending** until an admin clicks
+   **Approve** on the Admin page; only then do they get `SIGNUP_CREDITS` (100) free credits
+   and can link WhatsApp. Admins are notified of each sign-up. Admins can also **Suspend**
+   an agent (unlinks WhatsApp, stops opening, keeps credits). `REQUIRE_APPROVAL=0` turns this off.
 2. **Link WhatsApp once:** Dashboard → Connect WhatsApp → scan the QR code from
    *WhatsApp → Settings → Linked devices*. The server is now a linked device. It
    only listens, and does not show as "online", so the phone still gets notifications.

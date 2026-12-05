@@ -32,6 +32,10 @@ export const config = {
   smtpUrl: env.SMTP_URL || '',
   mailFrom: env.MAIL_FROM || 'PF Lead Opener <no-reply@localhost>',
 
+  // New accounts need an admin's approval before they get credits or can link
+  // WhatsApp. Set REQUIRE_APPROVAL=0 to let anyone start straight away.
+  requireApproval: env.REQUIRE_APPROVAL !== '0',
+
   adminEmails: (env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
   cookieSecure: env.COOKIE_SECURE === '1',
   devTools: env.DEV_TOOLS === '1',

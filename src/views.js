@@ -96,6 +96,7 @@ ${agent.__dev ? `<section class="card"><h2>Dev: simulate a Property Finder messa
 
 export const adminPage = (agent) => layout('Admin', `
 <section class="card">
+  <p class="muted small" style="margin-top:0">New sign-ups appear at the top as <b>Pending approval</b>. Approving gives them their welcome credits and lets them connect WhatsApp.</p>
   <div class="row between"><h2>Agents</h2><input id="q" placeholder="Search name / email" class="small-input"></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Agent</th><th>WhatsApp</th><th>Credits</th><th>Opened</th><th>Waiting</th><th>Failed</th><th>Joined</th><th>Adjust credits</th></tr></thead>

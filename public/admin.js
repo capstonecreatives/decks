@@ -14,7 +14,10 @@ function render() {
   const rows = agents.filter((a) => !q || (a.name + ' ' + a.email).toLowerCase().includes(q));
   $('#agents').innerHTML = rows.map((a) => `<tr>
     <td><b>${esc(a.name)}</b>${a.is_admin ? ' <span class="pill">admin</span>' : ''}<div class="muted small">${esc(a.email)} · ${esc(a.phone || '')}</div>
-      ${a.email_verified ? '' : '<div class="small" style="color:var(--warn)">email not verified</div>'}</td>
+      ${a.email_verified ? '' : '<div class="small" style="color:var(--warn)">email not verified</div>'}
+      <div style="margin-top:6px">${a.approved
+        ? (a.is_admin ? '' : `<button class="btn danger sm" data-suspend="${a.id}">Suspend</button>`)
+        : `<span class="pill waiting_credits">Pending approval</span> <button class="btn sm" data-approve="${a.id}">Approve</button>`}</div></td>
     <td><span class="pill ${a.wa_status}">${esc(a.wa_status)}</span><div class="muted small">${a.wa_phone ? '+' + esc(a.wa_phone) : ''}</div></td>
     <td class="num"><b>${a.credits}</b></td>
     <td class="num">${a.opened || 0}</td><td class="num">${a.waiting || 0}</td><td class="num">${a.failed || 0}</td>
@@ -25,7 +28,26 @@ function render() {
   </tr>`).join('') || '<tr><td colspan="8" class="muted">No agents.</td></tr>';
 }
 
+async function post(url) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Request failed');
+  return j;
+}
+
 document.addEventListener('click', async (e) => {
+  const approve = e.target.dataset?.approve;
+  const suspend = e.target.dataset?.suspend;
+  if (approve || suspend) {
+    const a = agents.find((x) => String(x.id) === (approve || suspend));
+    if (suspend && !confirm(`Suspend ${a.name}? Their WhatsApp is unlinked and leads stop opening. Credits are kept.`)) return;
+    e.target.disabled = true;
+    try {
+      const r = await post(`/api/admin/agents/${approve || suspend}/${approve ? 'approve' : 'suspend'}`);
+      if (approve) alert(`${a.name} approved.` + (r.credited ? ' Welcome credits added.' : ''));
+    } catch (err) { alert(err.message); }
+    return load();
+  }
   const id = e.target.dataset?.apply;
   if (!id) return;
   const amount = Number(document.querySelector(`[data-amt="${id}"]`).value);

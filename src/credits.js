@@ -25,6 +25,14 @@ export function grantSignupBonus(agentId) {
   });
 }
 
+// The welcome credits are given once the account is both email-verified and
+// approved by an admin (whichever happens last).
+export function activateIfReady(agentId) {
+  const a = one('SELECT approved, email_verified FROM agents WHERE id = ?', agentId);
+  if (!a || !a.approved || !a.email_verified) return false;
+  return grantSignupBonus(agentId);
+}
+
 // Admin adjustment. Positive = top-up, negative = deduction (never below 0).
 export function adjustCredits(agentId, amount, { note = null, by = null } = {}) {
   amount = Math.trunc(Number(amount));

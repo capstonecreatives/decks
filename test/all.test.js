@@ -21,7 +21,7 @@ const { hashPassword } = await import('../src/auth.js');
 before(() => openDb(':memory:'));
 
 function makeAgent(email = `a${Math.random()}@x.com`, credits0 = 0) {
-  const r = run('INSERT INTO agents (name,email,phone,password_hash,email_verified,credits) VALUES (?,?,?,?,1,?)',
+  const r = run('INSERT INTO agents (name,email,phone,password_hash,email_verified,approved,credits) VALUES (?,?,?,?,1,1,?)',
     'Test', email, '+974', hashPassword('password1'), credits0);
   return Number(r.lastInsertRowid);
 }
@@ -215,6 +215,24 @@ test('register → 100 credits → dashboard API → admin top-up', async () => 
     const cookie2 = reg2.headers.get('set-cookie').split(';')[0];
     assert.equal((await fetch(url + '/api/admin/agents', { headers: { cookie: cookie2 } })).status, 403);
 
+    // ...and is pending: no credits, cannot link WhatsApp, admin is notified
+    const pending = await (await fetch(url + '/api/me', { headers: { cookie: cookie2 } })).json();
+    assert.equal(pending.agent.approved, false);
+    assert.equal(pending.agent.credits, 0);
+    const blocked = await fetch(url + '/api/whatsapp/connect', { method: 'POST', headers: { cookie: cookie2, 'Content-Type': 'application/json' }, body: '{}' });
+    assert.equal(blocked.status, 403);
+    assert.ok(one(`SELECT 1 FROM notifications n JOIN agents a ON a.id = n.agent_id WHERE a.email = 'boss@x.com' AND n.kind = 'new_signup'`));
+    const pendingId = one('SELECT id FROM agents WHERE email = ?', 'agent@x.com').id;
+    assert.deepEqual(ingestMessage(pendingId, { message: 'https://www.propertyfinder.qa/leads/pend1', timestampMs: Date.now() }), []);
+
+    // admin approves → welcome credits, once
+    const ap = await (await fetch(url + `/api/admin/agents/${pendingId}/approve`, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: '{}' })).json();
+    assert.equal(ap.credited, true);
+    await fetch(url + `/api/admin/agents/${pendingId}/approve`, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: '{}' });
+    assert.equal(credits.getBalance(pendingId), 100);
+    // agents cannot approve anyone
+    assert.equal((await fetch(url + `/api/admin/agents/${pendingId}/approve`, { method: 'POST', headers: { cookie: cookie2, 'Content-Type': 'application/json' }, body: '{}' })).status, 403);
+
     // CSRF guard: a form POST to the API is refused
     const csrf = await fetch(url + '/api/leads/start-fresh', { method: 'POST', headers: { cookie, 'Content-Type': 'application/x-www-form-urlencoded' }, body: '' });
     assert.equal(csrf.status, 415);
@@ -236,5 +254,13 @@ test('register → 100 credits → dashboard API → admin top-up', async () => 
 
     const csv = await (await fetch(url + '/leads.csv', { headers: { cookie: cookie2 } })).text();
     assert.match(csv, /S1/);
+
+    // suspend: queued leads skipped, WhatsApp unlinked, admin cannot suspend self
+    ingestMessage(agentId, { message: 'https://www.propertyfinder.qa/leads/susp1', timestampMs: Date.now() });
+    const sus = await fetch(url + `/api/admin/agents/${agentId}/suspend`, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: '{}' });
+    assert.equal(sus.status, 200);
+    assert.equal(one(`SELECT status FROM leads WHERE lead_key = 'https://www.propertyfinder.qa/leads/susp1'`).status, 'skipped');
+    const adminId = one('SELECT id FROM agents WHERE email = ?', 'boss@x.com').id;
+    assert.equal((await fetch(url + `/api/admin/agents/${adminId}/suspend`, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: '{}' })).status, 400);
   } finally { srv.close(); }
 });

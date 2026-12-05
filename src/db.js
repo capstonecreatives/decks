@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS agents (
   password_hash   TEXT NOT NULL,
   is_admin        INTEGER NOT NULL DEFAULT 0,
   email_verified  INTEGER NOT NULL DEFAULT 0,
+  approved        INTEGER NOT NULL DEFAULT 0,
   verify_token    TEXT,
   signup_bonus_given INTEGER NOT NULL DEFAULT 0,
   credits         INTEGER NOT NULL DEFAULT 0,
@@ -76,7 +77,18 @@ export function openDb(file) {
   db = new DatabaseSync(target);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
   db.exec(SCHEMA);
+  migrate();
   return db;
+}
+
+// Columns added after the first release. Existing accounts are approved, so
+// nobody who was already using the app gets locked out.
+function migrate() {
+  const cols = db.prepare('PRAGMA table_info(agents)').all().map((c) => c.name);
+  if (!cols.includes('approved')) {
+    db.exec('ALTER TABLE agents ADD COLUMN approved INTEGER NOT NULL DEFAULT 0');
+    db.exec('UPDATE agents SET approved = 1');
+  }
 }
 
 export function getDb() {

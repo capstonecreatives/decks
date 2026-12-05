@@ -9,9 +9,9 @@ import {
   createSession, destroySession, hashPassword, loadAgent, loginRateLimited, randomToken,
   requireAdmin, requireAgent, sessionCookie, verifyPassword,
 } from './auth.js';
-import { adjustCredits, grantSignupBonus } from './credits.js';
+import { activateIfReady, adjustCredits } from './credits.js';
 import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, startFresh } from './leads.js';
-import { sendEmail } from './notify.js';
+import { notify, sendEmail } from './notify.js';
 import { adminPage, dashboardPage, loginPage, registerPage } from './views.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -38,7 +38,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
 
   const publicAgent = (a) => ({
     id: a.id, name: a.name, email: a.email, phone: a.phone, credits: a.credits,
-    is_admin: !!a.is_admin, email_verified: !!a.email_verified,
+    is_admin: !!a.is_admin, email_verified: !!a.email_verified, approved: !!a.approved,
     wa_status: a.wa_status, wa_phone: a.wa_phone, wa_connected_at: a.wa_connected_at,
   });
 
@@ -66,16 +66,23 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     const isAdmin = isFirst || config.adminEmails.includes(email);
     const needsVerify = !!config.smtpUrl;
     const token = needsVerify ? randomToken(24) : null;
-    const r = run(`INSERT INTO agents (name, email, phone, password_hash, is_admin, email_verified, verify_token)
-                   VALUES (?,?,?,?,?,?,?)`, name, email, phone, hashPassword(password), isAdmin ? 1 : 0,
-    needsVerify ? 0 : 1, token);
+    const approved = isAdmin || !config.requireApproval;
+    const r = run(`INSERT INTO agents (name, email, phone, password_hash, is_admin, email_verified, verify_token, approved)
+                   VALUES (?,?,?,?,?,?,?,?)`, name, email, phone, hashPassword(password), isAdmin ? 1 : 0,
+    needsVerify ? 0 : 1, token, approved ? 1 : 0);
     const id = Number(r.lastInsertRowid);
+    if (!approved) {
+      for (const admin of all('SELECT id FROM agents WHERE is_admin = 1')) {
+        notify(admin.id, 'new_signup', `New sign-up waiting for approval: ${name} (${email}, ${phone}). ` +
+          'Approve or ignore it on the Admin page.');
+      }
+    }
     if (needsVerify) {
       await sendEmail(email, 'Verify your PF Lead Opener account',
         `Hi ${name},\n\nConfirm your email to receive your ${config.signupCredits} free credits:\n` +
         `${config.baseUrl}/verify?token=${token}\n`);
     } else {
-      grantSignupBonus(id);
+      activateIfReady(id);
     }
     res.setHeader('Set-Cookie', sessionCookie(createSession(id)));
     res.redirect('/dashboard');
@@ -85,7 +92,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     const a = one('SELECT id FROM agents WHERE verify_token = ?', String(req.query.token || ''));
     if (!a) return res.status(400).send(loginPage({ error: 'That verification link is invalid or was already used.' }));
     run('UPDATE agents SET email_verified = 1, verify_token = NULL WHERE id = ?', a.id);
-    grantSignupBonus(a.id);
+    activateIfReady(a.id);
     res.redirect('/login?verified=1');
   });
 
@@ -149,6 +156,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
 
   app.post('/api/whatsapp/connect', requireAgent, async (req, res) => {
     if (!req.agent.email_verified) return res.status(403).json({ error: 'Verify your email first.' });
+    if (!req.agent.approved) return res.status(403).json({ error: 'Your account is waiting for admin approval.' });
     try { res.json({ status: await wa.connect(req.agent.id) }); }
     catch (e) { console.error(e); res.status(500).json({ error: 'Could not start WhatsApp: ' + e.message }); }
   });
@@ -168,12 +176,39 @@ export function buildApp({ wa, kickWorker = () => {} }) {
 
   // ---------- admin API ----------
   app.get('/api/admin/agents', requireAgent, requireAdmin, (req, res) => {
-    res.json(all(`SELECT a.id, a.name, a.email, a.phone, a.credits, a.is_admin, a.email_verified,
+    res.json(all(`SELECT a.id, a.name, a.email, a.phone, a.credits, a.is_admin, a.email_verified, a.approved,
         a.wa_status, a.wa_phone, a.created_at,
         SUM(l.status = 'opened') AS opened, SUM(l.status = 'waiting_credits') AS waiting,
         SUM(l.status = 'failed') AS failed
       FROM agents a LEFT JOIN leads l ON l.agent_id = a.id
-      GROUP BY a.id ORDER BY a.id DESC`));
+      GROUP BY a.id ORDER BY a.approved ASC, a.id DESC`));
+  });
+
+  // Approve: the agent gets the welcome credits (once) and can link WhatsApp.
+  app.post('/api/admin/agents/:id/approve', requireAgent, requireAdmin, (req, res) => {
+    const id = Number(req.params.id);
+    const a = one('SELECT id FROM agents WHERE id = ?', id);
+    if (!a) return res.status(404).json({ error: 'Agent not found' });
+    run('UPDATE agents SET approved = 1 WHERE id = ?', id);
+    const credited = activateIfReady(id);
+    notify(id, 'approved', 'Your account has been approved' +
+      (credited ? ` and ${config.signupCredits} credits were added` : '') + '. You can now connect WhatsApp.');
+    res.json({ ok: true, credited });
+  });
+
+  // Suspend: unlinks WhatsApp and stops lead opening. Credits are kept.
+  app.post('/api/admin/agents/:id/suspend', requireAgent, requireAdmin, async (req, res) => {
+    const id = Number(req.params.id);
+    if (id === req.agent.id) return res.status(400).json({ error: 'You cannot suspend yourself.' });
+    const a = one('SELECT is_admin FROM agents WHERE id = ?', id);
+    if (!a) return res.status(404).json({ error: 'Agent not found' });
+    if (a.is_admin) return res.status(400).json({ error: 'Admins cannot be suspended here.' });
+    run('UPDATE agents SET approved = 0 WHERE id = ?', id);
+    run(`UPDATE leads SET status = 'skipped', last_error = 'Account suspended'
+         WHERE agent_id = ? AND status IN ('queued','waiting_credits')`, id);
+    await wa.disconnect(id);
+    notify(id, 'suspended', 'Your account was suspended by an admin. Leads are no longer being opened.');
+    res.json({ ok: true });
   });
 
   app.post('/api/admin/agents/:id/credits', requireAgent, requireAdmin, (req, res) => {
