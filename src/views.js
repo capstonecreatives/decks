@@ -140,7 +140,7 @@ export const dashboardPage = (agent) => layout('My dashboard', `
 <section class="card" id="notices" hidden></section>
 
 <section class="card" id="wa-card">
-  <h2>WhatsApp connection</h2>
+  <div class="row between"><h2 id="wa-title">WhatsApp connection</h2><button class="btn ghost sm" id="wa-add" hidden>+ Add number</button></div>
   <div id="wa-body"></div>
 </section>
 

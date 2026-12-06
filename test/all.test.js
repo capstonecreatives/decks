@@ -511,3 +511,88 @@ test('auto-open switch API: agent toggles own account only', async () => {
     assert.equal((await fetch(url + '/api/opener', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"on":false}' })).status, 401);
   } finally { srv.close(); }
 });
+
+test('WhatsApp numbers: agents link 1, super admin several; owners only; one lead across numbers', async () => {
+  const live = new Map();
+  const fakeWa = { getState: (id) => live.get(id) || {}, connect: async (id) => { live.set(id, { status: 'waiting_qr', qr: 'data:x' }); return 'waiting_qr'; },
+    disconnect: async (id) => { live.delete(id); } };
+  const app = buildApp({ wa: fakeWa });
+  const srv = app.listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  const form = (p, body) => fetch(url + p, { method: 'POST', redirect: 'manual',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
+  const api = (p, cookie, body = {}) => fetch(url + p, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const me = async (cookie) => (await (await fetch(url + '/api/me', { headers: { cookie } })).json());
+  try {
+    const admin = makeAgent('wa-admin@x.com');
+    run('UPDATE agents SET is_admin = 1 WHERE id = ?', admin);
+    const agent = makeAgent('wa-agent@x.com');
+    const login = async (email) => (await form('/login', { email, password: 'password1' })).headers.get('set-cookie').split(';')[0];
+    const ac = await login('wa-admin@x.com'), gc = await login('wa-agent@x.com');
+
+    // agent: one number only
+    const g1 = await (await api('/api/whatsapp/accounts', gc)).json();
+    assert.equal(g1.status, 'waiting_qr');
+    assert.equal((await api('/api/whatsapp/accounts', gc)).status, 400);
+    assert.equal((await me(gc)).wa.max, 1);
+    assert.equal((await me(gc)).wa.accounts[0].qr, 'data:x');
+
+    // super admin: several, with names
+    const a1 = await (await api('/api/whatsapp/accounts', ac, { label: 'Office line' })).json();
+    const a2 = await (await api('/api/whatsapp/accounts', ac, { label: 'Personal' })).json();
+    const m = await me(ac);
+    assert.equal(m.wa.max, 10);
+    assert.deepEqual(m.wa.accounts.map((a) => a.label), ['Office line', 'Personal']);
+
+    // nobody can touch someone else's number
+    assert.equal((await api(`/api/whatsapp/accounts/${a1.id}/remove`, gc)).status, 404);
+    assert.equal((await api(`/api/whatsapp/accounts/${g1.id}/disconnect`, ac)).status, 404);
+
+    // the summary row: connected if any number is connected
+    const { setAccountStatus } = await import('../src/wa-accounts.js');
+    setAccountStatus(a1.id, 'connected', { phone: '97411111111' });
+    setAccountStatus(a2.id, 'connected', { phone: '97422222222' });
+    const row = one('SELECT wa_status, wa_phone FROM agents WHERE id = ?', admin);
+    assert.equal(row.wa_status, 'connected');
+    assert.equal(row.wa_phone, '97411111111, +97422222222');
+
+    // the same lead on both numbers: one lead, remembered on the first number
+    const link = 'https://www.propertyfinder.qa/leads/twonumbers';
+    assert.equal(ingestMessage(admin, { message: link, accountId: a1.id }).length, 1);
+    assert.equal(ingestMessage(admin, { message: link, accountId: a2.id }).length, 0);
+    assert.equal(one('SELECT wa_account_id FROM leads WHERE agent_id = ? AND lead_key = ?', admin, leadKey(link)).wa_account_id, a1.id);
+
+    // remove one; the other keeps the summary connected
+    assert.equal((await api(`/api/whatsapp/accounts/${a2.id}/remove`, ac)).status, 200);
+    assert.equal((await me(ac)).wa.accounts.length, 1);
+    assert.equal(one('SELECT wa_phone FROM agents WHERE id = ?', admin).wa_phone, '97411111111');
+  } finally { srv.close(); }
+});
+
+test('upgrade: an existing WhatsApp link becomes the first number, without re-scanning', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aura-mig-'));
+  const db = path.resolve('src/db.js');
+  const env = { ...process.env, DATA_DIR: dir };
+  // An "old" database: agent linked, session folder named after the agent.
+  execFileSync(process.execPath, ['--disable-warning=ExperimentalWarning', '--input-type=module', '-e', `
+    const { openDb, run } = await import(${JSON.stringify('file://' + db)});
+    openDb();
+    run("INSERT INTO agents (id,name,email,password_hash,wa_status,wa_phone) VALUES (7,'Old','old@x.com','x','connected','97470000000')");
+    run('INSERT INTO leads (agent_id,lead_key,url,msg_ts,received_at,status) VALUES (7,?,?,1,1,?)', 'k', 'u', 'opened');
+    run('PRAGMA user_version = 0');`], { env });
+  fs.mkdirSync(path.join(dir, 'wa-sessions', '7'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'wa-sessions', '7', 'creds.json'), '{}');
+  const out = execFileSync(process.execPath, ['--disable-warning=ExperimentalWarning', '--input-type=module', '-e', `
+    const { openDb, all } = await import(${JSON.stringify('file://' + db)});
+    openDb();
+    console.log(JSON.stringify({ acc: all('SELECT * FROM wa_accounts'), leads: all('SELECT wa_account_id FROM leads') }));`], { env }).toString();
+  const r = JSON.parse(out);
+  assert.equal(r.acc.length, 1);
+  assert.equal(r.acc[0].agent_id, 7);
+  assert.equal(r.acc[0].status, 'connected');
+  assert.equal(r.acc[0].phone, '97470000000');
+  assert.equal(r.leads[0].wa_account_id, r.acc[0].id);
+  assert.ok(fs.existsSync(path.join(dir, 'wa-sessions', 'acc-' + r.acc[0].id, 'creds.json')), 'login folder moved');
+  assert.ok(!fs.existsSync(path.join(dir, 'wa-sessions', '7')));
+});

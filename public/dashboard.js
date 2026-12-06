@@ -20,53 +20,118 @@ const LEAD_LABEL = {
 const REASON = { signup_bonus: 'Welcome credits', lead_opened: 'Lead opened', admin_topup: 'Top-up', admin_deduct: 'Adjustment' };
 
 let lastWa = '';
+const accName = (a, i) => a.label || (a.phone ? '+' + a.phone : `WhatsApp ${i + 1}`);
+let waAccounts = [];
+
+// One block per linked number. Agents have one; the super admin can add more.
 function renderWa(me) {
-  const { status, qr } = me.wa;
+  const { accounts, max } = me.wa;
+  waAccounts = accounts;
+  const multi = max > 1;
+  const linked = accounts.filter((a) => a.status === 'connected');
+  const status = me.wa.status;
   $('#wa-status').innerHTML = `<span class="pill ${status}">${esc(WA_LABEL[status] || status)}</span>`;
-  $('#wa-phone').textContent = me.agent.wa_phone && status === 'connected' ? '+' + me.agent.wa_phone : '';
-  const key = status + (qr || '') + (me.wa.lastError || '') + me.agent.approved;
+  $('#wa-phone').textContent = accounts.length > 1 ? `${linked.length} of ${accounts.length} numbers linked`
+    : linked[0]?.phone ? '+' + linked[0].phone : '';
+  $('#wa-title').textContent = multi ? 'WhatsApp numbers' : 'WhatsApp connection';
+  const ready = me.agent.email_verified && me.agent.approved;
+  $('#wa-add').hidden = !(multi && ready && accounts.length && accounts.length < max);
+
+  const key = JSON.stringify([accounts.map((a) => [a.id, a.status, a.qr, a.lastError, a.label, a.phone]), ready, max]);
   if (key === lastWa) return;
   lastWa = key;
   const body = $('#wa-body');
   if (!me.agent.email_verified) {
     body.innerHTML = '<p class="alert warn">Check your inbox and click the verification link to receive your credits and connect WhatsApp.</p>';
-  } else if (!me.agent.approved) {
+    return;
+  }
+  if (!me.agent.approved) {
     body.innerHTML = '<p class="alert warn">Thanks for registering. Your account is waiting for approval by the admin. ' +
       'Once approved, your free credits are added and you can connect WhatsApp here.</p>';
-  } else if (status === 'connected') {
-    body.innerHTML = `<p>✅ Linked. New Property Finder leads are opened automatically, 24/7 — your laptop can be off.</p>
-      <p class="muted small">This app only reads incoming messages. It never sends, never opens a customer chat and never marks anything as read.</p>
-      <button class="btn danger" id="wa-off">Disconnect WhatsApp</button>`;
-  } else if (status === 'waiting_qr' && qr) {
-    body.innerHTML = `<div class="qr"><img alt="WhatsApp QR code" src="${qr}">
-      <ol class="steps"><li>Open WhatsApp on your phone</li><li>Settings → <b>Linked devices</b> → <b>Link a device</b></li>
-      <li>Scan this code</li></ol></div>
-      <p class="muted small">The code refreshes by itself. If it stops, press Connect again.</p>`;
-  } else if (['connecting', 'reconnecting'].includes(status)) {
-    body.innerHTML = '<p>Connecting to WhatsApp…</p>';
-  } else {
-    const why = status === 'logged_out' ? '<p class="alert err">WhatsApp was unlinked. Leads are not being opened until you scan again.</p>'
-      : status === 'replaced' ? '<p class="alert err">This WhatsApp session was opened somewhere else.</p>'
-      : me.wa.lastError ? `<p class="alert warn">Last attempt did not finish: ${esc(me.wa.lastError)}. Press Connect to try again.</p>` : '';
-    body.innerHTML = `${why}<p>Link your WhatsApp once, the same way you link WhatsApp Web. After that, leads are opened even when your laptop is off.</p>
-      <button class="btn" id="wa-on">Connect WhatsApp</button>`;
+    return;
   }
-  $('#wa-on')?.addEventListener('click', async (e) => {
-    e.target.disabled = true;
-    try { await api('/api/whatsapp/connect', {}); } catch (err) { alert(err.message); }
-    refresh();
-  });
-  $('#wa-off')?.addEventListener('click', async () => {
-    if (!confirm('Unlink WhatsApp? Leads will stop being opened.')) return;
-    await api('/api/whatsapp/disconnect', {});
-    refresh();
-  });
+  const intro = '<p>Link your WhatsApp once, the same way you link WhatsApp Web. After that, leads are opened even when your laptop is off.</p>';
+  if (!accounts.length) {
+    body.innerHTML = `${intro}<button class="btn" data-wa="add">Connect WhatsApp</button>`;
+    return;
+  }
+  body.innerHTML = (multi ? `<p class="muted small" style="margin-top:0">Leads from every linked number are opened. The same lead arriving on two numbers is opened (and counted) once. You can link up to ${max}.</p>` : '') +
+    accounts.map((a, i) => waBlock(a, i, multi)).join('') +
+    (accounts.some((a) => a.status === 'connected') ? '<p class="muted small">This app only reads incoming messages. It never sends, never opens a customer chat and never marks anything as read.</p>' : '');
 }
 
+function waBlock(a, i, multi) {
+  const head = multi ? `<div class="wa-head"><div><b>${esc(accName(a, i))}</b>${a.label && a.phone ? ` <span class="muted small">+${esc(a.phone)}</span>` : ''}</div>
+    <span class="pill ${a.status}">${esc(WA_LABEL[a.status] || a.status)}</span></div>` : '';
+  const rename = multi ? `<button class="btn ghost sm" data-wa="label" data-id="${a.id}">Rename</button>` : '';
+  const remove = multi ? `<button class="btn ghost sm" data-wa="remove" data-id="${a.id}">Remove</button>` : '';
+  let inner;
+  if (a.status === 'connected') {
+    inner = `<p>${multi ? '✅ Leads sent to this number are opened automatically, 24/7.'
+      : `✅ Linked${a.phone ? ' as <b>+' + esc(a.phone) + '</b>' : ''}. New Property Finder leads are opened automatically, 24/7 — your laptop can be off.`}</p>
+      <div class="row"><button class="btn danger sm" data-wa="off" data-id="${a.id}">Disconnect</button>${rename}${remove}</div>`;
+  } else if (a.status === 'waiting_qr' && a.qr) {
+    inner = `<div class="qr"><img alt="WhatsApp QR code" src="${a.qr}">
+      <ol class="steps"><li>Open WhatsApp on ${multi ? 'the phone you want to add' : 'your phone'}</li><li>Settings → <b>Linked devices</b> → <b>Link a device</b></li>
+      <li>Scan this code</li></ol></div>
+      <p class="muted small">The code refreshes by itself. If it stops, press Connect again.</p>${multi ? `<div class="row">${remove}</div>` : ''}`;
+  } else if (['connecting', 'reconnecting'].includes(a.status)) {
+    inner = '<p>Connecting to WhatsApp…</p>';
+  } else {
+    const why = a.status === 'logged_out' ? '<p class="alert err">WhatsApp was unlinked. Leads from this number are not being opened until you scan again.</p>'
+      : a.status === 'replaced' ? '<p class="alert err">This WhatsApp session was opened somewhere else.</p>'
+      : a.lastError ? `<p class="alert warn">Last attempt did not finish: ${esc(a.lastError)}. Press Connect to try again.</p>` : '';
+    inner = `${why}${multi ? '' : '<p>Link your WhatsApp once, the same way you link WhatsApp Web. After that, leads are opened even when your laptop is off.</p>'}
+      <div class="row"><button class="btn sm" data-wa="on" data-id="${a.id}">Connect${a.phone ? '' : ' (scan QR)'}</button>${rename}${remove}</div>`;
+  }
+  return multi ? `<div class="wa-acc">${head}${inner}</div>` : inner;
+}
+
+async function waAction(act, id, btn) {
+  try {
+    if (act === 'add') {
+      let label = '';
+      if (waAccounts.length) {
+        label = prompt('Name for this number (optional), e.g. "Office line":', '');
+        if (label === null) return;
+      }
+      if (btn) btn.disabled = true;
+      await api('/api/whatsapp/accounts', { label });
+    } else if (act === 'on') {
+      if (btn) btn.disabled = true;
+      await api(`/api/whatsapp/accounts/${id}/connect`, {});
+    } else if (act === 'off') {
+      if (!confirm('Unlink this WhatsApp number? Leads sent to it will stop being opened.')) return;
+      await api(`/api/whatsapp/accounts/${id}/disconnect`, {});
+    } else if (act === 'remove') {
+      if (!confirm('Remove this WhatsApp number? It is unlinked and removed from the list.')) return;
+      await api(`/api/whatsapp/accounts/${id}/remove`, {});
+    } else if (act === 'label') {
+      const a = waAccounts.find((x) => String(x.id) === String(id));
+      const label = prompt('Name for this number:', a?.label || '');
+      if (label === null) return;
+      await api(`/api/whatsapp/accounts/${id}/label`, { label });
+    }
+  } catch (err) { alert(err.message); }
+  lastWa = '';
+  refresh();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-wa]');
+  if (b) waAction(b.dataset.wa, b.dataset.id, b);
+});
+$('#wa-add').addEventListener('click', (e) => waAction('add', null, e.target));
+
+// With several numbers, show which one the lead came in on.
+function via(l) {
+  if (waAccounts.length < 2 || !l.wa_account_id) return '';
+  const i = waAccounts.findIndex((a) => a.id === l.wa_account_id);
+  return i < 0 ? '' : `<div class="muted small">via ${esc(accName(waAccounts[i], i))}</div>`;
+}
 function renderLeads(leads) {
   $('#leads').innerHTML = leads.length ? leads.map((l) => `<tr>
     <td>${esc(when(l.received_at))}</td>
-    <td>${esc(l.ref || '–')}</td>
+    <td>${esc(l.ref || '–')}${via(l)}</td>
     <td>${esc(l.title || '')}<div class="muted small"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.url.replace(/^https?:\/\//, '').slice(0, 60))}</a></div></td>
     <td><span class="pill ${l.status}">${esc(LEAD_LABEL[l.status] || l.status)}</span>
       ${l.status === 'opened' ? `<div class="muted small">${esc(when(l.opened_at))}</div>` : ''}

@@ -40,6 +40,7 @@ export const config = {
 
   // New accounts need an admin's approval before they get credits or can link
   // WhatsApp. Set REQUIRE_APPROVAL=0 to let anyone start straight away.
+  waMaxAdmin: Math.max(1, Number(env.WA_MAX_ADMIN || 10)),   // WhatsApp numbers the super admin may link
   requireApproval: env.REQUIRE_APPROVAL !== '0',
 
   // Days in charts and reports are counted in this time zone.

@@ -6,15 +6,17 @@ const ID = Number($('#profile').dataset.id);
 async function load() {
   const d = await api(`/api/admin/agents/${ID}`);
   const a = d.agent, L = d.leads;
-  const wa = d.wa_live?.status || a.wa_status;
+  const wa = a.wa_status;
+  const accs = d.wa_accounts || [];
+  const waLine = accs.length <= 1
+    ? `${pill(wa, WA[wa] || wa)} ${a.wa_phone ? '+' + esc(a.wa_phone) : ''}${a.wa_connected_at ? ' · linked ' + esc(new Date(a.wa_connected_at).toLocaleString()) : ''}${accs[0]?.lastError ? ' · last error: ' + esc(accs[0].lastError) : ''}`
+    : accs.map((x, i) => `${esc(x.label || (x.phone ? '+' + x.phone : 'WhatsApp ' + (i + 1)))}${x.label && x.phone ? ' (+' + esc(x.phone) + ')' : ''} ${pill(x.status, WA[x.status] || x.status)}`).join(' · ');
   document.title = `${a.name} · Aura`;
   $('#profile').innerHTML = `
     <div class="row between">
       <div><h1 style="margin:0">${esc(a.name)} ${a.is_admin ? pill('opened', 'super admin') : ''} ${a.approved ? '' : pill('waiting_credits', 'not approved')}</h1>
         <div class="muted">${esc(a.email)} · ${esc(a.phone || '')} · joined ${esc(a.created_at)}</div>
-        <div class="muted small">Auto-open: ${a.opener_on ? pill('opened', 'On') : pill('skipped', 'Off (switched off by agent)')} · WhatsApp: ${pill(wa, WA[wa] || wa)} ${a.wa_phone ? '+' + esc(a.wa_phone) : ''}
-          ${a.wa_connected_at ? ' · linked ' + esc(new Date(a.wa_connected_at).toLocaleString()) : ''}
-          ${d.wa_live?.lastError ? ' · last error: ' + esc(d.wa_live.lastError) : ''}
+        <div class="muted small">Auto-open: ${a.opener_on ? pill('opened', 'On') : pill('skipped', 'Off (switched off by agent)')} · WhatsApp${accs.length > 1 ? ` (${accs.length} numbers)` : ''}: ${waLine}
           · email ${a.email_verified ? 'verified' : 'not verified'}${d.last_login_at ? ' · last login ' + esc(when(d.last_login_at)) : ''}</div></div>
       <div class="row">
         ${a.approved ? '' : `<button class="btn" data-act="approve">Approve</button>`}

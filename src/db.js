@@ -52,6 +52,15 @@ CREATE TABLE IF NOT EXISTS leads (
   UNIQUE (agent_id, lead_key)
 );
 CREATE INDEX IF NOT EXISTS leads_queue ON leads (status, next_attempt_at);
+CREATE TABLE IF NOT EXISTS wa_accounts (     -- linked WhatsApp numbers (agents: 1, super admin: several)
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  agent_id     INTEGER NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
+  label        TEXT NOT NULL DEFAULT '',
+  status       TEXT NOT NULL DEFAULT 'not_linked',
+  phone        TEXT,
+  connected_at TEXT,
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS credit_ledger (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   agent_id      INTEGER NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
@@ -101,6 +110,26 @@ function migrate() {
   if (!cols.includes('opener_on')) db.exec('ALTER TABLE agents ADD COLUMN opener_on INTEGER NOT NULL DEFAULT 1');
   const scols = db.prepare('PRAGMA table_info(sessions)').all().map((c) => c.name);
   if (!scols.includes('impersonator_id')) db.exec('ALTER TABLE sessions ADD COLUMN impersonator_id INTEGER');
+  const lcols = db.prepare('PRAGMA table_info(leads)').all().map((c) => c.name);
+  if (!lcols.includes('wa_account_id')) db.exec('ALTER TABLE leads ADD COLUMN wa_account_id INTEGER');
+
+  // v1: WhatsApp moved from "one per agent" to the wa_accounts table. Each
+  // agent's existing link becomes their first account, and its saved login
+  // folder is renamed, so nobody has to scan the QR again.
+  if (db.prepare('PRAGMA user_version').get().user_version < 1) {
+    const base = path.join(config.dataDir, 'wa-sessions');
+    const agents = db.prepare('SELECT id, wa_status, wa_phone, wa_connected_at FROM agents').all();
+    for (const a of agents) {
+      const oldDir = path.join(base, String(a.id));
+      const hasCreds = fs.existsSync(path.join(oldDir, 'creds.json'));
+      if (a.wa_status === 'not_linked' && !hasCreds) continue;
+      const accId = Number(db.prepare(`INSERT INTO wa_accounts (agent_id, status, phone, connected_at) VALUES (?,?,?,?)`)
+        .run(a.id, hasCreds ? a.wa_status : 'not_linked', a.wa_phone, a.wa_connected_at).lastInsertRowid);
+      if (fs.existsSync(oldDir)) fs.renameSync(oldDir, path.join(base, 'acc-' + accId));
+      db.prepare('UPDATE leads SET wa_account_id = ? WHERE agent_id = ?').run(accId, a.id);
+    }
+    db.exec('PRAGMA user_version = 1');
+  }
 }
 
 export function getDb() {

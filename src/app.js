@@ -15,6 +15,7 @@ import { isSuperAdminEmail } from './roles.js';
 import { agentDetail, allLeads, overview } from './analytics.js';
 import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, setOpener, startFresh } from './leads.js';
 import { emailEnabled, notify, sendEmail } from './notify.js';
+import { accountsOf, createAccount, deleteAccount, getAccount, maxAccounts, renameAccount } from './wa-accounts.js';
 import { adminAgentPage, adminLeadsPage, adminPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -45,6 +46,14 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     opener_on: !!a.opener_on,
     wa_status: a.wa_status, wa_phone: a.wa_phone, wa_connected_at: a.wa_connected_at,
   });
+
+  // An account's WhatsApp numbers, with the live state (QR code, last error).
+  const waAccounts = (agentId) => accountsOf(agentId).map((a) => {
+    const live = wa.getState(a.id) || {};
+    return { id: a.id, label: a.label, phone: a.phone, connected_at: a.connected_at,
+      status: live.status || a.status, qr: live.qr || null, lastError: live.lastError || null };
+  });
+  const disconnectAll = async (agentId) => { for (const a of accountsOf(agentId)) await wa.disconnect(a.id); };
 
   // ---------- pages ----------
   app.get('/', (req, res) => res.redirect(req.agent ? '/dashboard' : '/login'));
@@ -205,8 +214,9 @@ export function buildApp({ wa, kickWorker = () => {} }) {
   // ---------- agent API ----------
   app.get('/api/me', requireAgent, (req, res) => {
     const unread = one('SELECT COUNT(*) n FROM notifications WHERE agent_id = ? AND read_at IS NULL', req.agent.id).n;
+    const accounts = waAccounts(req.agent.id);
     res.json({ agent: publicAgent(req.agent), stats: leadStats(req.agent.id), unread,
-      wa: { ...wa.getState(req.agent.id), status: wa.getState(req.agent.id).status || req.agent.wa_status } });
+      wa: { status: req.agent.wa_status, accounts, max: maxAccounts(req.agent) } });
   });
 
   app.get('/api/leads', requireAgent, (req, res) => {
@@ -226,14 +236,65 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     res.json({ ok: true });
   });
 
-  app.post('/api/whatsapp/connect', requireAgent, async (req, res) => {
-    if (!req.agent.email_verified) return res.status(403).json({ error: 'Verify your email first.' });
-    if (!req.agent.approved) return res.status(403).json({ error: 'Your account is waiting for admin approval.' });
-    try { res.json({ status: await wa.connect(req.agent.id) }); }
+  // ---------- WhatsApp numbers ----------
+  const canLink = (req, res) => {
+    if (!req.agent.email_verified) { res.status(403).json({ error: 'Verify your email first.' }); return false; }
+    if (!req.agent.approved) { res.status(403).json({ error: 'Your account is waiting for admin approval.' }); return false; }
+    return true;
+  };
+  const startLink = async (res, accId) => {
+    try { res.json({ id: accId, status: await wa.connect(accId) }); }
     catch (e) { console.error(e); res.status(500).json({ error: 'Could not start WhatsApp: ' + e.message }); }
+  };
+  // Only the owner's own numbers (also when the super admin is logged in as them).
+  const ownAccount = (req, res) => {
+    const a = getAccount(Number(req.params.acc));
+    if (!a || a.agent_id !== req.agent.id) { res.status(404).json({ error: 'WhatsApp number not found' }); return null; }
+    return a;
+  };
+
+  // Add a number and show its QR code. Agents: 1 number; super admin: several.
+  app.post('/api/whatsapp/accounts', requireAgent, async (req, res) => {
+    if (!canLink(req, res)) return;
+    const max = maxAccounts(req.agent);
+    if (accountsOf(req.agent.id).length >= max) {
+      return res.status(400).json({ error: max === 1 ? 'You already have a WhatsApp number linked.' : `You can link up to ${max} WhatsApp numbers.` });
+    }
+    const id = createAccount(req.agent.id, req.body.label);
+    console.log(`[wa] agent=${req.agent.id} added WhatsApp account=${id}`);
+    await startLink(res, id);
+  });
+  app.post('/api/whatsapp/accounts/:acc/connect', requireAgent, async (req, res) => {
+    if (!canLink(req, res)) return;
+    const a = ownAccount(req, res); if (!a) return;
+    await startLink(res, a.id);
+  });
+  app.post('/api/whatsapp/accounts/:acc/disconnect', requireAgent, async (req, res) => {
+    const a = ownAccount(req, res); if (!a) return;
+    await wa.disconnect(a.id);
+    res.json({ ok: true });
+  });
+  app.post('/api/whatsapp/accounts/:acc/remove', requireAgent, async (req, res) => {
+    const a = ownAccount(req, res); if (!a) return;
+    await wa.disconnect(a.id);
+    deleteAccount(a.id);
+    console.log(`[wa] agent=${req.agent.id} removed WhatsApp account=${a.id}`);
+    res.json({ ok: true });
+  });
+  app.post('/api/whatsapp/accounts/:acc/label', requireAgent, (req, res) => {
+    const a = ownAccount(req, res); if (!a) return;
+    renameAccount(a.id, req.body.label);
+    res.json({ ok: true });
+  });
+
+  // Older one-number endpoints, kept so an open old page still works.
+  app.post('/api/whatsapp/connect', requireAgent, async (req, res) => {
+    if (!canLink(req, res)) return;
+    const first = accountsOf(req.agent.id)[0];
+    await startLink(res, first ? first.id : createAccount(req.agent.id));
   });
   app.post('/api/whatsapp/disconnect', requireAgent, async (req, res) => {
-    await wa.disconnect(req.agent.id);
+    await disconnectAll(req.agent.id);
     res.json({ ok: true });
   });
 
@@ -287,7 +348,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     run('UPDATE agents SET approved = 0 WHERE id = ?', id);
     run(`UPDATE leads SET status = 'skipped', last_error = 'Account suspended'
          WHERE agent_id = ? AND status IN ('queued','waiting_credits')`, id);
-    await wa.disconnect(id);
+    await disconnectAll(id);
     notify(id, 'suspended', 'Your account was suspended by an admin. Leads are no longer being opened.');
     res.json({ ok: true });
   });
@@ -358,7 +419,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     const id = Number(req.params.id);
     const d = agentDetail(id);
     if (!d) return res.status(404).json({ error: 'Agent not found' });
-    d.wa_live = wa.getState(id);
+    d.wa_accounts = waAccounts(id).map(({ qr, ...a }) => a);
     d.ledger = all(`SELECT l.*, d.ref AS lead_ref FROM credit_ledger l LEFT JOIN leads d ON d.id = l.lead_id
                     WHERE l.agent_id = ? ORDER BY l.id DESC LIMIT 300`, id);
     d.notifications = all('SELECT * FROM notifications WHERE agent_id = ? ORDER BY id DESC LIMIT 50', id);

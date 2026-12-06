@@ -157,3 +157,8 @@ details summary{cursor:pointer;margin-top:10px}
   .kpi .big,.stat .big{font-size:22px}
   .grid2{grid-template-columns:1fr}
 }
+
+/* ---------- several WhatsApp numbers ---------- */
+.wa-acc{border:1px solid var(--line-2);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.wa-acc p{margin:8px 0}
+.wa-head{display:flex;align-items:center;justify-content:space-between;gap:12px}

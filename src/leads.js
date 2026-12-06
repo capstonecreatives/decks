@@ -47,7 +47,7 @@ export function extractLeads(message) {
 }
 
 // Called for every incoming message. Returns the leads that were created.
-export function ingestMessage(agentId, { message, timestampMs, sender = '' }) {
+export function ingestMessage(agentId, { message, timestampMs, sender = '', accountId = null }) {
   const found = extractLeads(message);
   if (!found.length) return [];
   const agent = one('SELECT approved, opener_on FROM agents WHERE id = ?', agentId);
@@ -62,13 +62,15 @@ export function ingestMessage(agentId, { message, timestampMs, sender = '' }) {
     console.log(`[leads] agent=${agentId} ignoring ${found.length} lead(s) older than ${config.maxLeadAgeHours}h`);
     return [];
   }
+  // The same lead reaching two of the super admin's numbers is still one lead
+  // (UNIQUE agent_id + lead_key): opened once, charged once.
   const created = [];
   tx(() => {
     for (const l of found) {
       const r = run(`INSERT OR IGNORE INTO leads
-          (agent_id, lead_key, url, ref, title, sender, msg_ts, received_at, status, next_attempt_at, last_error)
-          VALUES (?,?,?,?,?,?,?,?,?, 0, ?)`,
-        agentId, l.key, l.url, l.ref, l.title, sender, ts, now, status, note);
+          (agent_id, lead_key, url, ref, title, sender, msg_ts, received_at, status, next_attempt_at, last_error, wa_account_id)
+          VALUES (?,?,?,?,?,?,?,?,?, 0, ?, ?)`,
+        agentId, l.key, l.url, l.ref, l.title, sender, ts, now, status, note, accountId);
       if (r.changes === 1) created.push({ ...l, id: Number(r.lastInsertRowid), status });
     }
   });

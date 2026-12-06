@@ -1,4 +1,5 @@
-// One WhatsApp "linked device" per agent, kept alive on the server.
+// One WhatsApp "linked device" per linked number (see wa-accounts.js), kept
+// alive on the server. Agents have one number; the super admin can have several.
 //
 // It only LISTENS. It never sends a message, never marks anything read, and
 // does not appear online (markOnlineOnConnect: false), so the agent's phone
@@ -11,30 +12,27 @@ import makeWASocket, {
   Browsers, DisconnectReason, fetchLatestBaileysVersion, normalizeMessageContent, useMultiFileAuthState,
 } from 'baileys';
 import { config } from './config.js';
-import { all, run } from './db.js';
+import { all } from './db.js';
+import { getAccount, setAccountStatus } from './wa-accounts.js';
 import { ingestMessage } from './leads.js';
 import { notify } from './notify.js';
 
 const logger = pino({ level: process.env.WA_LOG_LEVEL || 'warn' });
-const sessions = new Map();   // agentId -> { sock, qr, status, retries, timer, stopping }
+const sessions = new Map();   // accountId -> { agentId, sock, qr, status, retries, timer, stopping }
 let waVersion = null;
 
-const authDir = (agentId) => path.join(config.dataDir, 'wa-sessions', String(agentId));
+const authDir = (accId) => path.join(config.dataDir, 'wa-sessions', 'acc-' + accId);
 
-function setStatus(agentId, status, extra = {}) {
-  const s = sessions.get(agentId);
+function setStatus(accId, status, extra = {}) {
+  const s = sessions.get(accId);
   if (s) s.status = status;
-  run('UPDATE agents SET wa_status = ? WHERE id = ?', status, agentId);
-  if (extra.phone !== undefined) {
-    run('UPDATE agents SET wa_phone = ?, wa_connected_at = ? WHERE id = ?',
-      extra.phone, new Date().toISOString(), agentId);
-  }
+  setAccountStatus(accId, status, extra);
 }
 
 let onNewLeads = () => {};
 export function onLeads(fn) { onNewLeads = fn; }
 
-function handleMessages(agentId, { messages, type }) {
+function handleMessages(agentId, accId, { messages, type }) {
   // 'notify' = arrived live; 'append' = arrived while we were disconnected.
   if (type !== 'notify' && type !== 'append') return;
   let created = 0;
@@ -46,23 +44,26 @@ function handleMessages(agentId, { messages, type }) {
     if (!content) continue;
     const ts = Number(m.messageTimestamp || 0) * 1000 || Date.now();
     const sender = m.verifiedBizName || m.pushName || jid;
-    created += ingestMessage(agentId, { message: content, timestampMs: ts, sender }).length;
+    created += ingestMessage(agentId, { message: content, timestampMs: ts, sender, accountId: accId }).length;
   }
   if (created) onNewLeads(agentId);
 }
 
-export async function connect(agentId) {
-  let s = sessions.get(agentId);
+export async function connect(accId) {
+  const acc = getAccount(accId);
+  if (!acc) throw new Error('No such WhatsApp account');
+  const agentId = acc.agent_id;
+  let s = sessions.get(accId);
   if (s?.sock && ['connected', 'connecting', 'waiting_qr'].includes(s.status)) return s.status;
-  if (!s) { s = { retries: 0 }; sessions.set(agentId, s); }
+  if (!s) { s = { retries: 0, agentId }; sessions.set(accId, s); }
   s.stopping = false;
   clearTimeout(s.timer);
-  setStatus(agentId, 'connecting');
+  setStatus(accId, 'connecting');
 
   if (!waVersion) {
     try { waVersion = (await fetchLatestBaileysVersion()).version; } catch { /* use bundled version */ }
   }
-  const { state, saveCreds } = await useMultiFileAuthState(authDir(agentId));
+  const { state, saveCreds } = await useMultiFileAuthState(authDir(accId));
   const paired = !!state.creds.me;
 
   const sock = makeWASocket({
@@ -82,22 +83,22 @@ export async function connect(agentId) {
 
   sock.ev.on('creds.update', saveCreds);
   sock.ev.on('messages.upsert', (u) => {
-    try { handleMessages(agentId, u); } catch (e) { console.error('[wa] message handling failed', e); }
+    try { handleMessages(agentId, accId, u); } catch (e) { console.error('[wa] message handling failed', e); }
   });
 
   sock.ev.on('connection.update', async (u) => {
     if (s.sock !== sock) return;   // an old socket we already replaced
     if (u.qr) {
       s.qr = await QRCode.toDataURL(u.qr, { margin: 1, width: 280 });
-      setStatus(agentId, 'waiting_qr');
+      setStatus(accId, 'waiting_qr');
     }
     if (u.connection === 'open') {
       s.qr = null;
       s.retries = 0;
       s.lastError = null;
       const phone = (sock.user?.id || '').split(':')[0].split('@')[0];
-      setStatus(agentId, 'connected', { phone });
-      console.log(`[wa] agent=${agentId} connected as ${phone}`);
+      setStatus(accId, 'connected', { phone });
+      console.log(`[wa] agent=${agentId} account=${accId} connected as ${phone}`);
     }
     if (u.connection === 'close') {
       const code = u.lastDisconnect?.error?.output?.statusCode;
@@ -106,60 +107,61 @@ export async function connect(agentId) {
       s.qr = null;
       if (s.stopping) return;
       if (code === DisconnectReason.loggedOut) {
-        fs.rmSync(authDir(agentId), { recursive: true, force: true });
-        setStatus(agentId, 'logged_out');
+        fs.rmSync(authDir(accId), { recursive: true, force: true });
+        setStatus(accId, 'logged_out');
+        const num = getAccount(accId)?.phone ? ` (+${getAccount(accId).phone})` : '';
         notify(agentId, 'wa_logged_out',
-          'WhatsApp was unlinked (logged out from the phone, or the phone was offline too long). ' +
-          'Leads are NOT being opened. Open the dashboard and scan the QR code again.');
+          `WhatsApp${num} was unlinked (logged out from the phone, or the phone was offline too long). ` +
+          'Leads from that number are NOT being opened. Open the dashboard and scan the QR code again.');
         return;
       }
       if (code === DisconnectReason.connectionReplaced) {
-        setStatus(agentId, 'replaced');
-        console.warn(`[wa] agent=${agentId} session opened elsewhere; not reconnecting`);
+        setStatus(accId, 'replaced');
+        console.warn(`[wa] agent=${agentId} account=${accId} session opened elsewhere; not reconnecting`);
         return;
       }
       if (!paired && !sock.authState.creds.me && code !== DisconnectReason.restartRequired) {
         // QR was never scanned and it expired. Don't keep generating QR codes
         // forever; the agent can press Connect again.
-        console.log(`[wa] agent=${agentId} closed before linking (code ${code}: ${s.lastError})`);
-        setStatus(agentId, 'not_linked');
+        console.log(`[wa] agent=${agentId} account=${accId} closed before linking (code ${code}: ${s.lastError})`);
+        setStatus(accId, 'not_linked');
         return;
       }
       // Normal network hiccup / restart after pairing: reconnect with backoff.
       const delay = code === DisconnectReason.restartRequired ? 500 : Math.min(300e3, 2000 * 2 ** s.retries++);
-      setStatus(agentId, 'reconnecting');
-      console.log(`[wa] agent=${agentId} disconnected (code ${code}); reconnecting in ${Math.round(delay / 1000)}s`);
-      s.timer = setTimeout(() => connect(agentId).catch((e) => console.error('[wa] reconnect failed', e)), delay);
+      setStatus(accId, 'reconnecting');
+      console.log(`[wa] agent=${agentId} account=${accId} disconnected (code ${code}); reconnecting in ${Math.round(delay / 1000)}s`);
+      s.timer = setTimeout(() => connect(accId).catch((e) => console.error('[wa] reconnect failed', e)), delay);
     }
   });
   return 'connecting';
 }
 
-// Agent pressed "Disconnect": unlink the device and forget the session.
-export async function disconnect(agentId) {
-  const s = sessions.get(agentId);
+// "Disconnect" (or "Remove"): unlink the device and forget its saved login.
+export async function disconnect(accId) {
+  const s = sessions.get(accId);
   if (s) {
     s.stopping = true;
     clearTimeout(s.timer);
     try { await s.sock?.logout(); } catch { /* already gone */ }
     try { s.sock?.end(undefined); } catch { /* ignore */ }
-    sessions.delete(agentId);
+    sessions.delete(accId);
   }
-  fs.rmSync(authDir(agentId), { recursive: true, force: true });
-  setStatus(agentId, 'not_linked');
+  fs.rmSync(authDir(accId), { recursive: true, force: true });
+  if (getAccount(accId)) setStatus(accId, 'not_linked');
 }
 
-export function getState(agentId) {
-  const s = sessions.get(agentId);
+export function getState(accId) {
+  const s = sessions.get(accId);
   return { status: s?.status, qr: s?.qr || null, lastError: s?.lastError || null };
 }
 
-// On server start, reconnect every agent that had a linked device.
+// On server start, reconnect every number that had a linked device.
 export async function restoreAll() {
-  const rows = all(`SELECT id FROM agents WHERE wa_status IN ('connected','connecting','reconnecting','waiting_qr')`);
+  const rows = all(`SELECT id FROM wa_accounts WHERE status IN ('connected','connecting','reconnecting','waiting_qr')`);
   for (const { id } of rows) {
     if (fs.existsSync(path.join(authDir(id), 'creds.json'))) {
-      connect(id).catch((e) => console.error(`[wa] restore agent=${id} failed`, e));
+      connect(id).catch((e) => console.error(`[wa] restore account=${id} failed`, e));
     } else {
       setStatus(id, 'not_linked');
     }
