@@ -707,3 +707,20 @@ test('main contact links several numbers; super admin moves a linked number to t
     assert.equal((await api(`/api/admin/wa-accounts/${n1}/move`, mc, { email: 'mv-admin@x.com' })).status, 403);
   } finally { srv.close(); }
 });
+
+test('one-off setup: company main contact and moving numbers, safe to run twice', async () => {
+  const { runSetupTasks } = await import('../src/setup-tasks.js');
+  const { createAccount, setAccountStatus } = await import('../src/wa-accounts.js');
+  const owner = makeAgent('setup-owner@x.com');
+  run('UPDATE agents SET is_admin = 1 WHERE id = ?', owner);
+  const mkt = makeAgent('setup-mkt@x.com');
+  const n1 = createAccount(owner, 'Call Center'); setAccountStatus(n1, 'connected', { phone: '97400000001' });
+  const n2 = createAccount(owner, 'Samer'); setAccountStatus(n2, 'connected', { phone: '97400000002' });
+  const env = { AURA_SETUP_CONTACT: 'Setup Co|setup-mkt@x.com', AURA_SETUP_MOVE: '+974 0000 0001, 97400000002>setup-mkt@x.com' };
+  runSetupTasks(env);
+  runSetupTasks(env);
+  const co = one("SELECT * FROM companies WHERE name = 'Setup Co'");
+  assert.equal(co.contact_agent_id, mkt);
+  assert.equal(one('SELECT company_id FROM agents WHERE id = ?', mkt).company_id, co.id);
+  assert.deepEqual(all('SELECT agent_id FROM wa_accounts WHERE id IN (?,?)', n1, n2).map((r) => r.agent_id), [mkt, mkt]);
+});

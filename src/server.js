@@ -1,6 +1,7 @@
 import { config } from './config.js';
 import { openDb } from './db.js';
 import { applyAdminPasswordReset, syncRoles } from './roles.js';
+import { runSetupTasks } from './setup-tasks.js';
 import { buildApp } from './app.js';
 import * as wa from './whatsapp.js';
 import { kickWorker, startWorker, stopWorker } from './worker.js';
@@ -9,6 +10,7 @@ import { closeBrowser } from './opener.js';
 openDb();
 syncRoles();
 applyAdminPasswordReset();
+runSetupTasks();   // before WhatsApp reconnects, so moved numbers connect under their new owner
 wa.onLeads(() => kickWorker());
 const app = buildApp({ wa, kickWorker });
 const server = app.listen(config.port, () => {
