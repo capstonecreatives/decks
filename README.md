@@ -1,4 +1,4 @@
-# Aura by Capstone Property
+# Aura by Capstone Marketing
 
 Opens new Property Finder lead links from WhatsApp **on a server, 24/7**, so it keeps
 working when the agent's browser is closed or laptop is off. It replaces the
@@ -91,7 +91,7 @@ the dashboard. Railway blocks SMTP on its cheaper plans, so use **Brevo** (free,
    your Gmail address, and click the confirmation email Brevo sends you.
 2. **SMTP & API → API keys → Generate a new API key.**
 3. In Railway → service → **Variables**, add `BREVO_API_KEY` = the key and
-   `MAIL_FROM` = `Aura by Capstone Property <the Gmail you verified>`.
+   `MAIL_FROM` = `Aura by Capstone Marketing <the Gmail you verified>`.
 
 Once email works, new accounts must also confirm their email before getting credits.
 

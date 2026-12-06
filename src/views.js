@@ -28,14 +28,14 @@ const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 const head = (title) => `<!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} · Aura by Capstone Property</title>
+<title>${esc(title)} · Aura by Capstone Marketing</title>
 <link rel="icon" href="${asset('/favicon.svg')}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${asset('/style.css')}">
 </head>`;
 
-const brand = `<a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6.8"/><circle cx="12" cy="12" r="10.2" opacity=".45"/></svg></span><span class="brand-text"><b>Aura</b><small>by Capstone Property</small></span></a>`;
+const brand = `<a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="6.8"/><circle cx="12" cy="12" r="10.2" opacity=".45"/></svg></span><span class="brand-text"><b>Aura</b><small>by Capstone Marketing</small></span></a>`;
 
 export function layout(title, body, { agent = null, script = '', active = '' } = {}) {
   const scripts = [].concat(script || []).map((src) => `<script src="${asset(src)}" defer></script>`).join('');
@@ -49,7 +49,7 @@ export function layout(title, body, { agent = null, script = '', active = '' } =
   </div>
   <div class="auth-card">${body}</div>
 </div>
-<footer class="auth-foot">Aura by Capstone Property · © ${new Date().getFullYear()}</footer>
+<footer class="auth-foot">Aura by Capstone Marketing · © ${new Date().getFullYear()}</footer>
 ${scripts}</body></html>`;
   }
   const imp = agent._imp_id ? `<div class="imp">You are logged in as <b>${esc(agent.name)}</b> (${esc(agent.email)}). Everything you do here happens on their account.

@@ -11,7 +11,7 @@ async function load() {
   const waLine = accs.length <= 1
     ? `${pill(wa, WA[wa] || wa)} ${a.wa_phone ? '+' + esc(a.wa_phone) : ''}${a.wa_connected_at ? ' · linked ' + esc(new Date(a.wa_connected_at).toLocaleString()) : ''}${accs[0]?.lastError ? ' · last error: ' + esc(accs[0].lastError) : ''}`
     : accs.map((x, i) => `${esc(x.label || (x.phone ? '+' + x.phone : 'WhatsApp ' + (i + 1)))}${x.label && x.phone ? ' (+' + esc(x.phone) + ')' : ''} ${pill(x.status, WA[x.status] || x.status)}`).join(' · ');
-  document.title = `${a.name} · Aura by Capstone Property`;
+  document.title = `${a.name} · Aura by Capstone Marketing`;
   $('#profile').innerHTML = `
     <div class="row between">
       <div><h1 style="margin:0">${esc(a.name)} ${a.is_admin ? pill('opened', 'super admin') : ''} ${a.approved ? '' : pill('waiting_credits', 'not approved')}</h1>
