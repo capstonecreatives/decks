@@ -143,6 +143,15 @@ export const dashboardPage = (agent) => layout('My dashboard', `
 
 <section class="card" id="notices" hidden></section>
 
+<section class="card">
+  <div class="row between"><h2>Lead statistics</h2><span class="muted small" id="stats-note"></span></div>
+  <div class="grid4" id="stats-kpis"></div>
+  <h3 style="margin:18px 0 6px;font-size:15px">Leads opened per day (last 30 days)</h3>
+  <div id="stats-chart" class="chart" role="img" aria-label="Leads opened per day, last 30 days"></div>
+  <details><summary class="muted small">Show as table</summary><div class="table-wrap"><table id="stats-table"></table></div></details>
+  <div id="stats-numbers"></div>
+</section>
+
 <section class="card" id="wa-card">
   <div class="row between"><h2 id="wa-title">WhatsApp connection</h2><button class="btn ghost sm" id="wa-add" hidden>+ Add number</button></div>
   <div id="wa-body"></div>
@@ -173,7 +182,7 @@ export const dashboardPage = (agent) => layout('My dashboard', `
 ${agent.__dev ? `<section class="card"><h2>Dev: simulate a Property Finder message</h2>
   <textarea id="sim-text" rows="4">New lead! Reference number: PF-TEST-1 Title: 2BR Apartment, The Pearl https://www.propertyfinder.qa/leads/test-${Date.now()}</textarea>
   <button class="btn" id="sim">Inject message</button></section>` : ''}
-`, { agent, script: '/dashboard.js', active: 'dashboard' });
+`, { agent, script: ['/common.js', '/dashboard.js'], active: 'dashboard' });
 
 const adminNav = () => '';
 

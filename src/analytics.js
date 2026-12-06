@@ -34,8 +34,11 @@ function leadCounts(where, ...p) {
       SUM(status IN ('queued','opening')) AS queued_now,
       SUM(status = 'expired' AND received_at > ?) AS expired_30d,
       COUNT(*) AS received_all,
-      SUM(received_at > ?) AS received_30d
-    FROM leads ${where}`, now - DAY, now - 7 * DAY, now - 30 * DAY, now - 30 * DAY, now - 30 * DAY, now - 30 * DAY, ...p);
+      SUM(received_at > ?) AS received_30d,
+      SUM(received_at > ?) AS received_24h,
+      SUM(received_at > ?) AS received_7d
+    FROM leads ${where}`, now - DAY, now - 7 * DAY, now - 30 * DAY, now - 30 * DAY, now - 30 * DAY, now - 30 * DAY,
+  now - DAY, now - 7 * DAY, ...p);
   for (const k of Object.keys(r)) r[k] = r[k] || 0;
   const done = r.opened_30d + r.failed_30d;
   r.success_rate_30d = done ? Math.round((r.opened_30d / done) * 1000) / 10 : null;
@@ -92,4 +95,14 @@ export function allLeads({ q = '', status = '', agentId = null, limit = 500 } = 
   if (agentId) { where.push('l.agent_id = ?'); p.push(agentId); }
   return all(`SELECT l.*, a.name AS agent_name, a.email AS agent_email FROM leads l JOIN agents a ON a.id = l.agent_id
     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY l.received_at DESC LIMIT ?`, ...p, limit);
+}
+
+// The agent's own numbers for their dashboard: totals, per day, per WhatsApp number.
+export function agentStats(agentId) {
+  const now = Date.now();
+  const perNumber = all(`SELECT wa_account_id AS id, COUNT(*) AS received_all,
+      SUM(received_at > ?) AS received_24h, SUM(received_at > ?) AS received_7d, SUM(received_at > ?) AS received_30d,
+      SUM(status = 'opened') AS opened_all, MAX(received_at) AS last_at
+    FROM leads WHERE agent_id = ? GROUP BY wa_account_id`, now - DAY, now - 7 * DAY, now - 30 * DAY, agentId);
+  return { totals: leadCounts('WHERE agent_id = ?', agentId), daily: dailyOpened(30, agentId), perNumber, timeZone: config.timeZone };
 }

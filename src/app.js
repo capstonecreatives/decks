@@ -12,7 +12,7 @@ import {
 } from './auth.js';
 import { activateIfReady, adjustCredits } from './credits.js';
 import { isSuperAdminEmail } from './roles.js';
-import { agentDetail, allLeads, overview } from './analytics.js';
+import { agentDetail, agentStats, allLeads, overview } from './analytics.js';
 import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, setOpener, startFresh } from './leads.js';
 import { emailEnabled, notify, sendEmail } from './notify.js';
 import { companyByInvite, createCompany, deleteCompany, extraNumberError, getCompany, listCompanies, newInviteLink, seatError, setAgentCompany, setMainContact, updateCompany } from './companies.js';
@@ -231,6 +231,8 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     res.json({ agent: publicAgent(req.agent), stats: leadStats(req.agent.id), unread,
       wa: { status: req.agent.wa_status, accounts, max: maxAccounts(req.agent), can_move: !!req.agent.is_admin } });
   });
+
+  app.get('/api/stats', requireAgent, (req, res) => res.json(agentStats(req.agent.id)));
 
   app.get('/api/leads', requireAgent, (req, res) => {
     res.json(listLeads(req.agent.id, { q: String(req.query.q || '').slice(0, 100), limit: 300 }));

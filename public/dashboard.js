@@ -206,6 +206,7 @@ async function refresh() {
     renderLeads(leads);
     renderLedger(ledger);
     renderNotices(me.unread);
+    if (!lastStats) statsLoop();   // first load, once the numbers are known
   } catch (e) { console.error(e); }
 }
 
@@ -229,3 +230,39 @@ $('#sim')?.addEventListener('click', async () => {
 
 refresh();
 setInterval(refresh, 4000);
+
+// ---------- lead statistics ----------
+let lastStats = '';
+async function renderStats() {
+  const s = await api('/api/stats');
+  const key = JSON.stringify(s);
+  if (key === lastStats) return;
+  lastStats = key;
+  const { kpi, barChart, num, dur } = window.UI;
+  const t = s.totals;
+  $('#stats-kpis').innerHTML = [
+    kpi('Leads today (24h)', num(t.received_24h), `${num(t.opened_24h)} opened`),
+    kpi('Last 7 days', num(t.received_7d), `${num(t.opened_7d)} opened`),
+    kpi('Last 30 days', num(t.received_30d), `${num(t.opened_30d)} opened` + (t.success_rate_30d == null ? '' : ` · ${t.success_rate_30d}% success`)),
+    kpi('All time', num(t.received_all), `${num(t.opened_all)} opened · median ${dur(t.median_open_seconds_30d)} to open`),
+  ].join('');
+  $('#stats-note').textContent = `Days in ${s.timeZone.split('/').pop().replace('_', ' ')} time`;
+  barChart($('#stats-chart'), s.daily, { table: $('#stats-table') });
+
+  // With several WhatsApp numbers: leads per number.
+  const rows = s.perNumber.filter((r) => r.id != null || s.perNumber.length > 1);
+  if (waAccounts.length < 2 && rows.length < 2) { $('#stats-numbers').innerHTML = ''; return; }
+  const name = (id) => {
+    const i = waAccounts.findIndex((a) => a.id === id);
+    return i < 0 ? (id == null ? 'Before numbers were tracked' : 'Removed number') : accName(waAccounts[i], i);
+  };
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const list = [...waAccounts.map((a) => byId.get(a.id) || { id: a.id }), ...rows.filter((r) => !waAccounts.some((a) => a.id === r.id))]
+    .sort((x, y) => (y.received_30d || 0) - (x.received_30d || 0));
+  $('#stats-numbers').innerHTML = `<h3 style="margin:22px 0 6px;font-size:15px">Leads per WhatsApp number</h3>
+    <div class="table-wrap"><table><thead><tr><th>Number</th><th class="num">Today (24h)</th><th class="num">7 days</th><th class="num">30 days</th><th class="num">All time</th><th>Last lead</th></tr></thead>
+    <tbody>${list.map((r) => `<tr><td><b>${esc(name(r.id))}</b></td><td class="num">${num(r.received_24h || 0)}</td><td class="num">${num(r.received_7d || 0)}</td>
+      <td class="num">${num(r.received_30d || 0)}</td><td class="num">${num(r.received_all || 0)}</td><td class="small">${r.last_at ? esc(when(r.last_at)) : '–'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+const statsLoop = () => renderStats().catch((e) => console.error(e));
+setInterval(statsLoop, 30000);
