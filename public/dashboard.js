@@ -206,7 +206,7 @@ async function refresh() {
     renderLeads(leads);
     renderLedger(ledger);
     renderNotices(me.unread);
-    if (!lastStats) statsLoop();   // first load, once the numbers are known
+    if (!lastStats || waKeyChanged()) statsLoop();   // first load, and when a number's status changes
   } catch (e) { console.error(e); }
 }
 
@@ -232,10 +232,17 @@ refresh();
 setInterval(refresh, 4000);
 
 // ---------- lead statistics ----------
+let lastWaKey = '';
+function waKeyChanged() {
+  const k = JSON.stringify(waAccounts.map((a) => [a.id, a.status, a.label, a.phone]));
+  if (k === lastWaKey) return false;
+  lastWaKey = k;
+  return true;
+}
 let lastStats = '';
 async function renderStats() {
   const s = await api('/api/stats');
-  const key = JSON.stringify(s);
+  const key = JSON.stringify([s, waAccounts.map((a) => [a.id, a.status, a.label, a.phone])]);
   if (key === lastStats) return;
   lastStats = key;
   const { kpi, barChart, num, dur } = window.UI;
@@ -254,14 +261,20 @@ async function renderStats() {
   if (waAccounts.length < 2 && rows.length < 2) { $('#stats-numbers').innerHTML = ''; return; }
   const name = (id) => {
     const i = waAccounts.findIndex((a) => a.id === id);
-    return i < 0 ? (id == null ? 'Before numbers were tracked' : 'Removed number') : accName(waAccounts[i], i);
+    if (i < 0) return `<b>${id == null ? 'Before numbers were tracked' : 'Removed number'}</b>`;
+    const a = waAccounts[i];
+    return `<b>${esc(accName(a, i))}</b>${a.label && a.phone ? `<div class="muted small">+${esc(a.phone)}</div>` : ''}`;
+  };
+  const status = (id) => {
+    const a = waAccounts.find((x) => x.id === id);
+    return a ? `<span class="pill ${a.status}">${esc(WA_LABEL[a.status] || a.status)}</span>` : '<span class="muted">–</span>';
   };
   const byId = new Map(rows.map((r) => [r.id, r]));
   const list = [...waAccounts.map((a) => byId.get(a.id) || { id: a.id }), ...rows.filter((r) => !waAccounts.some((a) => a.id === r.id))]
     .sort((x, y) => (y.received_30d || 0) - (x.received_30d || 0));
-  $('#stats-numbers').innerHTML = `<h3 style="margin:22px 0 6px;font-size:15px">Leads per WhatsApp number</h3>
-    <div class="table-wrap"><table><thead><tr><th>Number</th><th class="num">Today (24h)</th><th class="num">7 days</th><th class="num">30 days</th><th class="num">All time</th><th>Last lead</th></tr></thead>
-    <tbody>${list.map((r) => `<tr><td><b>${esc(name(r.id))}</b></td><td class="num">${num(r.received_24h || 0)}</td><td class="num">${num(r.received_7d || 0)}</td>
+  $('#stats-numbers').innerHTML = `<h3 style="margin:22px 0 6px;font-size:15px">Per agent (each WhatsApp number)</h3>
+    <div class="table-wrap"><table><thead><tr><th>Agent / number</th><th>Status</th><th class="num">Today (24h)</th><th class="num">7 days</th><th class="num">30 days</th><th class="num">All time</th><th>Last lead</th></tr></thead>
+    <tbody>${list.map((r) => `<tr><td>${name(r.id)}</td><td>${status(r.id)}</td><td class="num">${num(r.received_24h || 0)}</td><td class="num">${num(r.received_7d || 0)}</td>
       <td class="num">${num(r.received_30d || 0)}</td><td class="num">${num(r.received_all || 0)}</td><td class="small">${r.last_at ? esc(when(r.last_at)) : '–'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 const statsLoop = () => renderStats().catch((e) => console.error(e));
