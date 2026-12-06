@@ -5,7 +5,7 @@
 //   AURA_SETUP_CONTACT = "Company name|contact@email"   main contact of a company
 //   AURA_SETUP_MOVE    = "97411111111,97422222222>contact@email"   move linked numbers
 import { all, one } from './db.js';
-import { createCompany, setMainContact } from './companies.js';
+import { createCompany, extraNumberError, setMainContact } from './companies.js';
 import { maxAccounts, moveAccount } from './wa-accounts.js';
 
 export function runSetupTasks(env = process.env) {
@@ -33,6 +33,8 @@ export function runSetupTasks(env = process.env) {
       if (all('SELECT id FROM wa_accounts WHERE agent_id = ?', to.id).length >= maxAccounts(to)) {
         console.error(`[setup] ${email} cannot take more numbers; +${p} not moved`); continue;
       }
+      const seat = extraNumberError(to.id);
+      if (seat) { console.error(`[setup] +${p} not moved: ${seat}`); continue; }
       moveAccount(acc.id, to.id);
       console.log(`[setup] moved +${p} (account=${acc.id}) from agent ${acc.agent_id} to ${email} (agent ${to.id})`);
     }

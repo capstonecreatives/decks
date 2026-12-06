@@ -1,14 +1,19 @@
 // Companies (brokerages) and their agent seats. The super admin creates a
 // company, sets how many agents it may have, and shares its sign-up link.
 //
-// A seat is taken by an approved agent. Nobody can go over the limit: not by
-// signing up with the link, not by being approved, not by being moved in.
+// Each WhatsApp number is one agent: an approved agent takes one seat per
+// linked number (at least one, before they link). So a main contact with three
+// numbers uses three seats. Nobody can go over the limit: not by signing up
+// with the link, not by being approved, not by being moved in, not by
+// linking or receiving another number.
 // Lowering the limit below the current count blocks new agents but never
 // suspends anyone already working.
 import crypto from 'node:crypto';
 import { all, one, run } from './db.js';
 
-const SEATS = `(SELECT COUNT(*) FROM agents a WHERE a.company_id = c.id AND a.approved = 1 AND a.is_admin = 0)`;
+const NUMBERS = (agent) => `(SELECT COUNT(*) FROM wa_accounts w WHERE w.agent_id = ${agent})`;
+const SEATS = `(SELECT COALESCE(SUM(MAX(1, ${NUMBERS('a.id')})), 0) FROM agents a WHERE a.company_id = c.id AND a.approved = 1 AND a.is_admin = 0)`;
+const seatsOf = (agentId) => Math.max(1, one(`SELECT ${NUMBERS('?')} AS n`, agentId).n);
 const PENDING = `(SELECT COUNT(*) FROM agents a WHERE a.company_id = c.id AND a.approved = 0 AND a.is_admin = 0)`;
 
 export const listCompanies = () => all(`SELECT c.*, ${SEATS} AS used, ${PENDING} AS pending, m.email AS contact_email, m.name AS contact_name
@@ -73,16 +78,31 @@ export function deleteCompany(id) {
   run('DELETE FROM companies WHERE id = ?', id);
 }
 
-// Would one more approved agent fit? Returns an error message, or null.
+const fullMsg = (c) => `${c.name} has used all ${c.max_agents} agent seat${c.max_agents === 1 ? '' : 's'} (each WhatsApp number is one agent).`;
+
+// Would this agent (or, without one, a new sign-up) fit? Error message, or null.
 export function seatError(companyId, agentId = null) {
   const c = getCompany(companyId);
   if (!c) return null;
   const self = agentId ? one('SELECT approved, is_admin, company_id FROM agents WHERE id = ?', agentId) : null;
-  // Already holding a seat in this company: nothing changes.
-  if (self && self.company_id === c.id && self.approved && !self.is_admin) return null;
   if (self?.is_admin) return null;
-  if (c.used >= c.max_agents) return `${c.name} has used all ${c.max_agents} agent seat${c.max_agents === 1 ? '' : 's'}.`;
+  // Already counted in this company: nothing changes.
+  if (self && self.company_id === c.id && self.approved) return null;
+  const need = agentId ? seatsOf(agentId) : 1;
+  if (c.used + need > c.max_agents) return fullMsg(c);
   return null;
+}
+
+// Before an agent gets one more WhatsApp number (linking or receiving one).
+// Their first number takes the seat they already hold; each extra one needs a free seat.
+export function extraNumberError(agentId) {
+  const a = one('SELECT approved, is_admin, company_id FROM agents WHERE id = ?', agentId);
+  if (!a || a.is_admin || !a.company_id || !a.approved) return null;
+  const c = getCompany(a.company_id);
+  if (!c) return null;
+  const has = one(`SELECT ${NUMBERS('?')} AS n`, agentId).n;
+  if (has === 0) return null;
+  return c.used + 1 > c.max_agents ? fullMsg(c) + ' Raise the limit to link another number.' : null;
 }
 
 export function setAgentCompany(agentId, companyId) {

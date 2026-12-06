@@ -30,7 +30,8 @@ It never sends a message, never opens a customer chat and never marks anything a
    When an admin tops up, waiting leads still inside 48h are opened automatically.
 7. **Companies and agent seats (super admin):** *Companies* page → add a company with its number
    of agent seats and share its sign-up link. Agents who register through it join that company.
-   A seat is an approved agent: when all are used the link refuses sign-ups, approval is refused
+   Each WhatsApp number is one agent (a main contact with 3 numbers uses 3 seats; an agent with
+   no number yet uses 1). When all are used the link refuses sign-ups, approval is refused
    and nobody can be moved in. Lowering the limit never suspends anyone. Move an agent between
    companies on their agent page.
 7. **Main contact and moving numbers:** each company can have a *main contact* (Companies page),

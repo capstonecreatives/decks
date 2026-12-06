@@ -231,7 +231,7 @@ ${adminNav('')}
 export const adminCompaniesPage = (agent) => layout('Companies', `
 <section class="card">
   <h2>Add a company</h2>
-  <p class="muted small" style="margin-top:0">Set how many agents the company can have. Share its sign-up link with them: everyone who registers through it joins that company. When all seats are used, the link stops accepting sign-ups and you cannot approve more agents for it.</p>
+  <p class="muted small" style="margin-top:0">Set how many agents the company can have. <b>Each WhatsApp number is one agent</b>: an agent with one number uses one seat, a main contact with three numbers uses three. Share the sign-up link: everyone who registers through it joins that company. When all seats are used, the link stops accepting sign-ups, and no more agents can be approved or numbers linked.</p>
   <form id="new" class="row">
     <input name="name" placeholder="Company name, e.g. Capstone Property" required class="small-input" style="min-width:260px">
     <label class="row small" style="gap:6px">Agent seats <input name="max_agents" type="number" min="1" max="10000" step="1" value="5" required style="width:90px"></label>

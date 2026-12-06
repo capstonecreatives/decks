@@ -15,7 +15,7 @@ import { isSuperAdminEmail } from './roles.js';
 import { agentDetail, allLeads, overview } from './analytics.js';
 import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, setOpener, startFresh } from './leads.js';
 import { emailEnabled, notify, sendEmail } from './notify.js';
-import { companyByInvite, createCompany, deleteCompany, getCompany, listCompanies, newInviteLink, seatError, setAgentCompany, setMainContact, updateCompany } from './companies.js';
+import { companyByInvite, createCompany, deleteCompany, extraNumberError, getCompany, listCompanies, newInviteLink, seatError, setAgentCompany, setMainContact, updateCompany } from './companies.js';
 import { accountsOf, createAccount, deleteAccount, getAccount, maxAccounts, moveAccount, renameAccount } from './wa-accounts.js';
 import { adminAgentPage, adminCompaniesPage, adminLeadsPage, adminPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
 
@@ -273,6 +273,8 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     if (accountsOf(req.agent.id).length >= max) {
       return res.status(400).json({ error: max === 1 ? 'You already have a WhatsApp number linked.' : `You can link up to ${max} WhatsApp numbers.` });
     }
+    const seat = extraNumberError(req.agent.id);
+    if (seat) return res.status(400).json({ error: seat });
     const id = createAccount(req.agent.id, req.body.label);
     console.log(`[wa] agent=${req.agent.id} added WhatsApp account=${id}`);
     await startLink(res, id);
@@ -373,6 +375,8 @@ export function buildApp({ wa, kickWorker = () => {} }) {
         ? `${to.name} can only have 1 WhatsApp number. Make them a company's main contact (Companies page) to allow several.`
         : `${to.name} already has ${max} WhatsApp numbers.` });
     }
+    const seat = extraNumberError(to.id);
+    if (seat) return res.status(400).json({ error: seat });
     moveAccount(acc.id, to.id);
     try { await wa.restart?.(acc.id); } catch (e) { console.error('[wa] restart after move failed', e); }
     console.log(`[audit] super admin ${req.agent.id} moved WhatsApp account=${acc.id} from agent ${acc.agent_id} to agent ${to.id}`);

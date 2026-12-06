@@ -724,3 +724,44 @@ test('one-off setup: company main contact and moving numbers, safe to run twice'
   assert.equal(one('SELECT company_id FROM agents WHERE id = ?', mkt).company_id, co.id);
   assert.deepEqual(all('SELECT agent_id FROM wa_accounts WHERE id IN (?,?)', n1, n2).map((r) => r.agent_id), [mkt, mkt]);
 });
+
+test('each WhatsApp number is one agent seat', async () => {
+  const live = new Map();
+  const fakeWa = { getState: (id) => live.get(id) || {}, connect: async () => 'waiting_qr', disconnect: async () => {}, restart: async () => {} };
+  const app = buildApp({ wa: fakeWa });
+  const srv = app.listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  const form = (p, body) => fetch(url + p, { method: 'POST', redirect: 'manual',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
+  const api = (p, cookie, body = {}) => fetch(url + p, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const { getCompany } = await import('../src/companies.js');
+  const { createAccount } = await import('../src/wa-accounts.js');
+  try {
+    const admin = makeAgent('seat-admin@x.com');
+    run('UPDATE agents SET is_admin = 1 WHERE id = ?', admin);
+    const boss = makeAgent('seat-main@x.com');
+    const other = makeAgent('seat-other@x.com');
+    const ac = (await form('/login', { email: 'seat-admin@x.com', password: 'password1' })).headers.get('set-cookie').split(';')[0];
+    const bc = (await form('/login', { email: 'seat-main@x.com', password: 'password1' })).headers.get('set-cookie').split(';')[0];
+    const co = await (await api('/api/admin/companies', ac, { name: 'Seat Co', max_agents: 3 })).json();
+    assert.equal((await api(`/api/admin/companies/${co.id}/contact`, ac, { email: 'seat-main@x.com' })).status, 200);
+    assert.equal(getCompany(co.id).used, 1, 'no number yet: one seat');
+
+    // the main contact links numbers: 1st uses their seat, 2nd and 3rd need free seats, 4th is refused
+    for (let i = 0; i < 3; i++) assert.equal((await api('/api/whatsapp/accounts', bc, { label: 'n' + i })).status, 200);
+    assert.equal(getCompany(co.id).used, 3);
+    const r = await api('/api/whatsapp/accounts', bc, { label: 'n3' });
+    assert.equal(r.status, 400);
+    assert.match((await r.json()).error, /each WhatsApp number is one agent/);
+
+    // no room for another agent either
+    assert.equal((await api(`/api/admin/agents/${other}/company`, ac, { company_id: co.id })).status, 400);
+
+    // a number moved in from the super admin also needs a seat
+    const n = createAccount(admin, 'spare');
+    assert.equal((await api(`/api/admin/wa-accounts/${n}/move`, ac, { email: 'seat-main@x.com' })).status, 400);
+    assert.equal((await api(`/api/admin/companies/${co.id}`, ac, { max_agents: 4 })).status, 200);
+    assert.equal((await api(`/api/admin/wa-accounts/${n}/move`, ac, { email: 'seat-main@x.com' })).status, 200);
+    assert.equal(getCompany(co.id).used, 4);
+  } finally { srv.close(); }
+});
