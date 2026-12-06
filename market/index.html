@@ -684,13 +684,13 @@ function renderSrc(){
   $('srcLegend').innerHTML=`<span><i style="background:${css('--aq')}"></i>Aqarat QREP</span><span><i style="background:${css('--moj')}"></i>MoJ bulletin</span>`;
   const o=opts(false);o.scales.y.ticks.callback=v=>v>=1e9?(v/1e9).toFixed(1)+'B':(v/1e6).toFixed(0)+'M';
   o.plugins.tooltip.callbacks={title:i=>{const x=R[i[0].dataIndex];return fmtR(x.s,x.e)},label:c=>c.raw==null?` ${c.dataset.label}: not available yet`:` ${c.dataset.label}: ${qarM(c.raw)}`,
-    footer:i=>{const x=R[i[0].dataIndex];return x.qHas&&x.mFull?`QREP vs MoJ: ${(p=>(p>0?'+':'')+p.toFixed(1))(pct(psum(x.q),sum(x.m)))}%`:''}};
+    footer:i=>{const x=R[i[0].dataIndex];const p=x.qHas&&x.mFull?pct(psum(x.q),sum(x.m)):null;return p==null?'':`QREP vs MoJ: ${p>0?'+':''}${p.toFixed(1)}%`}};
   mk('cSrc',{type:'bar',data:{labels:R.map(x=>wkLabel(x.w)),datasets:[
     {label:'Aqarat QREP',data:R.map(x=>x.qHas?psum(x.q):null),backgroundColor:css('--aq'),borderRadius:4,borderSkipped:'start',barPercentage:.85,categoryPercentage:.7,maxBarThickness:48},
     {label:'MoJ bulletin',data:R.map(x=>x.mHas?sum(x.m):null),backgroundColor:css('--moj'),borderRadius:4,borderSkipped:'start',barPercentage:.85,categoryPercentage:.7,maxBarThickness:48}]},options:o});
   $('tSrc').innerHTML=table(['Week','QREP value','QREP properties','MoJ value','MoJ deals','Difference (value)'],R.slice().reverse().map(x=>[fmtR(x.s,x.e),x.qHas?qarM(psum(x.q)):'–',x.qHas?nf.format(x.q.length):'–',
     x.mFull?qarM(sum(x.m)):x.mHas?qarM(sum(x.m))+' <span class="muted">(part)</span>':'<span class="muted">bulletin not out yet</span>',x.mHas?nf.format(x.m.length):'–',
-    x.qHas&&x.mFull?(p=>`<span class="d flat">${p>0?'+':''}${p.toFixed(1)}%</span>`)(pct(psum(x.q),sum(x.m))):'–']),[1,2,3,4,5]);
+    (p=>p==null?'–':`<span class="d flat">${p>0?'+':''}${p.toFixed(1)}%</span>`)(x.qHas&&x.mFull?pct(psum(x.q),sum(x.m)):null)]),[1,2,3,4,5]);
   $('srcNote').innerHTML='QREP weeks run Sunday to Saturday; the MoJ registers sales Sunday to Thursday, so the same week is compared. Small differences come from properties vs deals, and from late registrations.';
 }
 
