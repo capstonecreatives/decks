@@ -47,7 +47,7 @@ export async function sendEmail(to, subject, text) {
     return false;
   }
   try {
-    await deliver({ to, subject, text });
+    await deliver({ to, subject, text: `${text}\n\n— Aura by Capstone Property` });
     return true;
   } catch (e) {
     console.error('[mail] send failed:', e.message);
