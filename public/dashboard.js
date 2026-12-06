@@ -137,7 +137,55 @@ function via(l) {
   const i = waAccounts.findIndex((a) => a.id === l.wa_account_id);
   return i < 0 ? '' : `<div class="muted small">via ${esc(accName(waAccounts[i], i))}</div>`;
 }
-function renderLeads(leads) {
+// ---------- filters: agent (WhatsApp number), dates, status, search ----------
+function filterQuery() {
+  const p = new URLSearchParams();
+  for (const [k, id] of [['number', '#f-number'], ['from', '#f-from'], ['to', '#f-to'], ['status', '#f-status'], ['q', '#q']]) {
+    const v = $(id).value.trim();
+    if (v) p.set(k, v);
+  }
+  return p.toString();
+}
+let lastNumbers = '';
+function renderNumberFilter() {
+  const key = JSON.stringify(waAccounts.map((a) => [a.id, a.label, a.phone]));
+  if (key === lastNumbers) return;
+  lastNumbers = key;
+  $('#f-number-wrap').hidden = waAccounts.length < 2;
+  const cur = $('#f-number').value;
+  $('#f-number').innerHTML = '<option value="">All</option>' +
+    waAccounts.map((a, i) => `<option value="${a.id}">${esc(accName(a, i))}</option>`).join('');
+  $('#f-number').value = waAccounts.some((a) => String(a.id) === cur) ? cur : '';
+}
+const ymd = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 10);
+function setRange(r) {
+  const now = new Date();
+  if (r === 'clear') { for (const id of ['#f-number', '#f-from', '#f-to', '#f-status', '#q']) $(id).value = ''; }
+  if (r === 'today') { $('#f-from').value = $('#f-to').value = ymd(now); }
+  if (r === '7') { $('#f-from').value = ymd(new Date(now - 6 * 864e5)); $('#f-to').value = ymd(now); }
+  if (r === 'month') { $('#f-from').value = ymd(new Date(now.getFullYear(), now.getMonth(), 1)); $('#f-to').value = ymd(now); }
+  applyFilters();
+}
+function applyFilters() {
+  const q = filterQuery();
+  $('#csv').href = '/leads.csv' + (q ? '?' + q : '');
+  refresh();
+}
+for (const id of ['#f-number', '#f-from', '#f-to', '#f-status']) $(id).addEventListener('change', applyFilters);
+document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => setRange(b.dataset.range)));
+
+function renderSummary(s, shown, limit) {
+  const filtered = !!filterQuery();
+  $('#f-summary').innerHTML = `<span><b>${s.total}</b> lead${s.total === 1 ? '' : 's'}${filtered ? ' match' : ' in total'}</span>
+    <span><b>${s.opened}</b> opened</span>${s.waiting ? `<span><b>${s.waiting}</b> waiting for credits</span>` : ''}
+    ${s.failed ? `<span><b>${s.failed}</b> failed</span>` : ''}${s.not_opened ? `<span><b>${s.not_opened}</b> skipped / expired</span>` : ''}
+    <span><b>${s.credits}</b> credit${s.credits === 1 ? '' : 's'} used</span>
+    ${s.total > shown ? `<span class="muted">Showing the newest ${shown}. Download the CSV for all ${s.total}.</span>` : ''}`;
+}
+
+function renderLeads(data) {
+  const leads = data.rows;
+  renderSummary(data.summary, leads.length, data.limit);
   $('#leads').innerHTML = leads.length ? leads.map((l) => `<tr>
     <td>${esc(when(l.received_at))}</td>
     <td>${esc(l.ref || '–')}${via(l)}</td>
@@ -147,7 +195,7 @@ function renderLeads(leads) {
       ${l.last_error && l.status !== 'opened' ? `<div class="muted small">${esc(l.last_error)}</div>` : ''}</td>
     <td class="num">${l.charged ? '−' + l.charged : ''}</td>
     <td>${['failed', 'expired', 'skipped'].includes(l.status) ? `<button class="btn ghost sm" data-retry="${l.id}">Retry</button>` : ''}</td>
-  </tr>`).join('') : '<tr><td colspan="6" class="muted">No leads yet. New Property Finder leads will appear here as they arrive.</td></tr>';
+  </tr>`).join('') : `<tr><td colspan="6" class="muted">${filterQuery() ? 'No leads match these filters.' : 'No leads yet. New Property Finder leads will appear here as they arrive.'}</td></tr>`;
 }
 
 function renderLedger(rows) {
@@ -194,8 +242,7 @@ $('#opener-switch').addEventListener('click', async () => {
 
 async function refresh() {
   try {
-    const q = $('#q').value.trim();
-    const [me, leads, ledger] = await Promise.all([api('/api/me'), api('/api/leads?q=' + encodeURIComponent(q)), api('/api/ledger')]);
+    const [me, leads, ledger] = await Promise.all([api('/api/me'), api('/api/leads?' + filterQuery()), api('/api/ledger')]);
     $('#credits').textContent = me.agent.unlimited ? '∞ Unlimited' : me.agent.credits;
     $('#opened24').textContent = me.stats.opened_last_24h || 0;
     const s = me.stats;
@@ -203,6 +250,7 @@ async function refresh() {
       (s.waiting_credits ? ` · ${s.waiting_credits} waiting for credits` : '') + (s.failed ? ` · ${s.failed} failed` : '');
     renderWa(me);
     renderOpener(me.agent);
+    renderNumberFilter();
     renderLeads(leads);
     renderLedger(ledger);
     renderNotices(me.unread);
@@ -221,7 +269,7 @@ $('#fresh').addEventListener('click', async () => {
   refresh();
 });
 let qTimer;
-$('#q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(refresh, 300); });
+$('#q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(applyFilters, 300); });
 $('#sim')?.addEventListener('click', async () => {
   const r = await api('/api/dev/simulate', { text: $('#sim-text').value });
   alert(`Created ${r.created.length} lead(s).`);

@@ -12,7 +12,7 @@ import {
 } from './auth.js';
 import { activateIfReady, adjustCredits } from './credits.js';
 import { isSuperAdminEmail } from './roles.js';
-import { agentDetail, agentStats, allLeads, overview } from './analytics.js';
+import { agentDetail, agentStats, overview, searchLeads } from './analytics.js';
 import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, setOpener, startFresh } from './leads.js';
 import { emailEnabled, notify, sendEmail } from './notify.js';
 import { companyByInvite, createCompany, deleteCompany, extraNumberError, getCompany, listCompanies, newInviteLink, seatError, setAgentCompany, setMainContact, updateCompany } from './companies.js';
@@ -208,20 +208,27 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     const cell = (v) => '"' + String(v ?? '').replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"';
     const iso = (ms) => (ms ? new Date(ms).toISOString() : '');
     const head = (withAgent ? 'agent,agent_email,' : '') +
-      'received_at,message_sent_at,opened_at,reference,title,status,credits_charged,lead_link,error';
+      'whatsapp_number,received_at,message_sent_at,opened_at,reference,title,status,credits_charged,lead_link,error';
     const csv = [head].concat(rows.map((l) => [...(withAgent ? [l.agent_name, l.agent_email] : []),
+      [l.wa_label, l.wa_phone ? '+' + l.wa_phone : ''].filter(Boolean).join(' '),
       iso(l.received_at), iso(l.msg_ts), iso(l.opened_at), l.ref, l.title, l.status,
       l.charged, l.url, l.last_error].map(cell).join(','))).join('\n');
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.send(csv);
   }
+  // Filters shared by the lists and the CSV downloads: ?number=&status=&from=&to=&q=
+  const filtersOf = (query) => ({ number: String(query.number || ''), status: String(query.status || ''),
+    from: String(query.from || ''), to: String(query.to || ''), q: String(query.q || '') });
+  const csvName = (base, f) => `${base}${f.from ? '-from-' + f.from : ''}${f.to ? '-to-' + f.to : ''}.csv`.replace(/[^\w.-]/g, '');
   app.get('/leads.csv', requireAgent, (req, res) => {
-    sendLeadsCsv(res, listLeads(req.agent.id, { limit: 100000 }), 'pf-leads.csv', false);
+    const f = filtersOf(req.query);
+    sendLeadsCsv(res, searchLeads({ ...f, agentId: req.agent.id }, 100000).rows, csvName('aura-leads', f), false);
   });
   app.get('/admin/leads.csv', requireAgent, requireAdmin, (req, res) => {
+    const f = filtersOf(req.query);
     const agentId = req.query.agent ? Number(req.query.agent) : null;
-    sendLeadsCsv(res, allLeads({ agentId, limit: 100000 }), agentId ? `pf-leads-agent-${agentId}.csv` : 'pf-leads-all.csv', true);
+    sendLeadsCsv(res, searchLeads({ ...f, agentId }, 100000).rows, csvName(agentId ? `aura-leads-agent-${agentId}` : 'aura-leads-all', f), true);
   });
 
   // ---------- agent API ----------
@@ -235,7 +242,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
   app.get('/api/stats', requireAgent, (req, res) => res.json(agentStats(req.agent.id)));
 
   app.get('/api/leads', requireAgent, (req, res) => {
-    res.json(listLeads(req.agent.id, { q: String(req.query.q || '').slice(0, 100), limit: 300 }));
+    res.json(searchLeads({ ...filtersOf(req.query), agentId: req.agent.id }, 300));
   });
 
   app.get('/api/ledger', requireAgent, (req, res) => {
@@ -485,8 +492,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
   app.get('/api/admin/overview', requireAgent, requireAdmin, (req, res) => res.json(overview()));
 
   app.get('/api/admin/leads', requireAgent, requireAdmin, (req, res) => {
-    res.json(allLeads({ q: String(req.query.q || '').slice(0, 100), status: String(req.query.status || ''),
-      agentId: req.query.agent ? Number(req.query.agent) : null, limit: 500 }));
+    res.json(searchLeads({ ...filtersOf(req.query), agentId: req.query.agent ? Number(req.query.agent) : null }, 500));
   });
 
   // Everything about one account: profile, stats, leads, credit history, alerts.

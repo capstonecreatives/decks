@@ -161,11 +161,23 @@ export const dashboardPage = (agent) => layout('My dashboard', `
   <div class="row between">
     <h2>Leads</h2>
     <div class="row">
-      <input id="q" placeholder="Search ref / title" class="small-input">
-      <a class="btn ghost" href="/leads.csv">Download CSV</a>
+      <a class="btn ghost" href="/leads.csv" id="csv">Download CSV</a>
       <button class="btn ghost" id="fresh">Start fresh from now</button>
     </div>
   </div>
+  <div class="filters" id="filters">
+    <label id="f-number-wrap" hidden>Agent / number<select id="f-number"></select></label>
+    <label>From<input type="date" id="f-from"></label>
+    <label>To<input type="date" id="f-to"></label>
+    <label>Status<select id="f-status">
+      <option value="">All</option><option value="opened">Opened</option><option value="waiting_credits">Waiting – no credits</option>
+      <option value="failed">Failed</option><option value="queued">Queued</option><option value="skipped">Skipped</option><option value="expired">Expired</option>
+    </select></label>
+    <label>Search<input id="q" placeholder="Ref / title"></label>
+    <div class="presets"><button class="btn ghost sm" data-range="today">Today</button><button class="btn ghost sm" data-range="7">7 days</button>
+      <button class="btn ghost sm" data-range="month">This month</button><button class="btn ghost sm" data-range="clear">Clear</button></div>
+  </div>
+  <div class="summary" id="f-summary"></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Received</th><th>Reference</th><th>Title</th><th>Status</th><th>Credit</th><th></th></tr></thead>
     <tbody id="leads"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
@@ -258,17 +270,21 @@ export const adminCompaniesPage = (agent) => layout('Companies', `
 export const adminLeadsPage = (agent) => layout('All leads', `
 ${adminNav('leads')}
 <section class="card">
-  <div class="row between"><h2>All leads, every agent</h2>
-    <div class="row">
-      <input id="q" placeholder="Search ref, title, agent" class="small-input">
-      <select id="status" class="small-input">
-        <option value="">All statuses</option><option value="opened">Opened</option><option value="queued">Queued</option>
-        <option value="waiting_credits">Waiting – no credits</option><option value="failed">Failed</option>
-        <option value="expired">Expired</option><option value="skipped">Skipped</option>
-      </select>
-      <a class="btn ghost" href="/admin/leads.csv">Download CSV</a>
-    </div></div>
-  <p class="muted small" id="count"></p>
+  <div class="row between"><h2>All leads, every agent</h2><a class="btn ghost" href="/admin/leads.csv" id="csv">Download CSV</a></div>
+  <div class="filters">
+    <label>Agent<select id="f-agent"><option value="">All agents</option></select></label>
+    <label>From<input type="date" id="f-from"></label>
+    <label>To<input type="date" id="f-to"></label>
+    <label>Status<select id="status">
+      <option value="">All</option><option value="opened">Opened</option><option value="queued">Queued</option>
+      <option value="waiting_credits">Waiting – no credits</option><option value="failed">Failed</option>
+      <option value="expired">Expired</option><option value="skipped">Skipped</option>
+    </select></label>
+    <label>Search<input id="q" placeholder="Ref, title, agent"></label>
+    <div class="presets"><button class="btn ghost sm" data-range="today">Today</button><button class="btn ghost sm" data-range="7">7 days</button>
+      <button class="btn ghost sm" data-range="month">This month</button><button class="btn ghost sm" data-range="clear">Clear</button></div>
+  </div>
+  <div class="summary" id="count"></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Received</th><th>Agent</th><th>Reference</th><th>Title</th><th>Status</th><th>Time to open</th><th>Credit</th></tr></thead>
     <tbody id="leads"></tbody>

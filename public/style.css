@@ -165,3 +165,11 @@ details summary{cursor:pointer;margin-top:10px}
 .wa-acc{border:1px solid var(--line-2);border-radius:14px;padding:14px 16px;margin:0 0 12px}
 .wa-acc p{margin:8px 0}
 .wa-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+/* ---------- record filters ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;margin:6px 0 10px}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.filters input,.filters select{min-width:140px;height:36px;padding:6px 10px;border:1px solid var(--line-2);border-radius:10px;background:#fbfbfe;font:inherit;font-size:13.5px;color:var(--ink)}
+.filters .presets{display:flex;gap:6px;flex-wrap:wrap}
+.summary{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--ink-2);padding:10px 14px;background:var(--accent-soft);border-radius:12px;margin-bottom:10px}
+.summary b{color:var(--ink)}

@@ -765,3 +765,50 @@ test('each WhatsApp number is one agent seat', async () => {
     assert.equal(getCompany(co.id).used, 4);
   } finally { srv.close(); }
 });
+
+test('records filtered by agent (WhatsApp number), dates in Qatar time, status; CSV follows the filters', async () => {
+  const fakeWa = { getState: () => ({}), connect: async () => '', disconnect: async () => {} };
+  const app = buildApp({ wa: fakeWa });
+  const srv = app.listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  const { dayStart } = await import('../src/analytics.js');
+  const { createAccount } = await import('../src/wa-accounts.js');
+  try {
+    // Qatar is UTC+3: 1 Dec starts at 30 Nov 21:00 UTC
+    assert.equal(new Date(dayStart('2026-12-01')).toISOString(), '2026-11-30T21:00:00.000Z');
+    assert.equal(dayStart('nonsense'), null);
+
+    const me = makeAgent('flt@x.com');
+    const other = makeAgent('flt-other@x.com');
+    const n1 = createAccount(me, 'Call Center');
+    const n2 = createAccount(me, 'Samer');
+    const add = (agent, acc, iso, status, i) => run(`INSERT INTO leads (agent_id, lead_key, url, ref, msg_ts, received_at, status, wa_account_id, charged)
+      VALUES (?,?,?,?,?,?,?,?,?)`, agent, 'flt' + i, 'https://www.propertyfinder.qa/leads/flt' + i, 'R' + i, Date.parse(iso), Date.parse(iso), status, acc, status === 'opened' ? 1 : 0);
+    add(me, n1, '2026-11-30T20:59:00Z', 'opened', 1);   // 30 Nov, 23:59 Doha
+    add(me, n1, '2026-11-30T21:01:00Z', 'opened', 2);   // 1 Dec, 00:01 Doha
+    add(me, n2, '2026-12-01T20:00:00Z', 'failed', 3);   // 1 Dec, 23:00 Doha
+    add(me, n2, '2026-12-02T09:00:00Z', 'opened', 4);   // 2 Dec
+    add(other, null, '2026-12-01T10:00:00Z', 'opened', 5);
+
+    const login = await fetch(url + '/login', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ email: 'flt@x.com', password: 'password1' }) });
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const get = async (q) => (await fetch(url + '/api/leads?' + q, { headers: { cookie } })).json();
+
+    const day = await get('from=2026-12-01&to=2026-12-01');
+    assert.deepEqual(day.rows.map((l) => l.ref).sort(), ['R2', 'R3'], 'one Doha day, own leads only');
+    assert.equal(day.summary.total, 2);
+    assert.equal(day.summary.opened, 1);
+    assert.equal(day.summary.failed, 1);
+    assert.deepEqual((await get(`number=${n1}`)).rows.map((l) => l.ref).sort(), ['R1', 'R2']);
+    assert.deepEqual((await get(`number=${n2}&status=opened`)).rows.map((l) => l.ref), ['R4']);
+    assert.equal((await get('from=2026-12-02')).summary.total, 1);
+    assert.equal((await get('')).summary.total, 4);
+
+    const csv = await (await fetch(url + `/leads.csv?number=${n2}&from=2026-12-01&to=2026-12-31`, { headers: { cookie } })).text();
+    const lines = csv.trim().split('\n');
+    assert.equal(lines.length, 3);
+    assert.match(lines[0], /^whatsapp_number,/);
+    assert.ok(lines.slice(1).every((l) => l.startsWith('"Samer"')));
+  } finally { srv.close(); }
+});

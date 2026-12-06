@@ -87,6 +87,54 @@ export function agentDetail(agentId) {
     last_login_at: lastLogin ? lastLogin - 30 * DAY : null, daily: dailyOpened(30, agentId), timeZone: config.timeZone };
 }
 
+// ---------- filtering records: agent, WhatsApp number, status, dates ----------
+
+// Offset of the business time zone at a moment, in ms (e.g. +3h for Qatar).
+function tzOffsetMs(ms) {
+  const part = new Intl.DateTimeFormat('en-US', { timeZone: config.timeZone, timeZoneName: 'longOffset' })
+    .formatToParts(ms).find((x) => x.type === 'timeZoneName')?.value || '';
+  const m = part.match(/GMT([+-])(\d{2}):?(\d{2})?/);
+  return m ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] || 0)) * 60e3 : 0;
+}
+// "2026-12-01" = the start of that day in the business time zone.
+export function dayStart(day) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day || ''))) return null;
+  const [y, m, d] = day.split('-').map(Number);
+  const utc = Date.UTC(y, m - 1, d);
+  return utc - tzOffsetMs(utc);
+}
+
+const STATUSES = ['opened', 'queued', 'opening', 'waiting_credits', 'failed', 'skipped', 'expired'];
+
+// from / to are whole days, both included.
+export function leadFilter({ agentId = null, number = '', status = '', from = '', to = '', q = '' } = {}) {
+  const w = [];
+  const p = [];
+  if (agentId) { w.push('l.agent_id = ?'); p.push(Number(agentId)); }
+  if (number === 'none') w.push('l.wa_account_id IS NULL');
+  else if (number) { w.push('l.wa_account_id = ?'); p.push(Number(number)); }
+  if (STATUSES.includes(status)) { w.push('l.status = ?'); p.push(status); }
+  const f = dayStart(from);
+  const t = dayStart(to);
+  if (f != null) { w.push('l.received_at >= ?'); p.push(f); }
+  if (t != null) { w.push('l.received_at < ?'); p.push(dayStart(new Date(t + 36 * 3600e3).toISOString().slice(0, 10))); }
+  if (q) { w.push('(l.ref LIKE ? OR l.title LIKE ? OR l.url LIKE ? OR a.name LIKE ? OR a.email LIKE ?)'); p.push(...Array(5).fill(`%${String(q).slice(0, 100)}%`)); }
+  return { where: w.length ? 'WHERE ' + w.join(' AND ') : '', params: p };
+}
+
+// The matching leads (newest first, up to limit) and totals for all matches.
+export function searchLeads(filters, limit = 500) {
+  const { where, params } = leadFilter(filters);
+  const from = 'FROM leads l JOIN agents a ON a.id = l.agent_id LEFT JOIN wa_accounts w ON w.id = l.wa_account_id';
+  const rows = all(`SELECT l.*, a.name AS agent_name, a.email AS agent_email, w.label AS wa_label, w.phone AS wa_phone
+    ${from} ${where} ORDER BY l.received_at DESC LIMIT ?`, ...params, limit);
+  const s = one(`SELECT COUNT(*) AS total, SUM(l.status = 'opened') AS opened, SUM(l.status = 'failed') AS failed,
+      SUM(l.status = 'waiting_credits') AS waiting, SUM(l.status IN ('queued','opening')) AS queued,
+      SUM(l.status IN ('skipped','expired')) AS not_opened, SUM(l.charged) AS credits ${from} ${where}`, ...params);
+  for (const k of Object.keys(s)) s[k] = s[k] || 0;
+  return { rows, summary: s, limit };
+}
+
 export function allLeads({ q = '', status = '', agentId = null, limit = 500 } = {}) {
   const where = [];
   const p = [];
