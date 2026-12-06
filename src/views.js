@@ -241,8 +241,8 @@ export const adminCompaniesPage = (agent) => layout('Companies', `
 <section class="card">
   <h2>Companies</h2>
   <div class="table-wrap"><table>
-    <thead><tr><th>Company</th><th>Seats used</th><th>Agent seats</th><th>Sign-up link</th><th></th></tr></thead>
-    <tbody id="companies"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+    <thead><tr><th>Company</th><th>Seats used</th><th>Agent seats</th><th>Sign-up link</th><th>Main contact</th><th></th></tr></thead>
+    <tbody id="companies"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
   </table></div>
 </section>`, { agent, script: ['/common.js', '/admin-companies.js'], active: 'companies' });
 

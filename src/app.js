@@ -15,8 +15,8 @@ import { isSuperAdminEmail } from './roles.js';
 import { agentDetail, allLeads, overview } from './analytics.js';
 import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, setOpener, startFresh } from './leads.js';
 import { emailEnabled, notify, sendEmail } from './notify.js';
-import { companyByInvite, createCompany, deleteCompany, getCompany, listCompanies, newInviteLink, seatError, setAgentCompany, updateCompany } from './companies.js';
-import { accountsOf, createAccount, deleteAccount, getAccount, maxAccounts, renameAccount } from './wa-accounts.js';
+import { companyByInvite, createCompany, deleteCompany, getCompany, listCompanies, newInviteLink, seatError, setAgentCompany, setMainContact, updateCompany } from './companies.js';
+import { accountsOf, createAccount, deleteAccount, getAccount, maxAccounts, moveAccount, renameAccount } from './wa-accounts.js';
 import { adminAgentPage, adminCompaniesPage, adminLeadsPage, adminPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -229,7 +229,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     const unread = one('SELECT COUNT(*) n FROM notifications WHERE agent_id = ? AND read_at IS NULL', req.agent.id).n;
     const accounts = waAccounts(req.agent.id);
     res.json({ agent: publicAgent(req.agent), stats: leadStats(req.agent.id), unread,
-      wa: { status: req.agent.wa_status, accounts, max: maxAccounts(req.agent) } });
+      wa: { status: req.agent.wa_status, accounts, max: maxAccounts(req.agent), can_move: !!req.agent.is_admin } });
   });
 
   app.get('/api/leads', requireAgent, (req, res) => {
@@ -351,6 +351,34 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     deleteCompany(Number(req.params.id));
     return { ok: true };
   }));
+  app.post('/api/admin/companies/:id/contact', requireAgent, requireAdmin, companyCall((req) => {
+    const id = setMainContact(Number(req.params.id), req.body.email);
+    console.log(`[audit] super admin ${req.agent.id} set main contact of company ${req.params.id} to agent ${id}`);
+    return { ok: true, agent_id: id };
+  }));
+
+  // Hand a linked WhatsApp number to another account (no new QR scan). New
+  // leads from it go to that account; leads already received stay where they are.
+  app.post('/api/admin/wa-accounts/:acc/move', requireAgent, requireAdmin, async (req, res) => {
+    const acc = getAccount(Number(req.params.acc));
+    if (!acc) return res.status(404).json({ error: 'WhatsApp number not found' });
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const to = one('SELECT * FROM agents WHERE email = ?', email);
+    if (!to) return res.status(400).json({ error: `No account with ${email || 'that email'}. They need to register first.` });
+    if (to.id === acc.agent_id) return res.status(400).json({ error: 'That number already belongs to this account.' });
+    if (!to.approved) return res.status(400).json({ error: `${to.name}'s account is not approved yet.` });
+    const max = maxAccounts(to);
+    if (accountsOf(to.id).length >= max) {
+      return res.status(400).json({ error: max === 1
+        ? `${to.name} can only have 1 WhatsApp number. Make them a company's main contact (Companies page) to allow several.`
+        : `${to.name} already has ${max} WhatsApp numbers.` });
+    }
+    moveAccount(acc.id, to.id);
+    try { await wa.restart?.(acc.id); } catch (e) { console.error('[wa] restart after move failed', e); }
+    console.log(`[audit] super admin ${req.agent.id} moved WhatsApp account=${acc.id} from agent ${acc.agent_id} to agent ${to.id}`);
+    res.json({ ok: true, to: { id: to.id, name: to.name, email: to.email } });
+  });
+
   app.post('/api/admin/agents/:id/company', requireAgent, requireAdmin, companyCall((req) => {
     setAgentCompany(Number(req.params.id), req.body.company_id ? Number(req.body.company_id) : null);
     return { ok: true };

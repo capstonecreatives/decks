@@ -662,3 +662,48 @@ test('companies: the super admin sets seats; sign-up link, approval and moving a
     assert.equal(one('SELECT company_id FROM agents WHERE id = ?', ids[0].id).company_id, null);
   } finally { srv.close(); }
 });
+
+test('main contact links several numbers; super admin moves a linked number to them without a re-scan', async () => {
+  const restarted = [];
+  const fakeWa = { getState: () => ({}), connect: async () => 'connecting', disconnect: async () => {}, restart: async (id) => { restarted.push(id); } };
+  const app = buildApp({ wa: fakeWa });
+  const srv = app.listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  const form = (p, body) => fetch(url + p, { method: 'POST', redirect: 'manual',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
+  const api = (p, cookie, body = {}) => fetch(url + p, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  try {
+    const admin = makeAgent('mv-admin@x.com');
+    run('UPDATE agents SET is_admin = 1 WHERE id = ?', admin);
+    const mkt = makeAgent('marketing@cap.com');
+    const ac = (await form('/login', { email: 'mv-admin@x.com', password: 'password1' })).headers.get('set-cookie').split(';')[0];
+    const mc = (await form('/login', { email: 'marketing@cap.com', password: 'password1' })).headers.get('set-cookie').split(';')[0];
+    const { createAccount, setAccountStatus } = await import('../src/wa-accounts.js');
+    const n1 = createAccount(admin, 'Call Center'); setAccountStatus(n1, 'connected', { phone: '97477100174' });
+    const n2 = createAccount(admin, 'Samer Okla'); setAccountStatus(n2, 'connected', { phone: '97430010401' });
+
+    // a plain agent can hold only one number
+    assert.equal((await api(`/api/admin/wa-accounts/${n1}/move`, ac, { email: 'marketing@cap.com' })).status, 200);
+    const r2 = await api(`/api/admin/wa-accounts/${n2}/move`, ac, { email: 'marketing@cap.com' });
+    assert.equal(r2.status, 400);
+    assert.match((await r2.json()).error, /main contact/);
+
+    // make them the company's main contact: several numbers allowed, and they join the company
+    const co = await (await api('/api/admin/companies', ac, { name: 'Capstone Test', max_agents: 5 })).json();
+    assert.equal((await api(`/api/admin/companies/${co.id}/contact`, ac, { email: 'nobody@x.com' })).status, 400);
+    assert.equal((await api(`/api/admin/companies/${co.id}/contact`, ac, { email: 'Marketing@cap.com' })).status, 200);
+    assert.equal(one('SELECT company_id FROM agents WHERE id = ?', mkt).company_id, co.id);
+    assert.equal((await api(`/api/admin/wa-accounts/${n2}/move`, ac, { email: 'marketing@cap.com' })).status, 200);
+    assert.deepEqual(restarted, [n1, n2], 'reconnected with the saved login');
+
+    const me = await (await fetch(url + '/api/me', { headers: { cookie: mc } })).json();
+    assert.equal(me.wa.max, 10);
+    assert.deepEqual(me.wa.accounts.map((a) => a.label), ['Call Center', 'Samer Okla']);
+    assert.equal(me.wa.can_move, false);
+    assert.equal(one('SELECT wa_status FROM agents WHERE id = ?', admin).wa_status, 'not_linked');
+    assert.equal(one('SELECT wa_status FROM agents WHERE id = ?', mkt).wa_status, 'connected');
+
+    // only the super admin moves numbers
+    assert.equal((await api(`/api/admin/wa-accounts/${n1}/move`, mc, { email: 'mv-admin@x.com' })).status, 403);
+  } finally { srv.close(); }
+});

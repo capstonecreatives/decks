@@ -118,6 +118,8 @@ function migrate() {
   if (!cols.includes('opener_on')) db.exec('ALTER TABLE agents ADD COLUMN opener_on INTEGER NOT NULL DEFAULT 1');
   const scols = db.prepare('PRAGMA table_info(sessions)').all().map((c) => c.name);
   if (!scols.includes('impersonator_id')) db.exec('ALTER TABLE sessions ADD COLUMN impersonator_id INTEGER');
+  const ccols = db.prepare('PRAGMA table_info(companies)').all().map((c) => c.name);
+  if (!ccols.includes('contact_agent_id')) db.exec('ALTER TABLE companies ADD COLUMN contact_agent_id INTEGER');
   const lcols = db.prepare('PRAGMA table_info(leads)').all().map((c) => c.name);
   if (!lcols.includes('wa_account_id')) db.exec('ALTER TABLE leads ADD COLUMN wa_account_id INTEGER');
 

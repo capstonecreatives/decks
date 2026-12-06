@@ -17,9 +17,11 @@ async function load() {
       <td><div class="adj"><input readonly value="${esc(c.invite_url)}" data-url="${c.id}" style="width:260px">
         <button class="btn ghost sm" data-copy="${c.id}">Copy</button>
         <button class="btn ghost sm" data-newlink="${c.id}" title="The old link stops working">New link</button></div></td>
+      <td>${c.contact_email ? `<b>${esc(c.contact_name)}</b><div class="muted small">${esc(c.contact_email)}</div>` : '<span class="muted">—</span>'}
+        <div><button class="btn ghost sm" data-contact="${c.id}">${c.contact_email ? 'Change' : 'Set'}</button></div></td>
       <td><button class="btn ghost sm" data-rename="${c.id}">Rename</button> <button class="btn danger sm" data-del="${c.id}">Delete</button></td>
     </tr>`;
-  }).join('') || '<tr><td colspan="5" class="muted">No companies yet. Add one above.</td></tr>';
+  }).join('') || '<tr><td colspan="6" class="muted">No companies yet. Add one above.</td></tr>';
 }
 
 $('#new').addEventListener('submit', async (e) => {
@@ -34,7 +36,7 @@ $('#new').addEventListener('submit', async (e) => {
 
 document.addEventListener('click', async (e) => {
   const ds = e.target.dataset || {};
-  const c = companies.find((x) => String(x.id) === (ds.save || ds.copy || ds.newlink || ds.rename || ds.del));
+  const c = companies.find((x) => String(x.id) === (ds.save || ds.copy || ds.newlink || ds.rename || ds.del || ds.contact));
   if (!c) return;
   try {
     if (ds.save) {
@@ -51,6 +53,11 @@ document.addEventListener('click', async (e) => {
     if (ds.newlink) {
       if (!confirm(`Make a new sign-up link for ${c.name}? The current link stops working.`)) return;
       await api(`/api/admin/companies/${c.id}/new-link`, {});
+    }
+    if (ds.contact) {
+      const email = prompt(`Main contact for ${c.name} (their login email). They can link several WhatsApp numbers.\nLeave empty to remove.`, c.contact_email || '');
+      if (email === null) return;
+      await api(`/api/admin/companies/${c.id}/contact`, { email });
     }
     if (ds.rename) {
       const name = prompt('Company name:', c.name);

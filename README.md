@@ -33,6 +33,10 @@ It never sends a message, never opens a customer chat and never marks anything a
    A seat is an approved agent: when all are used the link refuses sign-ups, approval is refused
    and nobody can be moved in. Lowering the limit never suspends anyone. Move an agent between
    companies on their agent page.
+7. **Main contact and moving numbers:** each company can have a *main contact* (Companies page),
+   who can link several WhatsApp numbers like the super admin. On *My dashboard* the super admin
+   can **Move to…** any of their linked numbers to another account by email: the link is kept (no
+   new QR scan); new leads from it go to that account, earlier leads stay where they were.
 7. **Several WhatsApp numbers (super admin):** the super admin can link up to 10 numbers
    (`WA_MAX_ADMIN`) from *My dashboard → WhatsApp numbers → + Add number*, and name, disconnect
    or remove each one. Agents link one number. A lead that reaches two numbers is opened and

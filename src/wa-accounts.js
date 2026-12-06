@@ -6,8 +6,10 @@
 // so the admin lists and analytics read one row per agent.
 import { config } from './config.js';
 import { all, one, run } from './db.js';
+import { isMainContact } from './companies.js';
 
-export const maxAccounts = (agent) => (agent?.is_admin ? config.waMaxAdmin : 1);
+// Super admin and a company's main contact: several numbers. Agents: one.
+export const maxAccounts = (agent) => (agent?.is_admin || (agent?.id && isMainContact(agent.id)) ? config.waMaxAdmin : 1);
 export const accountsOf = (agentId) => all('SELECT * FROM wa_accounts WHERE agent_id = ? ORDER BY id', agentId);
 export const getAccount = (id) => one('SELECT * FROM wa_accounts WHERE id = ?', id);
 
@@ -16,6 +18,15 @@ export function createAccount(agentId, label = '') {
     agentId, String(label || '').trim().slice(0, 40)).lastInsertRowid);
   syncAgent(agentId);
   return id;
+}
+
+// Hand a linked number to another account. The link itself is kept.
+export function moveAccount(id, toAgentId) {
+  const a = getAccount(id);
+  if (!a) return;
+  run('UPDATE wa_accounts SET agent_id = ? WHERE id = ?', toAgentId, id);
+  syncAgent(a.agent_id);
+  syncAgent(toAgentId);
 }
 
 export function renameAccount(id, label) {

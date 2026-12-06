@@ -11,7 +11,25 @@ import { all, one, run } from './db.js';
 const SEATS = `(SELECT COUNT(*) FROM agents a WHERE a.company_id = c.id AND a.approved = 1 AND a.is_admin = 0)`;
 const PENDING = `(SELECT COUNT(*) FROM agents a WHERE a.company_id = c.id AND a.approved = 0 AND a.is_admin = 0)`;
 
-export const listCompanies = () => all(`SELECT c.*, ${SEATS} AS used, ${PENDING} AS pending FROM companies c ORDER BY c.name COLLATE NOCASE`);
+export const listCompanies = () => all(`SELECT c.*, ${SEATS} AS used, ${PENDING} AS pending, m.email AS contact_email, m.name AS contact_name
+  FROM companies c LEFT JOIN agents m ON m.id = c.contact_agent_id ORDER BY c.name COLLATE NOCASE`);
+
+// The company's main contact (e.g. its marketing account) may link several
+// WhatsApp numbers, like the super admin.
+export const isMainContact = (agentId) => !!one('SELECT 1 FROM companies WHERE contact_agent_id = ?', agentId);
+
+export function setMainContact(companyId, email) {
+  if (!getCompany(companyId)) throw new Error('Company not found');
+  const e = String(email || '').trim().toLowerCase();
+  if (!e) { run('UPDATE companies SET contact_agent_id = NULL WHERE id = ?', companyId); return null; }
+  const a = one('SELECT id, is_admin, company_id FROM agents WHERE email = ?', e);
+  if (!a) throw new Error(`No account with ${e}. Ask them to register with the company's sign-up link first.`);
+  if (a.is_admin) throw new Error('The super admin cannot be a company contact.');
+  if (a.company_id !== companyId) setAgentCompany(a.id, companyId);   // seat check inside
+  run('UPDATE companies SET contact_agent_id = NULL WHERE contact_agent_id = ?', a.id);
+  run('UPDATE companies SET contact_agent_id = ? WHERE id = ?', a.id, companyId);
+  return a.id;
+}
 export const getCompany = (id) => (id ? one(`SELECT c.*, ${SEATS} AS used FROM companies c WHERE c.id = ?`, id) : null);
 export const companyByInvite = (code) => (code ? one(`SELECT c.*, ${SEATS} AS used FROM companies c WHERE c.invite_code = ?`, String(code)) : null);
 
@@ -77,4 +95,6 @@ export function setAgentCompany(agentId, companyId) {
     if (err) throw new Error(err + ' Raise the limit first.');
   }
   run('UPDATE agents SET company_id = ? WHERE id = ?', companyId || null, agentId);
+  // Leaving a company also ends being its main contact.
+  run('UPDATE companies SET contact_agent_id = NULL WHERE contact_agent_id = ? AND id IS NOT ?', agentId, companyId || null);
 }

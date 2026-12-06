@@ -22,11 +22,13 @@ const REASON = { signup_bonus: 'Welcome credits', lead_opened: 'Lead opened', ad
 let lastWa = '';
 const accName = (a, i) => a.label || (a.phone ? '+' + a.phone : `WhatsApp ${i + 1}`);
 let waAccounts = [];
+let canMove = false;
 
 // One block per linked number. Agents have one; the super admin can add more.
 function renderWa(me) {
   const { accounts, max } = me.wa;
   waAccounts = accounts;
+  canMove = !!me.wa.can_move;
   const multi = max > 1;
   const linked = accounts.filter((a) => a.status === 'connected');
   const status = me.wa.status;
@@ -64,7 +66,8 @@ function waBlock(a, i, multi) {
   const head = multi ? `<div class="wa-head"><div><b>${esc(accName(a, i))}</b>${a.label && a.phone ? ` <span class="muted small">+${esc(a.phone)}</span>` : ''}</div>
     <span class="pill ${a.status}">${esc(WA_LABEL[a.status] || a.status)}</span></div>` : '';
   const rename = multi ? `<button class="btn ghost sm" data-wa="label" data-id="${a.id}">Rename</button>` : '';
-  const remove = multi ? `<button class="btn ghost sm" data-wa="remove" data-id="${a.id}">Remove</button>` : '';
+  const remove = (multi ? `<button class="btn ghost sm" data-wa="remove" data-id="${a.id}">Remove</button>` : '') +
+    (canMove ? ` <button class="btn ghost sm" data-wa="move" data-id="${a.id}">Move to…</button>` : '');
   let inner;
   if (a.status === 'connected') {
     inner = `<p>${multi ? '✅ Leads sent to this number are opened automatically, 24/7.'
@@ -106,6 +109,12 @@ async function waAction(act, id, btn) {
     } else if (act === 'remove') {
       if (!confirm('Remove this WhatsApp number? It is unlinked and removed from the list.')) return;
       await api(`/api/whatsapp/accounts/${id}/remove`, {});
+    } else if (act === 'move') {
+      const a = waAccounts.find((x) => String(x.id) === String(id));
+      const email = prompt(`Move ${a ? accName(a, 0) : 'this number'} to which account? Enter their login email.\nThe number stays linked (no new QR). New leads from it go to that account.`, '');
+      if (!email) return;
+      const r = await api(`/api/admin/wa-accounts/${id}/move`, { email });
+      alert(`Moved to ${r.to.name} (${r.to.email}).`);
     } else if (act === 'label') {
       const a = waAccounts.find((x) => String(x.id) === String(id));
       const label = prompt('Name for this number:', a?.label || '');

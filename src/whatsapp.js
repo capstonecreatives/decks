@@ -151,6 +151,20 @@ export async function disconnect(accId) {
   if (getAccount(accId)) setStatus(accId, 'not_linked');
 }
 
+// Close and reopen the connection with the saved login (no QR). Used after a
+// number is moved to another account, so new leads go to the new owner.
+export async function restart(accId) {
+  const s = sessions.get(accId);
+  if (s) {
+    s.stopping = true;
+    clearTimeout(s.timer);
+    try { s.sock?.end(undefined); } catch { /* ignore */ }
+    sessions.delete(accId);
+  }
+  if (fs.existsSync(path.join(authDir(accId), 'creds.json'))) return connect(accId);
+  return null;
+}
+
 export function getState(accId) {
   const s = sessions.get(accId);
   return { status: s?.status, qr: s?.qr || null, lastError: s?.lastError || null };
