@@ -15,8 +15,9 @@ import { isSuperAdminEmail } from './roles.js';
 import { agentDetail, allLeads, overview } from './analytics.js';
 import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, setOpener, startFresh } from './leads.js';
 import { emailEnabled, notify, sendEmail } from './notify.js';
+import { companyByInvite, createCompany, deleteCompany, getCompany, listCompanies, newInviteLink, seatError, setAgentCompany, updateCompany } from './companies.js';
 import { accountsOf, createAccount, deleteAccount, getAccount, maxAccounts, renameAccount } from './wa-accounts.js';
-import { adminAgentPage, adminLeadsPage, adminPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
+import { adminAgentPage, adminCompaniesPage, adminLeadsPage, adminPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -111,7 +112,14 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     res.setHeader('Set-Cookie', sessionCookie('', 0));
     res.redirect('/login?reset=1');
   });
-  app.get('/register', (req, res) => res.send(registerPage({ bonus: config.signupCredits })));
+  // ?c=<code>: a company's sign-up link. The agent joins that company.
+  app.get('/register', (req, res) => {
+    const code = String(req.query.c || '');
+    const company = companyByInvite(code);
+    const error = code && !company ? 'This sign-up link is no longer valid. Ask your manager for the current link.'
+      : company && company.used >= company.max_agents ? `${company.name} has no free agent seats right now. Ask your manager.` : undefined;
+    res.send(registerPage({ bonus: config.signupCredits, company, error }));
+  });
 
   app.post('/register', async (req, res) => {
     const name = String(req.body.name || '').trim();
@@ -119,12 +127,16 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     const phone = String(req.body.phone || '').trim();
     const password = String(req.body.password || '');
     const values = { name, email, phone };
-    const fail = (error) => res.status(400).send(registerPage({ error, values, bonus: config.signupCredits }));
+    const code = String(req.body.company || '');
+    const company = companyByInvite(code);
+    const fail = (error) => res.status(400).send(registerPage({ error, values, bonus: config.signupCredits, company }));
+    if (code && !company) return fail('This sign-up link is no longer valid. Ask your manager for the current link.');
     if (!name || !email || !phone) return fail('Please fill in every field.');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('That email address does not look right.');
     if (password.length < 8) return fail('Password must be at least 8 characters.');
     if (!req.body.accept) return fail('Please tick the box to confirm you understand how WhatsApp is linked.');
     if (one('SELECT id FROM agents WHERE email = ?', email)) return fail('An account with that email already exists.');
+    if (company && seatError(company.id)) return fail(`${company.name} has no free agent seats right now. Ask your manager.`);
 
     // Super admin = an email in ADMIN_EMAILS. Only when that is not set (local
     // development) does the first account to register become the admin.
@@ -132,13 +144,13 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     const needsVerify = emailEnabled();
     const token = needsVerify ? randomToken(24) : null;
     const approved = isAdmin || !config.requireApproval;
-    const r = run(`INSERT INTO agents (name, email, phone, password_hash, is_admin, email_verified, verify_token, approved, unlimited)
-                   VALUES (?,?,?,?,?,?,?,?,?)`, name, email, phone, hashPassword(password), isAdmin ? 1 : 0,
-    needsVerify && !isAdmin ? 0 : 1, token, approved ? 1 : 0, isAdmin ? 1 : 0);
+    const r = run(`INSERT INTO agents (name, email, phone, password_hash, is_admin, email_verified, verify_token, approved, unlimited, company_id)
+                   VALUES (?,?,?,?,?,?,?,?,?,?)`, name, email, phone, hashPassword(password), isAdmin ? 1 : 0,
+    needsVerify && !isAdmin ? 0 : 1, token, approved ? 1 : 0, isAdmin ? 1 : 0, company && !isAdmin ? company.id : null);
     const id = Number(r.lastInsertRowid);
     if (!approved) {
       for (const admin of all('SELECT id FROM agents WHERE is_admin = 1')) {
-        notify(admin.id, 'new_signup', `New sign-up waiting for approval: ${name} (${email}, ${phone}). ` +
+        notify(admin.id, 'new_signup', `New sign-up waiting for approval: ${name} (${email}, ${phone})${company ? ` for ${company.name}` : ''}. ` +
           'Approve or ignore it on the Admin page.');
       }
     }
@@ -183,6 +195,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
   app.get('/dashboard', requireAgent, (req, res) => res.send(dashboardPage({ ...req.agent, __dev: config.devTools })));
   app.get('/admin', requireAgent, requireAdmin, (req, res) => res.send(adminPage(req.agent)));
   app.get('/admin/leads', requireAgent, requireAdmin, (req, res) => res.send(adminLeadsPage(req.agent)));
+  app.get('/admin/companies', requireAgent, requireAdmin, (req, res) => res.send(adminCompaniesPage(req.agent)));
   app.get('/admin/agents/:id', requireAgent, requireAdmin, (req, res) => {
     const a = one('SELECT id, name FROM agents WHERE id = ?', Number(req.params.id));
     if (!a) return res.status(404).send('No such agent');
@@ -317,20 +330,48 @@ export function buildApp({ wa, kickWorker = () => {} }) {
   });
 
   // ---------- admin API ----------
+  // ---------- companies (seats) ----------
+  const withLink = (c) => c && { ...c, invite_url: `${config.baseUrl}/register?c=${c.invite_code}` };
+  const companyCall = (fn) => (req, res) => {
+    try { res.json(fn(req)); } catch (e) { res.status(400).json({ error: e.message }); }
+  };
+  app.get('/api/admin/companies', requireAgent, requireAdmin, (req, res) => res.json(listCompanies().map(withLink)));
+  app.post('/api/admin/companies', requireAgent, requireAdmin, companyCall((req) => {
+    const id = createCompany(req.body.name, req.body.max_agents);
+    console.log(`[audit] super admin ${req.agent.id} created company ${id} (${req.body.max_agents} seats)`);
+    return withLink(getCompany(id));
+  }));
+  app.post('/api/admin/companies/:id', requireAgent, requireAdmin, companyCall((req) => {
+    const c = updateCompany(Number(req.params.id), { name: req.body.name, max_agents: req.body.max_agents });
+    console.log(`[audit] super admin ${req.agent.id} updated company ${c.id}: ${c.max_agents} seats`);
+    return withLink(c);
+  }));
+  app.post('/api/admin/companies/:id/new-link', requireAgent, requireAdmin, companyCall((req) => withLink(newInviteLink(Number(req.params.id)))));
+  app.post('/api/admin/companies/:id/delete', requireAgent, requireAdmin, companyCall((req) => {
+    deleteCompany(Number(req.params.id));
+    return { ok: true };
+  }));
+  app.post('/api/admin/agents/:id/company', requireAgent, requireAdmin, companyCall((req) => {
+    setAgentCompany(Number(req.params.id), req.body.company_id ? Number(req.body.company_id) : null);
+    return { ok: true };
+  }));
+
   app.get('/api/admin/agents', requireAgent, requireAdmin, (req, res) => {
     res.json(all(`SELECT a.id, a.name, a.email, a.phone, a.credits, a.is_admin, a.email_verified, a.approved, a.unlimited, a.opener_on,
-        a.wa_status, a.wa_phone, a.created_at,
+        a.wa_status, a.wa_phone, a.created_at, a.company_id, c.name AS company_name,
         SUM(l.status = 'opened') AS opened, SUM(l.status = 'waiting_credits') AS waiting,
         SUM(l.status = 'failed') AS failed
-      FROM agents a LEFT JOIN leads l ON l.agent_id = a.id
+      FROM agents a LEFT JOIN leads l ON l.agent_id = a.id LEFT JOIN companies c ON c.id = a.company_id
       GROUP BY a.id ORDER BY a.approved ASC, a.id DESC`));
   });
 
   // Approve: the agent gets the welcome credits (once) and can link WhatsApp.
   app.post('/api/admin/agents/:id/approve', requireAgent, requireAdmin, (req, res) => {
     const id = Number(req.params.id);
-    const a = one('SELECT id FROM agents WHERE id = ?', id);
+    const a = one('SELECT id, company_id FROM agents WHERE id = ?', id);
     if (!a) return res.status(404).json({ error: 'Agent not found' });
+    const full = a.company_id ? seatError(a.company_id, id) : null;
+    if (full) return res.status(400).json({ error: `${full} Raise the company's limit or move the agent first.` });
     run('UPDATE agents SET approved = 1 WHERE id = ?', id);
     const credited = activateIfReady(id);
     notify(id, 'approved', 'Your account has been approved' +
@@ -420,6 +461,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     const d = agentDetail(id);
     if (!d) return res.status(404).json({ error: 'Agent not found' });
     d.wa_accounts = waAccounts(id).map(({ qr, ...a }) => a);
+    d.companies = listCompanies().map(({ id: cid, name, max_agents, used }) => ({ id: cid, name, max_agents, used }));
     d.ledger = all(`SELECT l.*, d.ref AS lead_ref FROM credit_ledger l LEFT JOIN leads d ON d.id = l.lead_id
                     WHERE l.agent_id = ? ORDER BY l.id DESC LIMIT 300`, id);
     d.notifications = all('SELECT * FROM notifications WHERE agent_id = ? ORDER BY id DESC LIMIT 50', id);

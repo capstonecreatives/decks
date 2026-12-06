@@ -33,9 +33,9 @@ async function load() {
 
 function render() {
   const q = $('#q').value.trim().toLowerCase();
-  const rows = agents.filter((a) => !q || (a.name + ' ' + a.email).toLowerCase().includes(q));
+  const rows = agents.filter((a) => !q || (a.name + ' ' + a.email + ' ' + (a.company_name || '')).toLowerCase().includes(q));
   $('#agents').innerHTML = rows.map((a) => `<tr>
-    <td><a href="/admin/agents/${a.id}"><b>${esc(a.name)}</b></a>${a.is_admin ? ' <span class="pill opened">super admin</span>' : ''}<div class="muted small">${esc(a.email)} · ${esc(a.phone || '')}</div>
+    <td><a href="/admin/agents/${a.id}"><b>${esc(a.name)}</b></a>${a.is_admin ? ' <span class="pill opened">super admin</span>' : ''}<div class="muted small">${esc(a.email)} · ${esc(a.phone || '')}</div>${a.company_name ? `<div class="small">🏢 ${esc(a.company_name)}</div>` : ''}
       ${a.email_verified ? '' : '<div class="small" style="color:var(--warn)">email not verified</div>'}
       <div style="margin-top:6px">${a.approved
         ? (a.is_admin ? '' : `<button class="btn ghost sm" data-resetpw="${a.id}">Reset password</button> <button class="btn danger sm" data-suspend="${a.id}">Suspend</button>`)

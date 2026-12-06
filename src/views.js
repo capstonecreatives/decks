@@ -22,6 +22,7 @@ const ICON = {
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  building: '<path d="M4 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M15 9h4a1 1 0 0 1 1 1v11M2 21h20M8 7h3M8 11h3M8 15h3"/>',
 };
 const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
@@ -63,7 +64,8 @@ ${scripts}</body></html>`;
     ${link('/dashboard', 'dashboard', 'home', 'My dashboard')}
     ${agent.is_admin ? `<div class="nav-label">Super admin</div>
     ${link('/admin', 'overview', 'chart', 'Overview')}
-    ${link('/admin/leads', 'leads', 'list', 'All leads')}` : ''}
+    ${link('/admin/leads', 'leads', 'list', 'All leads')}
+    ${link('/admin/companies', 'companies', 'building', 'Companies')}` : ''}
   </nav>
   <div class="me">
     <span class="avatar">${initials}</span>
@@ -109,7 +111,8 @@ export const resetPage = ({ token, error } = {}) => authForm('Set a new password
     <label>Repeat new password<input type="password" name="password2" required minlength="8" autocomplete="new-password"></label>`,
   'Save new password', '<a href="/login">Back to log in</a>', error);
 
-export const registerPage = ({ error, values = {}, bonus } = {}) => authForm('Create your account', '/register', `
+export const registerPage = ({ error, values = {}, bonus, company } = {}) => authForm('Create your account', '/register', `
+    ${company ? `<p class="alert ok" style="margin:0">Joining <b>${esc(company.name)}</b></p><input type="hidden" name="company" value="${esc(company.invite_code)}">` : ''}
     <label>Full name<input name="name" required value="${esc(values.name)}" autocomplete="name"></label>
     <label>Email<input type="email" name="email" required value="${esc(values.email)}" autocomplete="email"></label>
     <label>Mobile (WhatsApp)<input name="phone" required value="${esc(values.phone)}" placeholder="+974 5xxx xxxx" autocomplete="tel"></label>
@@ -195,7 +198,7 @@ ${adminNav('overview')}
 <section class="card">
   <p class="muted small" style="margin-top:0">New sign-ups appear at the top as <b>Pending approval</b>. Approving gives them their welcome credits and lets them connect WhatsApp. <b>∞ Unlimited</b> accounts are never charged and never wait for credits. <b>Reset password</b> gives you a temporary password to pass on. Click a name to see everything about that account.</p>
   <div class="row between"><h2>Agents</h2>
-    <div class="row"><input id="q" placeholder="Search name / email" class="small-input"><a class="btn ghost" href="/admin/leads.csv">Download all leads (CSV)</a></div></div>
+    <div class="row"><input id="q" placeholder="Search name, email, company" class="small-input"><a class="btn ghost" href="/admin/leads.csv">Download all leads (CSV)</a></div></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Agent</th><th>WhatsApp</th><th>Credits</th><th>Opened</th><th>Waiting</th><th>Failed</th><th>Joined</th><th>Adjust credits</th></tr></thead>
     <tbody id="agents"></tbody>
@@ -224,6 +227,24 @@ ${adminNav('')}
     <thead><tr><th>When</th><th>Change</th><th>Balance</th><th>Reason</th></tr></thead><tbody id="ledger"></tbody></table></div></section>
   <section class="card"><h2>Alerts sent to this agent</h2><div id="alerts"></div></section>
 </section>`, { agent, script: ['/common.js', '/admin-agent.js'], active: 'overview' });
+
+export const adminCompaniesPage = (agent) => layout('Companies', `
+<section class="card">
+  <h2>Add a company</h2>
+  <p class="muted small" style="margin-top:0">Set how many agents the company can have. Share its sign-up link with them: everyone who registers through it joins that company. When all seats are used, the link stops accepting sign-ups and you cannot approve more agents for it.</p>
+  <form id="new" class="row">
+    <input name="name" placeholder="Company name, e.g. Capstone Property" required class="small-input" style="min-width:260px">
+    <label class="row small" style="gap:6px">Agent seats <input name="max_agents" type="number" min="1" max="10000" step="1" value="5" required style="width:90px"></label>
+    <button class="btn">Add company</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Companies</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Company</th><th>Seats used</th><th>Agent seats</th><th>Sign-up link</th><th></th></tr></thead>
+    <tbody id="companies"><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+</section>`, { agent, script: ['/common.js', '/admin-companies.js'], active: 'companies' });
 
 export const adminLeadsPage = (agent) => layout('All leads', `
 ${adminNav('leads')}

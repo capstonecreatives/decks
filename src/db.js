@@ -52,6 +52,13 @@ CREATE TABLE IF NOT EXISTS leads (
   UNIQUE (agent_id, lead_key)
 );
 CREATE INDEX IF NOT EXISTS leads_queue ON leads (status, next_attempt_at);
+CREATE TABLE IF NOT EXISTS companies (       -- brokerages; max_agents = seats the super admin sold them
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT NOT NULL,
+  max_agents  INTEGER NOT NULL DEFAULT 5,
+  invite_code TEXT NOT NULL UNIQUE,            -- sign-up link: /register?c=<code>
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS wa_accounts (     -- linked WhatsApp numbers (agents: 1, super admin: several)
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   agent_id     INTEGER NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
@@ -107,6 +114,7 @@ function migrate() {
     db.exec('UPDATE agents SET approved = 1');
   }
   if (!cols.includes('unlimited')) db.exec('ALTER TABLE agents ADD COLUMN unlimited INTEGER NOT NULL DEFAULT 0');
+  if (!cols.includes('company_id')) db.exec('ALTER TABLE agents ADD COLUMN company_id INTEGER REFERENCES companies(id) ON DELETE SET NULL');
   if (!cols.includes('opener_on')) db.exec('ALTER TABLE agents ADD COLUMN opener_on INTEGER NOT NULL DEFAULT 1');
   const scols = db.prepare('PRAGMA table_info(sessions)').all().map((c) => c.name);
   if (!scols.includes('impersonator_id')) db.exec('ALTER TABLE sessions ADD COLUMN impersonator_id INTEGER');

@@ -28,6 +28,11 @@ It never sends a message, never opens a customer chat and never marks anything a
    the credit history.
 6. **0 credits:** leads wait as "Waiting – no credits" and the agent is notified.
    When an admin tops up, waiting leads still inside 48h are opened automatically.
+7. **Companies and agent seats (super admin):** *Companies* page → add a company with its number
+   of agent seats and share its sign-up link. Agents who register through it join that company.
+   A seat is an approved agent: when all are used the link refuses sign-ups, approval is refused
+   and nobody can be moved in. Lowering the limit never suspends anyone. Move an agent between
+   companies on their agent page.
 7. **Several WhatsApp numbers (super admin):** the super admin can link up to 10 numbers
    (`WA_MAX_ADMIN`) from *My dashboard → WhatsApp numbers → + Add number*, and name, disconnect
    or remove each one. Agents link one number. A lead that reaches two numbers is opened and

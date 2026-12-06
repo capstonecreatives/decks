@@ -1,0 +1,80 @@
+// Companies (brokerages) and their agent seats. The super admin creates a
+// company, sets how many agents it may have, and shares its sign-up link.
+//
+// A seat is taken by an approved agent. Nobody can go over the limit: not by
+// signing up with the link, not by being approved, not by being moved in.
+// Lowering the limit below the current count blocks new agents but never
+// suspends anyone already working.
+import crypto from 'node:crypto';
+import { all, one, run } from './db.js';
+
+const SEATS = `(SELECT COUNT(*) FROM agents a WHERE a.company_id = c.id AND a.approved = 1 AND a.is_admin = 0)`;
+const PENDING = `(SELECT COUNT(*) FROM agents a WHERE a.company_id = c.id AND a.approved = 0 AND a.is_admin = 0)`;
+
+export const listCompanies = () => all(`SELECT c.*, ${SEATS} AS used, ${PENDING} AS pending FROM companies c ORDER BY c.name COLLATE NOCASE`);
+export const getCompany = (id) => (id ? one(`SELECT c.*, ${SEATS} AS used FROM companies c WHERE c.id = ?`, id) : null);
+export const companyByInvite = (code) => (code ? one(`SELECT c.*, ${SEATS} AS used FROM companies c WHERE c.invite_code = ?`, String(code)) : null);
+
+const newCode = () => crypto.randomBytes(6).toString('base64url');
+const cleanName = (n) => String(n || '').trim().slice(0, 80);
+const cleanMax = (m) => {
+  const n = Number(m);
+  if (!Number.isInteger(n) || n < 1 || n > 10000) throw new Error('Seats must be a whole number from 1 to 10000.');
+  return n;
+};
+
+export function createCompany(name, maxAgents) {
+  const n = cleanName(name);
+  if (!n) throw new Error('Give the company a name.');
+  const max = cleanMax(maxAgents);
+  if (one('SELECT id FROM companies WHERE name = ? COLLATE NOCASE', n)) throw new Error('A company with that name already exists.');
+  return Number(run('INSERT INTO companies (name, max_agents, invite_code) VALUES (?,?,?)', n, max, newCode()).lastInsertRowid);
+}
+
+export function updateCompany(id, { name, max_agents: maxAgents }) {
+  if (!getCompany(id)) throw new Error('Company not found');
+  if (name !== undefined) {
+    const n = cleanName(name);
+    if (!n) throw new Error('Give the company a name.');
+    if (one('SELECT id FROM companies WHERE name = ? COLLATE NOCASE AND id != ?', n, id)) throw new Error('A company with that name already exists.');
+    run('UPDATE companies SET name = ? WHERE id = ?', n, id);
+  }
+  if (maxAgents !== undefined) run('UPDATE companies SET max_agents = ? WHERE id = ?', cleanMax(maxAgents), id);
+  return getCompany(id);
+}
+
+// A new link; the old one stops working.
+export function newInviteLink(id) {
+  run('UPDATE companies SET invite_code = ? WHERE id = ?', newCode(), id);
+  return getCompany(id);
+}
+
+// Agents stay, without a company.
+export function deleteCompany(id) {
+  run('UPDATE agents SET company_id = NULL WHERE company_id = ?', id);
+  run('DELETE FROM companies WHERE id = ?', id);
+}
+
+// Would one more approved agent fit? Returns an error message, or null.
+export function seatError(companyId, agentId = null) {
+  const c = getCompany(companyId);
+  if (!c) return null;
+  const self = agentId ? one('SELECT approved, is_admin, company_id FROM agents WHERE id = ?', agentId) : null;
+  // Already holding a seat in this company: nothing changes.
+  if (self && self.company_id === c.id && self.approved && !self.is_admin) return null;
+  if (self?.is_admin) return null;
+  if (c.used >= c.max_agents) return `${c.name} has used all ${c.max_agents} agent seat${c.max_agents === 1 ? '' : 's'}.`;
+  return null;
+}
+
+export function setAgentCompany(agentId, companyId) {
+  const a = one('SELECT id, approved, is_admin FROM agents WHERE id = ?', agentId);
+  if (!a) throw new Error('Agent not found');
+  if (a.is_admin) throw new Error('The super admin is not part of a company.');
+  if (companyId) {
+    if (!getCompany(companyId)) throw new Error('Company not found');
+    const err = a.approved ? seatError(companyId, agentId) : null;
+    if (err) throw new Error(err + ' Raise the limit first.');
+  }
+  run('UPDATE agents SET company_id = ? WHERE id = ?', companyId || null, agentId);
+}

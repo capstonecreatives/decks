@@ -26,6 +26,10 @@ async function load() {
         ${a.is_admin || !a.approved ? '' : `<button class="btn danger" data-act="suspend">Suspend</button>`}
       </div>
     </div>
+    ${a.is_admin ? '' : `<div class="row" style="margin-top:12px"><b>Company:</b>&nbsp;
+      <select id="company" class="small-input"><option value="">— No company —</option>${(d.companies || []).map((c) =>
+        `<option value="${c.id}" ${c.id === a.company_id ? 'selected' : ''}>${esc(c.name)} (${c.used}/${c.max_agents} seats)</option>`).join('')}</select>
+      <button class="btn sm" data-act="company">Save</button> <a class="small" href="/admin/companies">Manage companies</a></div>`}
     <div class="row" style="margin-top:12px"><b>Credits:</b>&nbsp;${a.unlimited ? '∞ unlimited' : num(a.credits)}
       <span class="adj" style="margin-left:12px"><input type="number" step="1" placeholder="+100" id="amt"><input placeholder="note" id="note" style="width:140px">
       <button class="btn sm" data-act="credits">Apply</button></span></div>`;
@@ -55,6 +59,7 @@ document.addEventListener('click', async (e) => {
   if (!act) return;
   try {
     if (act === 'approve') await api(`/api/admin/agents/${ID}/approve`, {});
+    if (act === 'company') await api(`/api/admin/agents/${ID}/company`, { company_id: $('#company').value ? Number($('#company').value) : null });
     if (act === 'unlimited') {
       const on = e.target.dataset.on === '1';
       if (!confirm(on ? 'Give this account unlimited credits? Leads will never be charged.' : 'Remove unlimited credits? Leads will use the balance again.')) return;
@@ -80,4 +85,4 @@ document.addEventListener('click', async (e) => {
 });
 
 load().catch((e) => { $('#profile').innerHTML = `<p class="alert err">${esc(e.message)}</p>`; });
-setInterval(() => { if (!document.activeElement?.matches('input')) load().catch(() => {}); }, 30000);
+setInterval(() => { if (!document.activeElement?.matches('input, select')) load().catch(() => {}); }, 30000);

@@ -596,3 +596,69 @@ test('upgrade: an existing WhatsApp link becomes the first number, without re-sc
   assert.ok(fs.existsSync(path.join(dir, 'wa-sessions', 'acc-' + r.acc[0].id, 'creds.json')), 'login folder moved');
   assert.ok(!fs.existsSync(path.join(dir, 'wa-sessions', '7')));
 });
+
+test('companies: the super admin sets seats; sign-up link, approval and moving agents all respect them', async () => {
+  const fakeWa = { getState: () => ({}), connect: async () => '', disconnect: async () => {} };
+  const app = buildApp({ wa: fakeWa });
+  const srv = app.listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  const form = (p, body) => fetch(url + p, { method: 'POST', redirect: 'manual',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(body) });
+  const api = (p, cookie, body = {}) => fetch(url + p, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const signup = (email, code) => form('/register', { name: 'N', email, phone: '+974', password: 'longpassword', accept: '1', company: code });
+  try {
+    const admin = makeAgent('co-admin@x.com');
+    run('UPDATE agents SET is_admin = 1 WHERE id = ?', admin);
+    const agentOnly = makeAgent('co-agent@x.com');
+    const login = async (email) => (await form('/login', { email, password: 'password1' })).headers.get('set-cookie').split(';')[0];
+    const ac = await login('co-admin@x.com'), gc = await login('co-agent@x.com');
+
+    // only the super admin manages companies
+    assert.equal((await api('/api/admin/companies', gc, { name: 'X', max_agents: 2 })).status, 403);
+    assert.equal((await api('/api/admin/companies', ac, { name: 'Bad', max_agents: 0 })).status, 400);
+    const co = await (await api('/api/admin/companies', ac, { name: 'Acme Realty', max_agents: 2 })).json();
+    assert.equal(co.max_agents, 2);
+    assert.match(co.invite_url, /\/register\?c=/);
+    assert.equal((await api('/api/admin/companies', ac, { name: 'acme realty', max_agents: 2 })).status, 400, 'duplicate name');
+
+    // sign-ups through the link join the company (pending approval)
+    assert.equal((await signup('s1@x.com', co.invite_code)).status, 302);
+    assert.equal((await signup('s2@x.com', co.invite_code)).status, 302);
+    assert.equal((await signup('s3@x.com', co.invite_code)).status, 302);
+    const ids = ['s1@x.com', 's2@x.com', 's3@x.com'].map((e) => one('SELECT id, company_id FROM agents WHERE email = ?', e));
+    assert.ok(ids.every((r) => r.company_id === co.id));
+
+    // two seats: the third approval is refused
+    assert.equal((await api(`/api/admin/agents/${ids[0].id}/approve`, ac)).status, 200);
+    assert.equal((await api(`/api/admin/agents/${ids[1].id}/approve`, ac)).status, 200);
+    const r3 = await api(`/api/admin/agents/${ids[2].id}/approve`, ac);
+    assert.equal(r3.status, 400);
+    assert.match((await r3.json()).error, /Acme Realty has used all 2 agent seats/);
+
+    // full: the link refuses new sign-ups, and approved agents can't be moved in
+    const full = await signup('s4@x.com', co.invite_code);
+    assert.equal(full.status, 400);
+    assert.match(await full.text(), /no free agent seats/);
+    assert.equal((await api(`/api/admin/agents/${agentOnly}/company`, ac, { company_id: co.id })).status, 400);
+
+    // raise the limit: approval and moving work again
+    assert.equal((await api(`/api/admin/companies/${co.id}`, ac, { max_agents: 4 })).status, 200);
+    assert.equal((await api(`/api/admin/agents/${ids[2].id}/approve`, ac)).status, 200);
+    assert.equal((await api(`/api/admin/agents/${agentOnly}/company`, ac, { company_id: co.id })).status, 200);
+    const list = await (await fetch(url + '/api/admin/companies', { headers: { cookie: ac } })).json();
+    assert.equal(list.find((c) => c.id === co.id).used, 4);
+
+    // lowering below the current count blocks new agents but suspends nobody
+    assert.equal((await api(`/api/admin/companies/${co.id}`, ac, { max_agents: 1 })).status, 200);
+    assert.equal(one('SELECT COUNT(*) n FROM agents WHERE company_id = ? AND approved = 1', co.id).n, 4);
+
+    // a new link replaces the old one
+    const fresh = await (await api(`/api/admin/companies/${co.id}/new-link`, ac)).json();
+    assert.notEqual(fresh.invite_code, co.invite_code);
+    assert.match(await (await fetch(url + '/register?c=' + co.invite_code)).text(), /no longer valid/);
+
+    // deleting keeps the agents, without a company
+    assert.equal((await api(`/api/admin/companies/${co.id}/delete`, ac)).status, 200);
+    assert.equal(one('SELECT company_id FROM agents WHERE id = ?', ids[0].id).company_id, null);
+  } finally { srv.close(); }
+});

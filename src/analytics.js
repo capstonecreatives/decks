@@ -76,7 +76,7 @@ export function overview() {
 
 export function agentDetail(agentId) {
   const a = one(`SELECT id, name, email, phone, credits, unlimited, opener_on, is_admin, approved, email_verified,
-      wa_status, wa_phone, wa_connected_at, created_at FROM agents WHERE id = ?`, agentId);
+      wa_status, wa_phone, wa_connected_at, created_at, company_id FROM agents WHERE id = ?`, agentId);
   if (!a) return null;
   const used = one(`SELECT -SUM(delta) AS n FROM credit_ledger WHERE agent_id = ? AND reason = 'lead_opened'`, agentId).n || 0;
   const lastLogin = one('SELECT MAX(expires_at) AS e FROM sessions WHERE agent_id = ?', agentId).e;
