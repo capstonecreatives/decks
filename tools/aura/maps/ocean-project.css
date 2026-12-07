@@ -1,0 +1,11 @@
+/* Aura map: ocean/project.html (project page). Hero photo untouched; teal band becomes the Aura gradient,
+   panels become white rounded cards, type is Plus Jakarta Sans. */
+html[data-aura="ocean-project"]{
+  --ink:var(--aura-ink); --soft:var(--aura-muted); --hair:var(--aura-line2); --teal:var(--aura-accent); --teal-d:#4652D9;
+  --paper:var(--aura-bg); --panel:var(--aura-card)}
+html[data-aura="ocean-project"] body{background:var(--aura-bg);color:var(--aura-ink)}
+html[data-aura="ocean-project"] .top{background:color-mix(in srgb,var(--aura-bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-aura="ocean-project"] .band{background:var(--aura-grad)}
+html[data-aura="ocean-project"] .facts{background:var(--aura-card);border:1px solid var(--aura-line);border-radius:var(--aura-r-card);overflow:hidden;box-shadow:var(--aura-shadow)}
+html[data-aura="ocean-project"] .fact b{font-weight:800}
+html[data-aura="ocean-project"] .logo img{filter:none}

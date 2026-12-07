@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-aura="listing">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -219,6 +219,21 @@ h2{font-size:20px;margin:0 0 20px;font-weight:700;letter-spacing:-.01em}
   .lb .nav-b{display:none}
 }
 </style>
+<!-- aura:start -->
+<link rel="stylesheet" href="/decks/brand/aura/aura.css?v=1">
+<style id="aura-map">
+/* Aura map: barwa-bay/listing.html (property listing). Its own light/dark vars are remapped to Aura tokens;
+   photos are never filtered. */
+html[data-aura="listing"][data-aura]{
+  --bg:var(--aura-bg); --surface:var(--aura-card); --line:var(--aura-line2); --text:var(--aura-ink); --muted:var(--aura-ink2); --soft:var(--aura-muted);
+  --brand:var(--aura-accent); --brand-ink:#fff; --brand-soft:var(--aura-soft); --focus:var(--aura-accent)}
+html[data-aura="listing"] body{background:var(--aura-bg)}
+html[data-aura="listing"] .top,html[data-aura="listing"] body::before{background:color-mix(in srgb,var(--aura-bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-aura="listing"] .mark span.dot{background:var(--aura-grad);border-radius:10px}
+html[data-aura="listing"] .nav a.on{border-bottom-color:var(--aura-accent)}
+html[data-aura="listing"] button,html[data-aura="listing"] .btn,html[data-aura="listing"] a[class*="btn"]{border-radius:var(--aura-r-sm)}
+</style>
+<!-- aura:end -->
 </head>
 <body>
 

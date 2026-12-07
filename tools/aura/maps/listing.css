@@ -1,0 +1,10 @@
+/* Aura map: barwa-bay/listing.html (property listing). Its own light/dark vars are remapped to Aura tokens;
+   photos are never filtered. */
+html[data-aura="listing"][data-aura]{
+  --bg:var(--aura-bg); --surface:var(--aura-card); --line:var(--aura-line2); --text:var(--aura-ink); --muted:var(--aura-ink2); --soft:var(--aura-muted);
+  --brand:var(--aura-accent); --brand-ink:#fff; --brand-soft:var(--aura-soft); --focus:var(--aura-accent)}
+html[data-aura="listing"] body{background:var(--aura-bg)}
+html[data-aura="listing"] .top,html[data-aura="listing"] body::before{background:color-mix(in srgb,var(--aura-bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-aura="listing"] .mark span.dot{background:var(--aura-grad);border-radius:10px}
+html[data-aura="listing"] .nav a.on{border-bottom-color:var(--aura-accent)}
+html[data-aura="listing"] button,html[data-aura="listing"] .btn,html[data-aura="listing"] a[class*="btn"]{border-radius:var(--aura-r-sm)}
