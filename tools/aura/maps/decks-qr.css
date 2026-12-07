@@ -1,0 +1,32 @@
+/* Aura map for the project QR registration pages (qr/<project>/).
+   The project and Capstone logos are white artwork, so the page stays on a dark surface:
+   Aura's dark "hero card" ink with the lavender / blue glows, a lighter Aura card for the form,
+   radius-12 fields, the Aura gradient for the one primary button. Same look in light and dark. */
+html[data-aura="decks-qr"]{
+  --navy:#1B1F3B; --slate:#252A55; --white:#FFFFFF;
+  --soft:#B9BCE0; --line:rgba(185,188,224,.32); --err:#FF8A8E;
+}
+html[data-aura="decks-qr"] body{background:#1B1F3B;
+  background-image:radial-gradient(70vw 45vh at 100% 0%,rgba(139,92,246,.30),transparent 70%),radial-gradient(70vw 45vh at 0% 100%,rgba(79,124,247,.24),transparent 70%);
+  background-attachment:fixed}
+html[data-aura="decks-qr"] .cta .ar{font-weight:700}
+html[data-aura="decks-qr"] .cta .en{font-weight:700;font-size:13px;letter-spacing:.16em;padding-left:.16em;color:var(--soft)}
+html[data-aura="decks-qr"] .panel{background:rgba(37,42,85,.88);border:1px solid rgba(185,188,224,.14);border-radius:24px;
+  box-shadow:0 30px 80px rgba(8,10,30,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-aura="decks-qr"] .corner{border-color:rgba(185,188,224,.55)}
+html[data-aura="decks-qr"] .panel h2{font-weight:800;letter-spacing:-.02em;font-size:22px}
+html[data-aura="decks-qr"] label{font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:#E6E8FA}
+html[data-aura="decks-qr"] label .ar{font-weight:500}
+html[data-aura="decks-qr"] .consent{font-weight:500;color:var(--soft)}
+html[data-aura="decks-qr"] .consent input{accent-color:#8B5CF6}
+html[data-aura="decks-qr"] :is(input,select){border:1px solid var(--line);background:rgba(15,18,38,.45);color:#fff;font-size:16px}
+html[data-aura="decks-qr"] input::placeholder{color:rgba(185,188,224,.6)}
+html[data-aura="decks-qr"] body :is(input,select):focus{border-color:#8C96FF!important;background:rgba(15,18,38,.65);box-shadow:0 0 0 4px rgba(90,103,242,.28)!important}
+html[data-aura="decks-qr"] select option{color:#1B1F3B}
+html[data-aura="decks-qr"] .invalid input{border-color:var(--err)}
+html[data-aura="decks-qr"] button{background:var(--aura-grad);color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em;text-transform:none;
+  box-shadow:0 6px 16px rgba(90,103,242,.4)}
+html[data-aura="decks-qr"] button:hover{opacity:1;box-shadow:0 8px 22px rgba(90,103,242,.5)}
+html[data-aura="decks-qr"] .spin{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+html[data-aura="decks-qr"] :is(.note,footer a){color:var(--soft)}
+html[data-aura="decks-qr"] footer a{letter-spacing:0;font-weight:500}
