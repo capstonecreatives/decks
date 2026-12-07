@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-aura="agent-calculator">
 <head>
 <script src="/decks/auth/gate.js?v=6"></script>
 <meta charset="utf-8">
@@ -52,6 +52,60 @@ input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--navy-800)}
 .verdict{font-size:17px;font-weight:700;color:var(--teal-300)}
 @media(max-width:520px){.toggles{grid-template-columns:1fr}.head .btn{order:3}}
 </style>
+<!-- aura:start -->
+<link rel="stylesheet" href="/decks/brand/aura/aura.css?v=1">
+<style id="aura-map">
+/* Agent Calculator (agent-calculator/index.html) -> Aura. The result panel becomes the dark "hero" card. */
+html[data-aura="agent-calculator"]:root{
+  --navy-800:var(--aura-ink); --navy-900:var(--aura-ink); --teal-600:var(--aura-accent); --teal-300:#A9B2FF;
+  --ink:var(--aura-ink); --gray-600:var(--aura-muted); --gray-300:var(--aura-line2); --sand-50:var(--aura-bg);
+  --shadow-sm:var(--aura-shadow); --hero:#1B1F3B;
+}
+@media (prefers-color-scheme:dark){html[data-aura="agent-calculator"]:root:not([data-theme="light"]){--hero:#262B5A}}
+html[data-aura="agent-calculator"][data-theme="dark"]:root{--hero:#262B5A}
+html[data-aura="agent-calculator"]{background:var(--aura-bg)}
+html[data-aura="agent-calculator"] body{background:transparent;color:var(--aura-ink)}
+html[data-aura="agent-calculator"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vw 50vh at 100% 0%,rgba(139,92,246,.10),transparent 70%),radial-gradient(55vw 50vh at 0% 100%,rgba(79,124,247,.08),transparent 70%)}
+html[data-aura="agent-calculator"] .back{color:var(--aura-accent);font-size:13px;font-weight:600}
+html[data-aura="agent-calculator"] .back:hover{color:var(--aura-violet)}
+html[data-aura="agent-calculator"] .eyebrow{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--aura-muted)}
+html[data-aura="agent-calculator"] h1{font-weight:800;letter-spacing:-.02em;color:var(--aura-ink);font-size:clamp(28px,4vw,40px)}
+/* Reset = ghost button */
+html[data-aura="agent-calculator"] .btn{font-size:13.5px;font-weight:700;letter-spacing:0;text-transform:none;padding:10px 16px;border-radius:var(--aura-r);border:1px solid var(--aura-line2);background:var(--aura-card);color:var(--aura-ink)}
+html[data-aura="agent-calculator"] .btn:hover{background:var(--aura-soft);color:var(--aura-ink)}
+html[data-aura="agent-calculator"] .btn:active{transform:translateY(1px)}
+html[data-aura="agent-calculator"] .grid{gap:18px}
+html[data-aura="agent-calculator"] .card{background:var(--aura-card);border-radius:var(--aura-r-card);box-shadow:var(--aura-shadow);padding:24px clamp(18px,3vw,28px)}
+html[data-aura="agent-calculator"] .card .label{font-size:17px;font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--aura-ink)}
+html[data-aura="agent-calculator"] .sl-name{font-size:14.5px;font-weight:600;color:var(--aura-ink)}
+html[data-aura="agent-calculator"] .sl-hint{font-size:12.5px;color:var(--aura-muted)}
+html[data-aura="agent-calculator"] .sl-val{font-size:22px;font-weight:800;color:var(--aura-ink)}
+html[data-aura="agent-calculator"] input[type=range]{accent-color:var(--aura-accent)}
+/* toggles: off = soft field, on = brand gradient (like the Aura switch "on") */
+html[data-aura="agent-calculator"] .tog{border-radius:var(--aura-r);border:1px solid var(--aura-line2);background:var(--aura-field);color:var(--aura-ink);transition:background .2s,box-shadow .2s}
+html[data-aura="agent-calculator"] .tog:hover{background:var(--aura-soft)}
+html[data-aura="agent-calculator"] .tog .box{border-radius:7px;border:2px solid var(--aura-line2);background:var(--aura-card)}
+html[data-aura="agent-calculator"] .tog .t1{font-size:14px;font-weight:700}
+html[data-aura="agent-calculator"] .tog .t2{font-size:12.5px;color:var(--aura-muted);font-variant-numeric:tabular-nums}
+html[data-aura="agent-calculator"] .tog.on{background:var(--aura-grad);border-color:transparent;color:#fff;box-shadow:var(--aura-btn-shadow)}
+html[data-aura="agent-calculator"] .tog.on .box{border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.18)}
+html[data-aura="agent-calculator"] .tog.on .t2{color:rgba(255,255,255,.85)}
+/* result = dark hero card */
+html[data-aura="agent-calculator"] .out{background:var(--hero);color:#fff;border-radius:var(--aura-r-card);box-shadow:0 18px 40px rgba(27,31,59,.18)}
+html[data-aura="agent-calculator"] .out .label{font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--aura-ondark)}
+html[data-aura="agent-calculator"] .total .cur{font-size:18px;font-weight:700;color:var(--aura-ondark)}
+html[data-aura="agent-calculator"] .total .num{font-weight:800;letter-spacing:-.03em}
+html[data-aura="agent-calculator"] .rows{border-top:1px solid rgba(185,188,224,.22)}
+html[data-aura="agent-calculator"] .row{border-bottom:1px solid rgba(185,188,224,.12);font-size:14.5px}
+html[data-aura="agent-calculator"] .row.zero{color:rgba(185,188,224,.55)}
+html[data-aura="agent-calculator"] .cmp small{font-size:13px;color:var(--aura-ondark)}
+html[data-aura="agent-calculator"] .bar{border-radius:999px;overflow:hidden;background:rgba(185,188,224,.14);height:14px}
+html[data-aura="agent-calculator"] .bar .band{background:rgba(185,188,224,.24)}
+html[data-aura="agent-calculator"] .bar .fill{background:var(--aura-grad);border-radius:999px}
+html[data-aura="agent-calculator"] .verdict{font-size:15px;font-weight:700}
+</style>
+<!-- aura:end -->
 </head>
 <body>
 <div class="wrap">

@@ -1,0 +1,37 @@
+/* Email Signature v2, image maker (signature/v2/index.html) -> Aura, generator screen only.
+   The card is drawn on a canvas with its own fonts (class "aura-keep"); the GIF it downloads/copies is unchanged. */
+html[data-aura="signature-v2"]:root{--navy:var(--aura-ink);--teal:var(--aura-accent);--line:var(--aura-line);--muted:var(--aura-muted);--bg:var(--aura-bg)}
+html[data-aura="signature-v2"] body{background:var(--aura-bg);color:var(--aura-ink)}
+html[data-aura="signature-v2"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vw 50vh at 100% 0%,rgba(139,92,246,.10),transparent 70%),radial-gradient(55vw 50vh at 0% 100%,rgba(79,124,247,.08),transparent 70%)}
+html[data-aura="signature-v2"] a.back{color:var(--aura-accent);font-size:13px}
+html[data-aura="signature-v2"] h1{color:var(--aura-ink);font-weight:800;letter-spacing:-.02em}
+html[data-aura="signature-v2"] .lead{color:var(--aura-muted)}
+html[data-aura="signature-v2"] .grid{gap:18px}
+html[data-aura="signature-v2"] .panel{background:var(--aura-card);border:0;border-radius:var(--aura-r-card);box-shadow:var(--aura-shadow)}
+html[data-aura="signature-v2"] .panel h2{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--aura-muted)}
+html[data-aura="signature-v2"] label{font-size:12.5px;font-weight:600;color:var(--aura-ink2)}
+html[data-aura="signature-v2"] input{background:var(--aura-field);border:1px solid var(--aura-line2);border-radius:var(--aura-r);color:var(--aura-ink);padding:10px 14px}
+html[data-aura="signature-v2"] input:focus{background:var(--aura-card)}
+html[data-aura="signature-v2"] .prefix span{background:var(--aura-soft);border-color:var(--aura-line2);border-radius:var(--aura-r) 0 0 var(--aura-r);color:var(--aura-ink2);font-weight:600}
+html[data-aura="signature-v2"] .prefix input{border-radius:0 var(--aura-r) var(--aura-r) 0}
+html[data-aura="signature-v2"] .hint,html[data-aura="signature-v2"] .status{color:var(--aura-muted)}
+html[data-aura="signature-v2"] button{border-radius:var(--aura-r);border:1px solid var(--aura-line2);background:var(--aura-card);color:var(--aura-ink)}
+html[data-aura="signature-v2"] button:hover{background:var(--aura-soft)}
+html[data-aura="signature-v2"] button:active{transform:translateY(1px)}
+html[data-aura="signature-v2"] button.primary{background:var(--aura-grad);color:#fff;border:0;box-shadow:var(--aura-btn-shadow)}
+html[data-aura="signature-v2"] button.primary:hover{box-shadow:0 8px 22px rgba(90,103,242,.36)}
+html[data-aura="signature-v2"] .tab{background:var(--aura-card);border:1px solid var(--aura-line2);color:var(--aura-ink2);border-radius:var(--aura-r-sm);font-weight:600}
+html[data-aura="signature-v2"] .tab[aria-selected="true"]{background:var(--aura-ink);border-color:var(--aura-ink);color:var(--aura-card)}
+html[data-aura="signature-v2"] ol li b{color:var(--aura-ink)}
+html[data-aura="signature-v2"] .note{border-left-color:var(--aura-accent);color:var(--aura-muted)}
+html[data-aura="signature-v2"] .toast{background:var(--aura-ink);color:var(--aura-card);border-radius:var(--aura-r)}
+/* preview stage = mock inbox, always light unless its own "Dark inbox" switch is on */
+html[data-aura="signature-v2"] .stage{--navy:#1B1F3B;--teal:#5A67F2;--line:#ECEEF6;--muted:#7A7F9E;--bg:#F4F5FB;
+  --aura-bg:#F4F5FB;--aura-card:#fff;--aura-soft:#EEF0FF;--aura-ink:#1B1F3B;--aura-ink2:#3A3F63;--aura-line2:#E2E5F1;
+  background:#fff;border:0;border-radius:var(--aura-r-card);box-shadow:var(--aura-shadow)}
+html[data-aura="signature-v2"] .stage.dark{background:#1F1F1F}
+html[data-aura="signature-v2"] .stage-h h2{color:var(--aura-muted)!important;font-size:11.5px!important;font-weight:700;letter-spacing:.08em!important}
+html[data-aura="signature-v2"] .seg{background:var(--aura-bg);border:1px solid var(--aura-line2);border-radius:var(--aura-r)}
+html[data-aura="signature-v2"] .seg button{border:0;background:transparent;color:var(--aura-ink2);font-weight:600;border-radius:var(--aura-r-sm)}
+html[data-aura="signature-v2"] .seg button[aria-pressed="true"]{background:#fff;color:#1B1F3B;box-shadow:0 1px 2px rgba(27,31,59,.06),0 4px 10px rgba(27,31,59,.08)}

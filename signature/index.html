@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-aura="signature">
 <head>
 <script src="/decks/auth/gate.js?v=6"></script>
 <meta charset="utf-8">
@@ -70,6 +70,63 @@
   footer{border-top:1px solid var(--line);padding:24px 0;font-size:13px;color:var(--muted);text-align:center}
   @media (max-width:900px){.grid{grid-template-columns:1fr}}
 </style>
+<!-- aura:start -->
+<link rel="stylesheet" href="/decks/brand/aura/aura.css?v=1">
+<style id="aura-map">
+/* Email Signature generator (signature/index.html) -> Aura, for the generator screen only.
+   The signature itself (#sig, class "aura-keep") keeps its own fonts and colours, and the HTML that
+   "Copy signature" / "Download .htm" produce comes from sigHTML() in the page script, untouched. */
+html[data-aura="signature"]:root{
+  --navy:var(--aura-ink); --teal:var(--aura-accent); --ink:var(--aura-ink); --gray:var(--aura-line2);
+  --bg:var(--aura-bg); --card:var(--aura-card); --line:var(--aura-line); --muted:var(--aura-muted);
+}
+html[data-aura="signature"] body{background:var(--aura-bg);color:var(--aura-ink)}
+html[data-aura="signature"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vw 50vh at 100% 0%,rgba(139,92,246,.10),transparent 70%),radial-gradient(55vw 50vh at 0% 100%,rgba(79,124,247,.08),transparent 70%)}
+html[data-aura="signature"] header{background:color-mix(in srgb,var(--aura-card) 75%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--aura-line)}
+html[data-aura="signature"] .bar .label{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--aura-muted)}
+@media (prefers-color-scheme:dark){html[data-aura="signature"]:not([data-theme="light"]) .bar img{filter:brightness(0) invert(1)}}
+html[data-aura="signature"][data-theme="dark"] .bar img{filter:brightness(0) invert(1)}
+html[data-aura="signature"] .back{color:var(--aura-accent);font-size:13px}
+html[data-aura="signature"] h1{color:var(--aura-ink);font-weight:800;letter-spacing:-.02em}
+html[data-aura="signature"] .lead{color:var(--aura-muted);font-size:15px}
+html[data-aura="signature"] .grid{gap:18px}
+html[data-aura="signature"] .panel{background:var(--aura-card);border:0;border-radius:var(--aura-r-card);box-shadow:var(--aura-shadow)}
+html[data-aura="signature"] .panel h2{font-size:11.5px;font-weight:700;letter-spacing:.08em;color:var(--aura-muted)}
+html[data-aura="signature"] label{font-size:12.5px;font-weight:600;color:var(--aura-ink2)}
+html[data-aura="signature"] input{background:var(--aura-field);border:1px solid var(--aura-line2);border-radius:var(--aura-r);color:var(--aura-ink);padding:10px 14px}
+html[data-aura="signature"] input:focus{background:var(--aura-card)}
+html[data-aura="signature"] .prefix span{background:var(--aura-soft);border-color:var(--aura-line2);border-radius:var(--aura-r) 0 0 var(--aura-r);color:var(--aura-ink2);font-weight:600}
+html[data-aura="signature"] .prefix input{border-radius:0 var(--aura-r) var(--aura-r) 0}
+html[data-aura="signature"] .hint{color:var(--aura-muted)}
+html[data-aura="signature"] button{border-radius:var(--aura-r);border:1px solid var(--aura-line2)}
+html[data-aura="signature"] button:active{transform:translateY(1px)}
+html[data-aura="signature"] .primary{background:var(--aura-grad);color:#fff;border:0;box-shadow:var(--aura-btn-shadow)}
+html[data-aura="signature"] .primary:hover{background:var(--aura-grad);box-shadow:0 8px 22px rgba(90,103,242,.36)}
+html[data-aura="signature"] .ghost{background:var(--aura-card);color:var(--aura-ink)}
+html[data-aura="signature"] .ghost:hover{background:var(--aura-soft)}
+html[data-aura="signature"] .seg{background:var(--aura-bg);border:1px solid var(--aura-line2);border-radius:var(--aura-r)}
+html[data-aura="signature"] .seg button{border:0;color:var(--aura-ink2);font-weight:600;border-radius:var(--aura-r-sm)}
+html[data-aura="signature"] .seg button[aria-pressed="true"]{background:var(--aura-card);color:var(--aura-ink);box-shadow:inset 0 0 0 1px var(--aura-line2),0 1px 2px rgba(27,31,59,.06),0 4px 10px rgba(27,31,59,.08)}
+html[data-aura="signature"] .tab{background:var(--aura-card);border:1px solid var(--aura-line2);color:var(--aura-ink2);border-radius:var(--aura-r-sm);font-weight:600}
+html[data-aura="signature"] .tab:hover{background:var(--aura-soft)}
+html[data-aura="signature"] .tab[aria-selected="true"]{background:var(--aura-ink);border-color:var(--aura-ink);color:var(--aura-card)}
+html[data-aura="signature"] ol li b{color:var(--aura-ink)}
+html[data-aura="signature"] .note{border-left-color:var(--aura-accent);color:var(--aura-muted)}
+html[data-aura="signature"] .toast{background:var(--aura-ink);color:var(--aura-card);border-radius:var(--aura-r)}
+html[data-aura="signature"] footer{border-top:1px solid var(--aura-line);color:var(--aura-muted)}
+/* preview = a mock inbox: always light (its own "Dark inbox" switch keeps working), Aura card shape */
+html[data-aura="signature"] .preview{--ink:#1B1F3B;--muted:#7A7F9E;--line:#ECEEF6;--bg:#F4F5FB;--navy:#1B1F3B;--teal:#5A67F2;--card:#fff;
+  --aura-bg:#F4F5FB;--aura-card:#fff;--aura-soft:#EEF0FF;--aura-ink:#1B1F3B;--aura-ink2:#3A3F63;--aura-muted:#7A7F9E;--aura-line:#ECEEF6;--aura-line2:#E2E5F1;
+  background:#fff;border:0;border-radius:var(--aura-r-card);box-shadow:var(--aura-shadow)}
+html[data-aura="signature"] .preview.dark{background:#1F1F1F}
+html[data-aura="signature"] .preview-h h2{color:var(--aura-muted)!important;font-size:11.5px!important;font-weight:700;letter-spacing:.08em!important}
+/* the signature output keeps exactly the font context it had before Aura */
+html[data-aura="signature"] #sig.aura-keep{font-family:"Proxima Nova","Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5;color:#212721;-webkit-font-smoothing:antialiased}
+/* phones: let the preview scroll sideways inside its card instead of widening the page */
+html[data-aura="signature"] .grid>*{min-width:0}
+</style>
+<!-- aura:end -->
 </head>
 <body>
 <header>
@@ -118,7 +175,7 @@
           <div class="seg small" id="inbox-seg" role="group" aria-label="Preview inbox mode"><button type="button" data-m="light" aria-pressed="true">Light inbox</button><button type="button" data-m="dark" aria-pressed="false">Dark inbox</button></div></div>
         <div class="mail-meta"><b>To:</b> client@example.com &nbsp;·&nbsp; <b>Subject:</b> Your viewing at The Pearl</div>
         <div class="mail-body">Kind regards,</div>
-        <div id="sig"></div>
+        <div id="sig" class="aura-keep"></div>
       </div>
 
       <div class="panel steps">
