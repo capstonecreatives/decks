@@ -1,0 +1,53 @@
+/* Aura map: Capstone App family (home page, app, card list, bitly, brand, content engine) */
+html[data-aura="app"]{--paper:var(--aura-bg);--panel:var(--aura-card);--ink:var(--aura-ink);--ink-soft:var(--aura-muted);--hair:var(--aura-line2);
+ --teal:var(--aura-accent);--amber:var(--aura-violet);--gold:#C4B5FD;--navy:var(--aura-ink);--green:var(--aura-ok);--red:var(--aura-bad);--r:18px}
+html[data-aura="app"] body{background:var(--aura-bg);color:var(--aura-ink);font-size:14.5px}
+html[data-aura="app"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60vw 50vh at 100% 0%,var(--aura-glow1,#EBE9FF),transparent 70%),radial-gradient(55vw 50vh at 0% 100%,var(--aura-glow2,#E8F0FF),transparent 70%)}
+html[data-aura="app"][data-theme="dark"] body::before{opacity:.12}
+/* top bar: white glass like the Aura sidebar */
+html[data-aura="app"] .top{background:rgba(255,255,255,.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--aura-line)}
+html[data-aura="app"][data-theme="dark"] .top{background:rgba(23,27,54,.8)}
+html[data-aura="app"] .top-r{text-transform:none;letter-spacing:0;font-size:12.5px;font-weight:600;color:var(--aura-muted)}
+html[data-aura="app"] .theme-btn{border:1px solid var(--aura-line2);background:var(--aura-card);border-radius:10px;font-family:system-ui,sans-serif!important}
+html[data-aura="app"] .bar{background:transparent;border-bottom:0}
+html[data-aura="app"] .bar h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+html[data-aura="app"] .sec h2{font-size:17px;font-weight:700;letter-spacing:-.02em}
+html[data-aura="app"] .results{letter-spacing:.08em;font-size:11px;font-weight:700;color:var(--aura-muted)}
+/* buttons, chips, selects, inputs */
+html[data-aura="app"] :is(.chip,.tab,.bar .back,.agent-actions button,.agent-actions a,.btn){border-radius:12px;border:1px solid var(--aura-line2);background:var(--aura-card);color:var(--aura-ink);font-weight:600;font-size:13px;letter-spacing:0;text-transform:none;box-shadow:none}
+html[data-aura="app"] :is(.chip,.tab,.bar .back,.agent-actions button,.agent-actions a,.btn):hover{background:var(--aura-soft);border-color:var(--aura-line2)}
+html[data-aura="app"] :is(.chip.on,.tab[aria-selected="true"]){background:var(--aura-ink);color:#fff;border-color:var(--aura-ink);box-shadow:0 6px 16px rgba(27,31,59,.18)}
+html[data-aura="app"][data-theme="dark"] :is(.chip.on,.tab[aria-selected="true"]){background:var(--aura-accent);border-color:var(--aura-accent)}
+html[data-aura="app"] :is(.btn.pri,.btn.solid,.btn.primary,.u-cta){background:var(--aura-grad);color:#fff;border:0;box-shadow:var(--aura-btn-shadow)}
+html[data-aura="app"] :is(.btn.pri,.btn.solid,.btn.primary):hover{box-shadow:0 8px 22px rgba(90,103,242,.36)}
+html[data-aura="app"] :is(.sel select,.inp,input[type=text],input[type=search],textarea,select){border-radius:12px;border:1px solid var(--aura-line2);background-color:var(--aura-field);color:var(--aura-ink)}
+html[data-aura="app"] .chip.dot-sales::before{background:var(--aura-accent)} html[data-aura="app"] .chip.dot-leasing::before{background:var(--aura-violet)}
+html[data-aura="app"] .chip.dot-landing::before{background:#38BDF8} html[data-aura="app"] .chip.dot-tools::before{background:var(--aura-muted)} html[data-aura="app"] .chip.dot-event::before{background:#F472B6}
+/* project cards (photos stay as they are) */
+html[data-aura="app"] :is(a.card,.card-pic){border-radius:18px}
+html[data-aura="app"] a.card{box-shadow:var(--aura-shadow)}
+html[data-aura="app"] .card-tag{border-radius:999px;padding:4px 9px;font-weight:700;letter-spacing:.02em;text-transform:none;font-size:11px}
+html[data-aura="app"] .card-tag.sales{background:#EEF0FF;color:#3A44C9} html[data-aura="app"] .card-tag.leasing{background:#F3EEFF;color:#6D3FD8}
+html[data-aura="app"] .card-btn{border-radius:12px;letter-spacing:0;text-transform:none;font-weight:700}
+/* app launcher tiles: Aura gradient mark */
+html[data-aura="app"] .ic:hover{background:var(--aura-soft)}
+html[data-aura="app"] .ic-i{background:var(--aura-grad);box-shadow:0 6px 16px rgba(90,103,242,.35)}
+html[data-aura="app"] .ic b{font-weight:700}
+/* panels, stats, tables */
+html[data-aura="app"] :is(.panel,.gc,.lt,.sw,.box){background:var(--aura-card);border:0;border-radius:18px;box-shadow:var(--aura-shadow)}
+html[data-aura="app"] .lt:hover{box-shadow:0 1px 2px rgba(27,31,59,.06),0 12px 28px rgba(27,31,59,.10)}
+html[data-aura="app"] .lt-pic{border-radius:12px}
+html[data-aura="app"] .stat{background:var(--aura-card);border-radius:18px;box-shadow:var(--aura-shadow);padding:18px 20px}
+html[data-aura="app"] .stats .stat:first-child{background:var(--aura-ink);color:#fff} html[data-aura="app"] .stats .stat:first-child span{color:#B9BCE0}
+html[data-aura="app"] .stat b{font-weight:800;letter-spacing:-.02em}
+html[data-aura="app"] th{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--aura-muted);background:var(--aura-card)}
+html[data-aura="app"] td{border-bottom:1px solid var(--aura-line)}
+html[data-aura="app"] tbody tr:hover td{background:#FAFAFF}
+html[data-aura="app"][data-theme="dark"] tbody tr:hover td{background:#1E2245}
+html[data-aura="app"] td a{color:var(--aura-accent)}
+html[data-aura="app"] .pill{font-size:11.5px;font-weight:700;background:var(--aura-soft)}
+html[data-aura="app"] .pill.ready{background:var(--aura-ok-soft)} html[data-aura="app"] .pill.needs_input{color:var(--aura-warn);background:var(--aura-warn-soft)} html[data-aura="app"] .pill.missed{background:var(--aura-bad-soft)}
+html[data-aura="app"] .hero h2,html[data-aura="app"] .hero h1{font-weight:800;letter-spacing:-.02em}
+html[data-aura="app"] .eyebrow{color:var(--aura-muted);letter-spacing:.08em;font-weight:700}
+html[data-aura="app"] .foot{border-top:0;color:var(--aura-muted)}
+html[data-aura="app"] .toast{background:var(--aura-ink);color:#fff;border-radius:12px}

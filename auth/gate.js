@@ -12,25 +12,28 @@
   var html=document.documentElement; html.classList.add('cl-locked');
   var css=document.createElement('style'); css.id='clGateCss';
   css.textContent='html.cl-locked body>*:not(#clGate){visibility:hidden!important}html.cl-locked{overflow:hidden}'+
-  '#clGate{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:24px;background:#0B2530;background:radial-gradient(120% 90% at 50% 0%,#0E4A5E 0%,#062836 55%,#03141C 100%);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#F2F5F6}'+
+  '#clGate{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:24px;background:#F4F5FB;background:radial-gradient(60vw 50vh at 100% 0%,#EBE9FF,transparent 70%),radial-gradient(55vw 50vh at 0% 100%,#E8F0FF,transparent 70%),#F4F5FB;font-family:"Plus Jakarta Sans",Tajawal,Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1B1F3B;-webkit-font-smoothing:antialiased}'+
   'html:not(.cl-locked) #clGate{display:none}'+
-  '#clGate .cl-box{width:100%;max-width:360px;text-align:center}'+
-  '#clGate .cl-brand{font-size:11px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:#9CCBD2}'+
-  '#clGate h1{margin:14px 0 6px;font-size:24px;font-weight:600;letter-spacing:-.01em;color:#fff}'+
-  '#clGate p{margin:0 0 20px;color:#B9CDD2;font-size:14px;line-height:1.5}'+
+  '#clGate .cl-box{width:100%;max-width:420px;text-align:left;background:#fff;border-radius:24px;padding:36px 32px 28px;box-shadow:0 30px 80px rgba(60,64,130,.12)}'+
+  '#clGate .cl-brand{display:flex;align-items:center;gap:11px;font-size:11px;font-weight:600;color:#7A7F9E;letter-spacing:0;text-transform:none;margin-bottom:22px}'+
+  '#clGate .cl-brand::before{content:"";width:36px;height:36px;border-radius:11px;flex:none;box-shadow:0 6px 16px rgba(90,103,242,.35);background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23fff%27 stroke-width=%272.2%27 stroke-linecap=%27round%27%3E%3Cpath d=%27M5 19V13M12 19V6M19 19v-9%27/%3E%3C/svg%3E") center/20px no-repeat,linear-gradient(90deg,#4F7CF7,#8B5CF6)}'+
+  '#clGate h1{margin:0 0 6px;font-size:22px;font-weight:800;letter-spacing:-.02em;color:#1B1F3B}'+
+  '#clGate p{margin:0 0 18px;color:#7A7F9E;font-size:14px;line-height:1.55}'+
   '#clGate .cl-row{display:flex;gap:8px}'+
-  '#clGate select,#clGate input{height:52px;border-radius:12px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:18px;padding:0 14px;box-sizing:border-box}'+
-  '#clGate select{flex:none;width:104px;font-size:16px}#clGate select option{color:#000}'+
-  '#clGate input{flex:1;min-width:0;width:100%}#clGate input::placeholder{color:rgba(255,255,255,.45)}'+
-  '#clGate input.cl-code{text-align:center;letter-spacing:.5em;font-size:24px}'+
-  '#clGate input:focus,#clGate select:focus{outline:none;border-color:#9CCBD2}'+
-  '#clGate button.cl-go{margin-top:12px;width:100%;height:52px;border:0;border-radius:12px;background:#25D366;color:#06301A;font-size:16px;font-weight:700;cursor:pointer}'+
+  '#clGate select,#clGate input{height:48px;border-radius:12px;border:1px solid #E2E5F1;background:#FBFBFE;color:#1B1F3B;font:inherit;font-size:16px;padding:0 14px;box-sizing:border-box}'+
+  '#clGate select{flex:none;width:104px}#clGate select option{color:#000}'+
+  '#clGate input{flex:1;min-width:0;width:100%}#clGate input::placeholder{color:#A3A7C2}'+
+  '#clGate input.cl-code{text-align:center;letter-spacing:.5em;font-size:22px;font-weight:700}'+
+  '#clGate input:focus,#clGate select:focus{outline:none;background:#fff;border-color:#5A67F2;box-shadow:0 0 0 4px rgba(90,103,242,.12)}'+
+  '#clGate button.cl-go{margin-top:14px;width:100%;height:50px;border:0;border-radius:12px;background:linear-gradient(90deg,#4F7CF7 0%,#8B5CF6 100%);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(90,103,242,.28)}'+
+  '#clGate button.cl-go:hover{box-shadow:0 8px 22px rgba(90,103,242,.36)}#clGate button.cl-go:active{transform:translateY(1px)}'+
   '#clGate button.cl-go[disabled]{opacity:.6;cursor:default}'+
-  '#clGate .cl-link{margin-top:14px;background:none;border:0;color:#9CCBD2;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}'+
-  '#clGate .cl-link[disabled]{opacity:.55;cursor:default;text-decoration:none}'+
-  '#clGate .cl-msg{min-height:20px;margin-top:12px;font-size:13.5px;color:#FFD8A8}'+
-  '#clGate .cl-foot{margin-top:26px;font-size:12px;color:rgba(255,255,255,.45)}'+
-  '#clGate :focus-visible{outline:2px solid #9CCBD2;outline-offset:2px}';
+  '#clGate .cl-step2{text-align:center}'+
+  '#clGate .cl-link{margin-top:14px;background:none;border:0;color:#5A67F2;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}'+
+  '#clGate .cl-link[disabled]{opacity:.5;cursor:default}'+
+  '#clGate .cl-msg{min-height:20px;margin-top:12px;font-size:13.5px;color:#E5484D;text-align:center}'+
+  '#clGate .cl-foot{margin-top:18px;font-size:12px;color:#7A7F9E;text-align:center}'+
+  '#clGate :focus-visible{outline:2px solid #5A67F2;outline-offset:2px}';
   (document.head||html).appendChild(css);
 
   function store(){ try{ return JSON.parse(localStorage.getItem(KEY)||'null'); }catch(e){ return null; } }
@@ -101,7 +104,7 @@
         sendBtn.disabled=false;
         if(r&&r.ok){ s1.hidden=true; s2.hidden=false; g.querySelector('.cl-sentto').textContent='A code is on its way to +'+phone+' on WhatsApp. Enter it below.'; say(''); code.value=''; code.focus(); countdown(); }
         else if(r&&r.error==='not_registered'){ var wa='https://wa.me/97470567823?text='+encodeURIComponent('Hi Raniel, please register my number for Capstone Creatives: +'+phone);
-          msg.innerHTML='Your number is not a registered Capstone number. Please WhatsApp <a href="'+wa+'" target="_blank" rel="noopener" style="color:#9CCBD2;font-weight:600">Raniel on +974 7056 7823</a> to register your number.'; }
+          msg.innerHTML='Your number is not a registered Capstone number. Please WhatsApp <a href="'+wa+'" target="_blank" rel="noopener" style="color:#5A67F2;font-weight:600">Raniel on +974 7056 7823</a> to register your number.'; }
         else say(r&&r.error==='too_many_requests'?'Too many codes requested. Please try again in an hour.':r&&r.error==='invalid_number'?'Please check the number.':'The code could not be sent. Please try again.');
       }).catch(function(){ sendBtn.disabled=false; say('No connection. Please try again.'); }); }
     function verify(){ var c=code.value.replace(/\D/g,''); if(c.length!==6){ say('Enter the 6-digit code.'); return; }
