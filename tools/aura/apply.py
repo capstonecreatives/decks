@@ -16,7 +16,10 @@ def apply(family: str, mapcss: str, page: Path):
     i = data.find(START)
     if i != -1:
         j = data.find(END, i)
-        data = data[:i] + data[j + len(END):]
+        k = j + len(END)
+        if data[k:k + 1] == b"\n":
+            k += 1
+        data = data[:i] + data[k:]
     head_end = data.lower().find(b"</head>")
     if head_end == -1:
         raise SystemExit(f"{page}: no </head>")
