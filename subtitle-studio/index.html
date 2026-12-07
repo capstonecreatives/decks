@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-aura="studios">
 <head>
 <script src="/decks/auth/gate.js?v=6"></script>
 <meta charset="utf-8">
@@ -89,6 +89,120 @@ details summary{cursor:pointer;font-weight:600;color:var(--ink);margin-bottom:8p
 .legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
+<!-- aura:start -->
+<link rel="stylesheet" href="/decks/brand/aura/aura.css?v=1">
+<style id="aura-map">
+/* Aura map: studio tools (post-studio, reel-thumbnails, subtitle-studio, land-studio).
+   They share one template: --bg --panel --ink --muted --line --field --navy --teal --chip --focus, with a dark mode
+   driven by <html data-theme> (or prefers-color-scheme). The canvas artwork they export is drawn in JS and is not touched. */
+html[data-aura="studios"]:root{
+  --bg:var(--aura-bg);--panel:var(--aura-card);--ink:var(--aura-ink);--muted:var(--aura-muted);
+  --line:var(--aura-line2);--field:var(--aura-field);--navy:#1B1F3B;--teal:var(--aura-accent);
+  --chip:var(--aura-soft);--focus:var(--aura-accent);--warn:var(--aura-warn);--bad:var(--aura-bad)}
+/* in the dark the "ink" fill would be near white, so active segments use the accent instead */
+@media (prefers-color-scheme:dark){html[data-aura="studios"]:not([data-theme="light"]){--navy:var(--aura-accent)}}
+html[data-aura="studios"][data-theme="dark"]{--navy:var(--aura-accent)}
+
+/* page: lavender / pale-blue glows */
+html[data-aura="studios"] body{background:var(--aura-bg)}
+html[data-aura="studios"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vw 50vh at 100% 0%,#EBE9FF,transparent 70%),radial-gradient(55vw 50vh at 0% 100%,#E8F0FF,transparent 70%)}
+@media (prefers-color-scheme:dark){html[data-aura="studios"]:not([data-theme="light"]) body::before{
+  background:radial-gradient(60vw 50vh at 100% 0%,rgba(139,92,246,.14),transparent 70%),radial-gradient(55vw 50vh at 0% 100%,rgba(79,124,247,.10),transparent 70%)}}
+html[data-aura="studios"][data-theme="dark"] body::before{
+  background:radial-gradient(60vw 50vh at 100% 0%,rgba(139,92,246,.14),transparent 70%),radial-gradient(55vw 50vh at 0% 100%,rgba(79,124,247,.10),transparent 70%)}
+
+/* top bar: frosted white, ink text; the white Capstone logo is tinted ink in light mode */
+html[data-aura="studios"] header{background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--aura-line);color:var(--aura-ink)}
+html[data-aura="studios"] header img{filter:brightness(0) saturate(100%) invert(10%) sepia(18%) saturate(2700%) hue-rotate(207deg) brightness(92%)}
+html[data-aura="studios"] header h1{font-size:22px;font-weight:800;letter-spacing:-.02em;border-left-color:var(--aura-line2)}
+html[data-aura="studios"] header p{color:var(--aura-muted);font-size:13.5px}
+@media (prefers-color-scheme:dark){html[data-aura="studios"]:not([data-theme="light"]) header{background:rgba(23,27,54,.75)}
+  html[data-aura="studios"]:not([data-theme="light"]) header img{filter:none}}
+html[data-aura="studios"][data-theme="dark"] header{background:rgba(23,27,54,.75)}
+html[data-aura="studios"][data-theme="dark"] header img{filter:none}
+html[data-aura="studios"] .hbtn{background:var(--aura-card);color:var(--aura-ink);border:1px solid var(--aura-line2);font-size:12.5px;font-weight:700;padding:7px 14px}
+html[data-aura="studios"] .hbtn:hover{background:var(--aura-soft)}
+html[data-aura="studios"] .hbtn:focus-visible{outline:2px solid var(--aura-accent)}
+
+/* cards */
+html[data-aura="studios"] .panel{border-color:transparent;border-radius:var(--aura-r-card);box-shadow:var(--aura-shadow)}
+html[data-aura="studios"][data-theme="dark"] .panel{border-color:var(--aura-line)}
+@media (prefers-color-scheme:dark){html[data-aura="studios"]:not([data-theme="light"]) .panel{border-color:var(--aura-line)}}
+html[data-aura="studios"] fieldset{border-bottom-color:var(--aura-line)}
+html[data-aura="studios"] legend,html[data-aura="studios"] .langh{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--aura-ink)}
+html[data-aura="studios"] .outhead h2{font-size:22px;letter-spacing:-.02em}
+html[data-aura="studios"] .sechead h3,html[data-aura="studios"] .vidhead h3,html[data-aura="studios"] .editor h2{font-weight:700;letter-spacing:-.01em}
+/* subtitle-studio's step headings are small caps labels */
+html[data-aura="studios"] aside.panel:not(.side) legend{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--aura-muted)}
+html[data-aura="studios"] label,html[data-aura="studios"] label.l,html[data-aura="studios"] label.f{font-size:12.5px}
+html[data-aura="studios"] .hint,html[data-aura="studios"] .note{color:var(--aura-muted)}
+
+/* inputs: #FBFBFE fill, radius 12, accent border + 4px ring on focus (ring from aura.css) */
+html[data-aura="studios"] :is(input[type=text],input[type=tel],input[type=number],input[type=password],select,textarea,label.f input,label.f select){
+  border-radius:var(--aura-r);border-color:var(--aura-line2);background:var(--aura-field);color:var(--aura-ink)}
+html[data-aura="studios"] :is(input[type=text],input[type=tel],input[type=number],input[type=password],select,textarea):focus{background:var(--aura-card)}
+html[data-aura="studios"] :is(input[type=text],input[type=tel],input[type=number],input[type=password],select,textarea):focus-visible{outline:none}
+html[data-aura="studios"] .ph textarea{border-radius:var(--aura-r-sm);background:var(--aura-card)}
+html[data-aura="studios"] input.over{border-color:var(--aura-bad)!important;box-shadow:0 0 0 1px var(--aura-bad)}
+
+/* segmented controls: active = ink fill, white text */
+html[data-aura="studios"] .seg{border-color:var(--aura-line2);border-radius:var(--aura-r);background:var(--aura-field)}
+html[data-aura="studios"] .seg span{border-radius:9px;color:var(--aura-ink2)}
+html[data-aura="studios"] .seg input:checked+span,html[data-aura="studios"] .seg button[aria-pressed="true"]{background:var(--navy);color:#fff;box-shadow:0 4px 12px rgba(27,31,59,.16)}
+html[data-aura="studios"] .seg input:not(:checked):hover+span,html[data-aura="studios"] .seg button[aria-pressed="false"]:hover{background:var(--aura-soft)}
+html[data-aura="studios"] .seg button{color:var(--aura-ink2)}
+html[data-aura="studios"] .seg button+button{border-left-color:var(--aura-line2)}
+html[data-aura="studios"] .seg button[aria-pressed="true"]{color:#fff}
+html[data-aura="studios"] .seg input:focus-visible+span,html[data-aura="studios"] .seg button:focus-visible{outline:2px solid var(--aura-accent)}
+
+/* buttons: ghost = white + Line 2 border, primary = gradient; radius 12 */
+html[data-aura="studios"] .btn{border-radius:var(--aura-r);border-color:var(--aura-line2);background:var(--aura-card);color:var(--aura-ink);transition:background-color .15s,box-shadow .15s}
+html[data-aura="studios"] .btn:hover:not(:disabled){border-color:var(--aura-line2);background:var(--aura-soft)}
+html[data-aura="studios"] .btn:active:not(:disabled){transform:translateY(1px)}
+html[data-aura="studios"] .btn:focus-visible{outline:2px solid var(--aura-accent);outline-offset:2px}
+html[data-aura="studios"] .btn.primary,html[data-aura="studios"] .btn.teal,
+html[data-aura="studios"] aside.panel:not(.side) .btn:not(.alt){background:var(--aura-grad);border-color:transparent;color:#fff;font-weight:700;box-shadow:var(--aura-btn-shadow)}
+html[data-aura="studios"] .btn.primary:hover:not(:disabled),html[data-aura="studios"] .btn.teal:hover:not(:disabled),
+html[data-aura="studios"] aside.panel:not(.side) .btn:not(.alt):hover:not(:disabled){background:var(--aura-grad);filter:none;box-shadow:0 8px 22px rgba(90,103,242,.36)}
+html[data-aura="studios"] .btn:disabled,html[data-aura="studios"] .btn[disabled]{opacity:.6;box-shadow:none}
+html[data-aura="studios"] aside.panel:not(.side) .btn.alt{background:var(--aura-card);color:var(--aura-ink);border:1px solid var(--aura-line2)}
+html[data-aura="studios"] .transport button{background:var(--aura-grad);box-shadow:var(--aura-btn-shadow)}
+html[data-aura="studios"] .slide .cap button,html[data-aura="studios"] .link,html[data-aura="studios"] .cand .use,html[data-aura="studios"] .hint a{color:var(--aura-accent)}
+
+/* drop zones, thumbnails, chips */
+html[data-aura="studios"] .drop{border-color:var(--aura-line2);border-radius:14px;background:var(--aura-field)}
+html[data-aura="studios"] .drop:hover{border-color:var(--aura-accent)}
+html[data-aura="studios"] :is(.drop.over,.drop.on){border-color:var(--aura-accent);background:var(--aura-soft)}
+html[data-aura="studios"] .drop.has{border-color:var(--aura-accent)}
+html[data-aura="studios"] .thumb{border-radius:12px}
+html[data-aura="studios"] :is(.thumb b,.cand b){background:rgba(27,31,59,.88);border-radius:999px;padding:1px 7px}
+html[data-aura="studios"] .dot{box-shadow:0 0 0 2px var(--aura-accent)}
+html[data-aura="studios"] .wd{border-color:var(--aura-line2);background:var(--aura-card)}
+html[data-aura="studios"] .wd.b{background:var(--navy);border-color:var(--navy);color:#fff}
+html[data-aura="studios"] .ph,html[data-aura="studios"] .vid{border-color:var(--aura-line2);border-radius:14px;background:var(--aura-field)}
+html[data-aura="studios"] .ph.on{border-color:var(--aura-accent);box-shadow:var(--aura-focus)}
+html[data-aura="studios"] :is(.prog,.bar){background:var(--aura-line)}
+html[data-aura="studios"] :is(.prog i,.bar i){background:var(--aura-grad)}
+html[data-aura="studios"] .overtag{background:var(--aura-bad);border-radius:999px;padding:1px 6px}
+html[data-aura="studios"] .cnt.near,html[data-aura="studios"] #lenHint.warn{color:var(--aura-warn)}
+html[data-aura="studios"] .cnt.over{color:var(--aura-bad)}
+html[data-aura="studios"] details summary{color:var(--aura-ink)}
+
+/* map picker (land-studio) */
+html[data-aura="studios"] .pk{background:rgba(15,18,38,.55)}
+html[data-aura="studios"] .pk-box{border-color:transparent;border-radius:var(--aura-r-card);box-shadow:0 30px 80px rgba(60,64,130,.12)}
+html[data-aura="studios"] .pk-bar{border-bottom-color:var(--aura-line)}
+html[data-aura="studios"] .pk-bar b{font-size:16px;font-weight:800;letter-spacing:-.02em}
+html[data-aura="studios"] .pk-hint{border-top-color:var(--aura-line)}
+
+/* toast */
+html[data-aura="studios"] .toast{background:#1B1F3B;color:#fff;border-radius:var(--aura-r);box-shadow:0 8px 24px rgba(27,31,59,.18)}
+html[data-aura="studios"][data-theme="dark"] .toast{background:var(--aura-soft)}
+@media (prefers-color-scheme:dark){html[data-aura="studios"]:not([data-theme="light"]) .toast{background:var(--aura-soft)}}
+</style>
+<!-- aura:end -->
 </head>
 <body>
 <header>
@@ -139,7 +253,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--ink);margin-bottom:8p
 </aside>
 <section class="stage">
   <div class="panel preview">
-    <canvas id="cv" width="540" height="960" aria-label="Caption preview"></canvas>
+    <canvas id="cv" class="aura-keep" width="540" height="960" aria-label="Caption preview"></canvas>
     <div class="transport">
       <button type="button" id="play" aria-label="Play"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path id="playIcon" d="M4 2l10 6-10 6z"/></svg></button>
       <input type="range" id="seek" min="0" max="1" step="0.001" value="0" aria-label="Position">
