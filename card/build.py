@@ -9,7 +9,16 @@ Photos are referenced as the original file placed in card/<slug>/ (never re-enco
 Run from anywhere:  python3 card/build.py
 """
 import json, os, html, base64, re, urllib.parse, io
-import segno
+from pathlib import Path
+import segno, sys
+
+# Aura design system: every card gets brand/aura/aura.css plus the card map (tools/aura/maps/cards.css),
+# injected into <head> by tools/aura/apply.py after the page is written.
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True  # keep tools/aura free of __pycache__
+sys.path.insert(0, os.path.join(REPO, "tools", "aura"))
+import apply as aura
+AURA_MAP = open(os.path.join(REPO, "tools", "aura", "maps", "cards.css"), encoding="utf-8").read()
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = json.load(open(os.path.join(HERE, "agents.json"), encoding="utf-8"))
@@ -176,14 +185,13 @@ def page(a, c, url, qr_svg):
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{E(a["name"])} · {E(c["name"])}</title>
 <meta name="description" content="{E(desc)}">
-<meta name="theme-color" content="#071A26">{'<meta name="robots" content="noindex, nofollow">' if a.get("unlisted") else ""}
+<meta name="theme-color" content="#F4F5FB" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0F1226" media="(prefers-color-scheme: dark)">{'<meta name="robots" content="noindex, nofollow">' if a.get("unlisted") else ""}
 <meta property="og:title" content="{E(a["name"])}">
 <meta property="og:description" content="{E(a.get("title",""))} · {E(c["name"])}">
 <meta property="og:url" content="{E(url)}">
 {f'<meta property="og:image" content="{E(url + a["photo"])}">' if a.get("photo") else ""}
 <link rel="icon" href="../../favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root{{--bg:#071A26;--bg2:#0C2533;--line:rgba(255,255,255,.12);--txt:#fff;--sub:rgba(255,255,255,.58);--gold:#C9A77C;--wa:#25D366;
  --f:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;--fa:'IBM Plex Sans Arabic','Geeza Pro','Segoe UI',Tahoma,sans-serif}}
@@ -339,6 +347,7 @@ def main():
             raise SystemExit(f"{slug}: photo {a['photo']} missing in card/{slug}/")
         share = a.get("bitly") or url  # Bitly link (tracked) when set, else the card URL
         open(os.path.join(d, "index.html"), "w", encoding="utf-8").write(page(a, c, share, qr_svg(share)))
+        aura.apply("card", AURA_MAP, Path(os.path.join(d, "index.html")))
         open(os.path.join(d, "contact.vcf"), "w", encoding="utf-8", newline="").write(vcard(a, c, url))
         open(os.path.join(d, "qr.svg"), "w", encoding="utf-8").write(qr_print(share))
         print("built", url)
