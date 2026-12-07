@@ -11,15 +11,18 @@ function query() {
   return p.toString();
 }
 
+let page = 1;
 async function load() {
   const q = query();
   $('#csv').href = '/admin/leads.csv' + (q ? '?' + q : '');
-  const { rows, summary: s } = await api('/api/admin/leads?' + q);
+  const data = await api(`/api/admin/leads?${q}&page=${page}`);
+  const { rows, summary: s } = data;
+  UI.pager($('#leads-pager'), data.page, data.pages, (n) => { page = n; load(); });
   $('#count').innerHTML = `<span><b>${num(s.total)}</b> lead${s.total === 1 ? '' : 's'}${q ? ' match' : ' in total'}</span>
     <span><b>${num(s.opened)}</b> opened</span>${s.waiting ? `<span><b>${num(s.waiting)}</b> waiting for credits</span>` : ''}
     ${s.failed ? `<span><b>${num(s.failed)}</b> failed</span>` : ''}${s.not_opened ? `<span><b>${num(s.not_opened)}</b> skipped / expired</span>` : ''}
     <span><b>${num(s.credits)}</b> credits used</span>
-    ${s.total > rows.length ? `<span class="muted">Showing the newest ${rows.length}. Download the CSV for all ${num(s.total)}.</span>` : ''}`;
+`;
   $('#leads').innerHTML = rows.map((l) => `<tr>
     <td class="small">${esc(when(l.received_at))}</td>
     <td><a href="/admin/agents/${l.agent_id}">${esc(l.agent_name)}</a>${l.wa_label || l.wa_phone ? `<div class="muted small">via ${esc(l.wa_label || '+' + l.wa_phone)}</div>` : ''}</td>
@@ -47,10 +50,10 @@ document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('cli
   if (r === 'today') $('#f-from').value = $('#f-to').value = ymd(now);
   if (r === '7') { $('#f-from').value = ymd(new Date(now - 6 * 864e5)); $('#f-to').value = ymd(now); }
   if (r === 'month') { $('#f-from').value = ymd(new Date(now.getFullYear(), now.getMonth(), 1)); $('#f-to').value = ymd(now); }
-  load();
+  page = 1; load();
 }));
 let t;
-$('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(load, 300); });
-for (const id of ['#f-agent', '#f-from', '#f-to', '#status']) $(id).addEventListener('change', load);
+$('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { page = 1; load(); }, 300); });
+for (const id of ['#f-agent', '#f-from', '#f-to', '#status']) $(id).addEventListener('change', () => { page = 1; load(); });
 loadAgents().then(load);
 setInterval(load, 30000);

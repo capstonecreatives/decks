@@ -79,5 +79,59 @@
     }
   }
 
-  window.UI = { esc, when, num, dur, api, LEAD, WA, REASON, pill, kpi, barChart };
+  // ---------- 20 per page ----------
+  function pager(el, page, pages, go) {
+    if (!el) return;
+    if (pages <= 1) { el.innerHTML = ''; return; }
+    el.innerHTML = `<button class="btn ghost sm" data-p="${page - 1}" ${page <= 1 ? 'disabled' : ''}>‹ Previous</button>
+      <span class="muted small">Page <b>${page}</b> of ${pages}</span>
+      <button class="btn ghost sm" data-p="${page + 1}" ${page >= pages ? 'disabled' : ''}>Next ›</button>`;
+    el.onclick = (e) => { const n = Number(e.target.dataset?.p); if (n) go(n); };
+  }
+  // Client-side paging for lists the page already has in full.
+  const PER = 20;
+  function paginate(rows, page) {
+    const pages = Math.max(1, Math.ceil(rows.length / PER));
+    const p = Math.min(pages, Math.max(1, page));
+    return { rows: rows.slice((p - 1) * PER, p * PER), page: p, pages };
+  }
+
+  // ---------- report date range (remembered across pages) ----------
+  const ymd = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 10);
+  const KEY = 'aura-report-range';
+  function reportQuery() {
+    const f = document.getElementById('r-from')?.value || '';
+    const t = document.getElementById('r-to')?.value || '';
+    return new URLSearchParams({ from: f, to: t }).toString();
+  }
+  function reportRange(onChange) {
+    const from = document.getElementById('r-from');
+    const to = document.getElementById('r-to');
+    if (!from) return;
+    try { const saved = JSON.parse(localStorage.getItem(KEY) || '{}'); from.value = saved.from || ''; to.value = saved.to || ''; } catch { /* ignore */ }
+    const changed = () => { localStorage.setItem(KEY, JSON.stringify({ from: from.value, to: to.value })); onChange(); };
+    from.addEventListener('change', changed);
+    to.addEventListener('change', changed);
+    document.querySelectorAll('[data-rrange]').forEach((b) => b.addEventListener('click', () => {
+      const n = new Date();
+      const r = b.dataset.rrange;
+      if (r === 'today') { from.value = to.value = ymd(n); }
+      if (r === '7') { from.value = ymd(new Date(n - 6 * 864e5)); to.value = ymd(n); }
+      if (r === '30') { from.value = ymd(new Date(n - 29 * 864e5)); to.value = ymd(n); }
+      if (r === 'month') { from.value = ymd(new Date(n.getFullYear(), n.getMonth(), 1)); to.value = ymd(n); }
+      if (r === 'lastmonth') { from.value = ymd(new Date(n.getFullYear(), n.getMonth() - 1, 1)); to.value = ymd(new Date(n.getFullYear(), n.getMonth(), 0)); }
+      changed();
+    }));
+  }
+  const longDay = (d) => fmtDay(d, { day: 'numeric', month: 'short', year: 'numeric' });
+  const rangeLabel = (r) => (r.from === r.to ? longDay(r.from) : `${longDay(r.from)} – ${longDay(r.to)}`);
+  // Show the range the server used (default: last 30 days) in empty inputs.
+  function showRange(r) {
+    const from = document.getElementById('r-from');
+    const to = document.getElementById('r-to');
+    if (from && !from.value) from.value = r.from;
+    if (to && !to.value) to.value = r.to;
+  }
+
+  window.UI = { esc, when, num, dur, api, LEAD, WA, REASON, pill, kpi, barChart, pager, paginate, reportQuery, reportRange, rangeLabel, showRange };
 })();

@@ -173,3 +173,10 @@ details summary{cursor:pointer;margin-top:10px}
 .filters .presets{display:flex;gap:6px;flex-wrap:wrap}
 .summary{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--ink-2);padding:10px 14px;background:var(--accent-soft);border-radius:12px;margin-bottom:10px}
 .summary b{color:var(--ink)}
+
+/* ---------- paging, reports ---------- */
+.pager{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.pager:empty{display:none}
+.report-head{align-items:flex-end;gap:12px;margin-bottom:12px}
+.report-head h2{margin:0 0 6px}
+.sub-h{margin:20px 0 6px;font-size:15px}

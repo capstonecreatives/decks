@@ -41,13 +41,27 @@ async function load() {
     kpi('Credits used (all time)', num(d.credits_used_all), a.unlimited ? 'unlimited: not charged' : `${num(a.credits)} left`),
   ].join('');
   UI.barChart($('#chart'), d.daily, { table: $('#chart-table') });
-  $('#leads').innerHTML = d.recent_leads.map((l) => `<tr>
+  data = d;
+  renderTables();
+}
+let data = null;
+let leadsPage = 1;
+let ledgerPage = 1;
+function renderTables() {
+  const d = data;
+  const lp = UI.paginate(d.recent_leads, leadsPage);
+  leadsPage = lp.page;
+  UI.pager($('#leads-pager'), lp.page, lp.pages, (n) => { leadsPage = n; renderTables(); });
+  const gp = UI.paginate(d.ledger, ledgerPage);
+  ledgerPage = gp.page;
+  UI.pager($('#ledger-pager'), gp.page, gp.pages, (n) => { ledgerPage = n; renderTables(); });
+  $('#leads').innerHTML = lp.rows.map((l) => `<tr>
     <td class="small">${esc(when(l.received_at))}</td><td>${esc(l.ref || '–')}</td>
     <td>${esc(l.title || '')}<div class="muted small"><a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.url.replace(/^https?:\/\//, '').slice(0, 60))}</a></div></td>
     <td>${pill(l.status, LEAD[l.status] || l.status)}${l.last_error && l.status !== 'opened' ? `<div class="muted small">${esc(l.last_error)}</div>` : ''}</td>
     <td class="num">${l.opened_at ? dur(Math.round((l.opened_at - l.msg_ts) / 1000)) : ''}</td>
     <td class="num">${l.charged ? '−' + l.charged : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No leads yet.</td></tr>';
-  $('#ledger').innerHTML = d.ledger.map((r) => `<tr><td class="small">${esc(when(r.created_at))}</td>
+  $('#ledger').innerHTML = gp.rows.map((r) => `<tr><td class="small">${esc(when(r.created_at))}</td>
     <td class="num">${r.delta > 0 ? '+' : ''}${r.delta}</td><td class="num">${r.balance_after}</td>
     <td>${esc(REASON[r.reason] || r.reason)}${r.lead_ref ? ' · ' + esc(r.lead_ref) : ''}${r.note ? ' · ' + esc(r.note) : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No credit changes.</td></tr>';
   $('#alerts').innerHTML = d.notifications.map((n) => `<div class="notice">${esc(n.message)}

@@ -32,9 +32,12 @@ function renderWa(me) {
   const multi = max > 1;
   const linked = accounts.filter((a) => a.status === 'connected');
   const status = me.wa.status;
-  $('#wa-status').innerHTML = `<span class="pill ${status}">${esc(WA_LABEL[status] || status)}</span>`;
-  $('#wa-phone').textContent = accounts.length > 1 ? `${linked.length} of ${accounts.length} numbers linked`
-    : linked[0]?.phone ? '+' + linked[0].phone : '';
+  if ($('#wa-status')) {
+    $('#wa-status').innerHTML = `<span class="pill ${status}">${esc(WA_LABEL[status] || status)}</span>`;
+    $('#wa-phone').textContent = accounts.length > 1 ? `${linked.length} of ${accounts.length} numbers linked`
+      : linked[0]?.phone ? '+' + linked[0].phone : '';
+  }
+  if (!$('#wa-body')) return;   // the numbers are managed on the Agents page
   $('#wa-title').textContent = multi ? 'WhatsApp numbers' : 'WhatsApp connection';
   const ready = me.agent.email_verified && me.agent.approved;
   $('#wa-add').hidden = !(multi && ready && accounts.length && accounts.length < max);
@@ -129,7 +132,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-wa]');
   if (b) waAction(b.dataset.wa, b.dataset.id, b);
 });
-$('#wa-add').addEventListener('click', (e) => waAction('add', null, e.target));
+$('#wa-add')?.addEventListener('click', (e) => waAction('add', null, e.target));
 
 // With several numbers, show which one the lead came in on.
 function via(l) {
@@ -167,25 +170,26 @@ function setRange(r) {
   applyFilters();
 }
 function applyFilters() {
+  leadsPage = 1;
   const q = filterQuery();
   $('#csv').href = '/leads.csv' + (q ? '?' + q : '');
   refresh();
 }
-for (const id of ['#f-number', '#f-from', '#f-to', '#f-status']) $(id).addEventListener('change', applyFilters);
-document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => setRange(b.dataset.range)));
+for (const id of ['#f-number', '#f-from', '#f-to', '#f-status']) $(id)?.addEventListener('change', applyFilters);
+document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('click', () => { leadsPage = 1; setRange(b.dataset.range); }));
 
-function renderSummary(s, shown, limit) {
+function renderSummary(s) {
   const filtered = !!filterQuery();
   $('#f-summary').innerHTML = `<span><b>${s.total}</b> lead${s.total === 1 ? '' : 's'}${filtered ? ' match' : ' in total'}</span>
     <span><b>${s.opened}</b> opened</span>${s.waiting ? `<span><b>${s.waiting}</b> waiting for credits</span>` : ''}
     ${s.failed ? `<span><b>${s.failed}</b> failed</span>` : ''}${s.not_opened ? `<span><b>${s.not_opened}</b> skipped / expired</span>` : ''}
-    <span><b>${s.credits}</b> credit${s.credits === 1 ? '' : 's'} used</span>
-    ${s.total > shown ? `<span class="muted">Showing the newest ${shown}. Download the CSV for all ${s.total}.</span>` : ''}`;
+    <span><b>${s.credits}</b> credit${s.credits === 1 ? '' : 's'} used</span>`;
 }
 
 function renderLeads(data) {
   const leads = data.rows;
-  renderSummary(data.summary, leads.length, data.limit);
+  renderSummary(data.summary);
+  UI.pager($('#leads-pager'), data.page, data.pages, (n) => { leadsPage = n; refresh(); });
   $('#leads').innerHTML = leads.length ? leads.map((l) => `<tr>
     <td>${esc(when(l.received_at))}</td>
     <td>${esc(l.ref || '–')}${via(l)}</td>
@@ -198,10 +202,15 @@ function renderLeads(data) {
   </tr>`).join('') : `<tr><td colspan="6" class="muted">${filterQuery() ? 'No leads match these filters.' : 'No leads yet. New Property Finder leads will appear here as they arrive.'}</td></tr>`;
 }
 
-function renderLedger(rows) {
-  $('#ledger').innerHTML = rows.map((r) => `<tr><td>${esc(when(r.created_at))}</td>
+function renderLedger(data) {
+  $('#ledger').innerHTML = data.rows.map((r) => `<tr><td>${esc(when(r.created_at))}</td>
     <td class="num">${r.delta > 0 ? '+' : ''}${r.delta}</td><td class="num">${r.balance_after}</td>
-    <td>${esc(REASON[r.reason] || r.reason)}${r.lead_ref ? ' · ' + esc(r.lead_ref) : ''}${r.note ? ' · ' + esc(r.note) : ''}</td></tr>`).join('');
+    <td>${esc(REASON[r.reason] || r.reason)}${r.lead_ref ? ' · ' + esc(r.lead_ref) : ''}${r.note ? ' · ' + esc(r.note) : ''}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="muted">No credit changes in this period.</td></tr>';
+  $('#c-used').textContent = UI.num(data.summary.used);
+  $('#c-used-sub').textContent = `${UI.num(data.summary.leads)} lead${data.summary.leads === 1 ? '' : 's'} opened`;
+  $('#c-added').textContent = UI.num(data.summary.added);
+  UI.pager($('#ledger-pager'), data.page, data.pages, (n) => { ledgerPage = n; refresh(); });
 }
 
 async function renderNotices(unread) {
@@ -217,17 +226,18 @@ async function renderNotices(unread) {
 let openerBusy = false;
 function renderOpener(a) {
   const on = a.opener_on;
+  const live = document.getElementById('live');
+  if (live) { live.textContent = on ? '● Opener running 24/7' : '● Opener off'; live.classList.toggle('off', !on); }
   const sw = $('#opener-switch');
+  if (!sw) return;
   sw.setAttribute('aria-checked', String(on));
   sw.disabled = openerBusy || !a.approved;
   $('#opener-card').classList.toggle('off', !on);
   $('#opener-text').innerHTML = !a.approved ? 'Available once your account is approved.'
     : on ? '<b style="color:var(--ok)">On.</b> New Property Finder leads are opened automatically, 24/7.'
     : '<b>Off.</b> New leads are only listed — not opened and not charged. Turn on to resume.';
-  const live = document.getElementById('live');
-  if (live) { live.textContent = on ? '● Opener running 24/7' : '● Opener off'; live.classList.toggle('off', !on); }
 }
-$('#opener-switch').addEventListener('click', async () => {
+$('#opener-switch')?.addEventListener('click', async () => {
   const sw = $('#opener-switch');
   const turnOn = sw.getAttribute('aria-checked') !== 'true';
   if (!turnOn && !confirm('Turn auto-open off? New leads will not be opened (and not charged) until you turn it back on.')) return;
@@ -240,21 +250,33 @@ $('#opener-switch').addEventListener('click', async () => {
   refresh();
 });
 
+// ---------- what each page loads ----------
+const PAGE = document.body.dataset.page;
+let leadsPage = 1;
+let ledgerPage = 1;
+
 async function refresh() {
   try {
-    const [me, leads, ledger] = await Promise.all([api('/api/me'), api('/api/leads?' + filterQuery()), api('/api/ledger')]);
-    $('#credits').textContent = me.agent.unlimited ? '∞ Unlimited' : me.agent.credits;
-    $('#opened24').textContent = me.stats.opened_last_24h || 0;
-    const s = me.stats;
-    $('#stat-line').textContent = `${s.opened || 0} opened all time` +
-      (s.waiting_credits ? ` · ${s.waiting_credits} waiting for credits` : '') + (s.failed ? ` · ${s.failed} failed` : '');
+    const me = await api('/api/me');
     renderWa(me);
     renderOpener(me.agent);
-    renderNumberFilter();
-    renderLeads(leads);
-    renderLedger(ledger);
-    renderNotices(me.unread);
-    if (!lastStats || waKeyChanged()) statsLoop();   // first load, and when a number's status changes
+    if ($('#credits')) $('#credits').textContent = me.agent.unlimited ? '∞ Unlimited' : me.agent.credits;
+    if (PAGE === 'dashboard') {
+      const s = me.stats;
+      $('#opened24').textContent = s.opened_last_24h || 0;
+      $('#stat-line').textContent = `${s.opened || 0} opened all time` +
+        (s.waiting_credits ? ` · ${s.waiting_credits} waiting for credits` : '') + (s.failed ? ` · ${s.failed} failed` : '');
+      renderNotices(me.unread);
+    }
+    if (PAGE === 'leads') {
+      renderNumberFilter();
+      renderLeads(await api(`/api/leads?${filterQuery()}&page=${leadsPage}`));
+    }
+    if (PAGE === 'credits') {
+      const q = new URLSearchParams({ page: ledgerPage, from: $('#c-from').value, to: $('#c-to').value });
+      renderLedger(await api('/api/ledger?' + q));
+    }
+    if ($('#stats-numbers') && (!lastStats || waKeyChanged())) statsLoop();   // first load, and when a number's status changes
   } catch (e) { console.error(e); }
 }
 
@@ -262,24 +284,38 @@ document.addEventListener('click', async (e) => {
   const id = e.target.dataset?.retry;
   if (id) { e.target.disabled = true; await api(`/api/leads/${id}/retry`, {}).catch((err) => alert(err.message)); refresh(); }
 });
-$('#fresh').addEventListener('click', async () => {
+$('#fresh')?.addEventListener('click', async () => {
   if (!confirm('Skip every lead that has not been opened yet? They will not be opened or charged.')) return;
   const r = await api('/api/leads/start-fresh', {});
   alert(`Skipped ${r.skipped} lead(s).`);
   refresh();
 });
 let qTimer;
-$('#q').addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(applyFilters, 300); });
+$('#q')?.addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(applyFilters, 300); });
 $('#sim')?.addEventListener('click', async () => {
   const r = await api('/api/dev/simulate', { text: $('#sim-text').value });
   alert(`Created ${r.created.length} lead(s).`);
   refresh();
 });
 
-refresh();
-setInterval(refresh, 4000);
+// Credits page: dates
+const monthRange = (back) => {
+  const n = new Date();
+  const f = new Date(n.getFullYear(), n.getMonth() - back, 1);
+  const t = back ? new Date(n.getFullYear(), n.getMonth(), 0) : n;
+  return [ymd(f), ymd(t)];
+};
+document.querySelectorAll('[data-crange]').forEach((b) => b.addEventListener('click', () => {
+  const r = b.dataset.crange;
+  [$('#c-from').value, $('#c-to').value] = r === 'month' ? monthRange(0) : r === 'lastmonth' ? monthRange(1) : ['', ''];
+  ledgerPage = 1; refresh();
+}));
+for (const id of ['#c-from', '#c-to']) $(id)?.addEventListener('change', () => { ledgerPage = 1; refresh(); });
 
-// ---------- lead statistics ----------
+refresh();
+setInterval(refresh, PAGE === 'agents' || PAGE === 'dashboard' ? 4000 : 15000);
+
+// ---------- report: lead statistics for the chosen days ----------
 let lastWaKey = '';
 function waKeyChanged() {
   const k = JSON.stringify(waAccounts.map((a) => [a.id, a.status, a.label, a.phone]));
@@ -287,26 +323,31 @@ function waKeyChanged() {
   lastWaKey = k;
   return true;
 }
+UI.reportRange(() => { lastStats = ''; statsLoop(); });
 let lastStats = '';
 async function renderStats() {
-  const s = await api('/api/stats');
+  const s = await api('/api/stats?' + UI.reportQuery());
+  UI.showRange(s);
   const key = JSON.stringify([s, waAccounts.map((a) => [a.id, a.status, a.label, a.phone])]);
   if (key === lastStats) return;
   lastStats = key;
   const { kpi, barChart, num, dur } = window.UI;
-  const t = s.totals;
-  $('#stats-kpis').innerHTML = [
-    kpi('Leads today (24h)', num(t.received_24h), `${num(t.opened_24h)} opened`),
-    kpi('Last 7 days', num(t.received_7d), `${num(t.opened_7d)} opened`),
-    kpi('Last 30 days', num(t.received_30d), `${num(t.opened_30d)} opened` + (t.success_rate_30d == null ? '' : ` · ${t.success_rate_30d}% success`)),
-    kpi('All time', num(t.received_all), `${num(t.opened_all)} opened · median ${dur(t.median_open_seconds_30d)} to open`),
-  ].join('');
-  $('#stats-note').textContent = `Days in ${s.timeZone.split('/').pop().replace('_', ' ')} time`;
-  barChart($('#stats-chart'), s.daily, { table: $('#stats-table') });
+  const t = s.summary;
+  if ($('#stats-kpis')) {
+    $('#stats-kpis').innerHTML = [
+      kpi('Leads received', num(t.total), `${UI.rangeLabel(s)}`),
+      kpi('Opened', num(t.opened), t.success_rate == null ? '' : `${t.success_rate}% success · median ${dur(t.median_open_seconds)} to open`),
+      kpi('Not opened', num(t.failed + t.waiting + t.not_opened), `${num(t.failed)} failed · ${num(t.waiting)} waiting for credits`),
+      kpi('Credits used', num(s.credits.used), s.credits.topped_up || s.credits.welcome ? `${num(s.credits.topped_up + s.credits.welcome)} added` : ''),
+    ].join('');
+    $('#stats-note').textContent = `· ${s.timeZone.split('/').pop().replace('_', ' ')} time`;
+    barChart($('#stats-chart'), s.daily, { table: $('#stats-table') });
+  }
 
-  // With several WhatsApp numbers: leads per number.
-  const rows = s.perNumber.filter((r) => r.id != null || s.perNumber.length > 1);
-  if (waAccounts.length < 2 && rows.length < 2) { $('#stats-numbers').innerHTML = ''; return; }
+  // Leads per agent (WhatsApp number) for the period.
+  const rows = s.perNumber || [];
+  const showNumbers = PAGE === 'agents' ? (waAccounts.length || rows.length) : (waAccounts.length > 1 || rows.length > 1);
+  if (!showNumbers) { $('#stats-numbers').innerHTML = PAGE === 'agents' ? '<p class="muted">No leads in this period.</p>' : ''; return; }
   const name = (id) => {
     const i = waAccounts.findIndex((a) => a.id === id);
     if (i < 0) return `<b>${id == null ? 'Before numbers were tracked' : 'Removed number'}</b>`;
@@ -319,11 +360,11 @@ async function renderStats() {
   };
   const byId = new Map(rows.map((r) => [r.id, r]));
   const list = [...waAccounts.map((a) => byId.get(a.id) || { id: a.id }), ...rows.filter((r) => !waAccounts.some((a) => a.id === r.id))]
-    .sort((x, y) => (y.received_30d || 0) - (x.received_30d || 0));
-  $('#stats-numbers').innerHTML = `<h3 style="margin:22px 0 6px;font-size:15px">Per agent (each WhatsApp number)</h3>
-    <div class="table-wrap"><table><thead><tr><th>Agent / number</th><th>Status</th><th class="num">Today (24h)</th><th class="num">7 days</th><th class="num">30 days</th><th class="num">All time</th><th>Last lead</th></tr></thead>
-    <tbody>${list.map((r) => `<tr><td>${name(r.id)}</td><td>${status(r.id)}</td><td class="num">${num(r.received_24h || 0)}</td><td class="num">${num(r.received_7d || 0)}</td>
-      <td class="num">${num(r.received_30d || 0)}</td><td class="num">${num(r.received_all || 0)}</td><td class="small">${r.last_at ? esc(when(r.last_at)) : '–'}</td></tr>`).join('')}</tbody></table></div>`;
+    .sort((x, y) => (y.received || 0) - (x.received || 0));
+  $('#stats-numbers').innerHTML = `${PAGE === 'dashboard' ? '<h3 class="sub-h">Per agent (each WhatsApp number)</h3>' : ''}
+    <div class="table-wrap"><table><thead><tr><th>Agent / number</th><th>Status</th><th class="num">Leads</th><th class="num">Opened</th><th class="num">Failed</th><th class="num">Waiting</th><th>Last lead</th></tr></thead>
+    <tbody>${list.map((r) => `<tr><td>${name(r.id)}</td><td>${status(r.id)}</td><td class="num"><b>${num(r.received || 0)}</b></td><td class="num">${num(r.opened || 0)}</td>
+      <td class="num">${num(r.failed || 0)}</td><td class="num">${num(r.waiting || 0)}</td><td class="small">${r.last_at ? esc(when(r.last_at)) : '–'}</td></tr>`).join('')}</tbody></table></div>`;
 }
 const statsLoop = () => renderStats().catch((e) => console.error(e));
 setInterval(statsLoop, 30000);

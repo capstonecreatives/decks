@@ -8,11 +8,18 @@ It never sends a message, never opens a customer chat and never marks anything a
 
 ## How it works
 
+**Menu (left panel).** *Dashboard* (credits, WhatsApp, auto-open switch, a report for any dates:
+Today / 7 days / 30 days / This month / Last month or From–To, with leads per agent), *Agents*
+(the WhatsApp numbers, each counted as an agent, with their leads in the chosen dates),
+*Leads history* (filters + CSV), *Credits* (history with dates). Super admin also gets
+*Overview* (all agents, same date report), *Accounts*, *Companies* and *All leads*.
+Every list shows 20 rows per page.
+
 1. **Register:** an agent signs up. Their account is **pending** until an admin clicks
    **Approve** on the Admin page; only then do they get `SIGNUP_CREDITS` (100) free credits
    and can link WhatsApp. Admins are notified of each sign-up. Admins can also **Suspend**
    an agent (unlinks WhatsApp, stops opening, keeps credits). `REQUIRE_APPROVAL=0` turns this off.
-2. **Link WhatsApp once:** Dashboard → Connect WhatsApp → scan the QR code from
+2. **Link WhatsApp once:** *Agents* (or *WhatsApp*) → Connect → scan the QR code from
    *WhatsApp → Settings → Linked devices*. The server is now a linked device. It
    only listens, and does not show as "online", so the phone still gets notifications.
 3. **A lead arrives:** any incoming 1-to-1 message containing a
@@ -35,11 +42,11 @@ It never sends a message, never opens a customer chat and never marks anything a
    and nobody can be moved in. Lowering the limit never suspends anyone. Move an agent between
    companies on their agent page.
 7. **Main contact and moving numbers:** each company can have a *main contact* (Companies page),
-   who can link several WhatsApp numbers like the super admin. On *My dashboard* the super admin
+   who can link several WhatsApp numbers like the super admin. On the *Agents* page the super admin
    can **Move to…** any of their linked numbers to another account by email: the link is kept (no
    new QR scan); new leads from it go to that account, earlier leads stay where they were.
 7. **Several WhatsApp numbers (super admin):** the super admin can link up to 10 numbers
-   (`WA_MAX_ADMIN`) from *My dashboard → WhatsApp numbers → + Add number*, and name, disconnect
+   (`WA_MAX_ADMIN`) from *Agents → WhatsApp numbers → + Add number*, and name, disconnect
    or remove each one. Agents link one number. A lead that reaches two numbers is opened and
    counted once; the leads table shows which number it came in on.
 7. **Auto-open switch (agent):** each agent can turn auto-open **off** from their dashboard.

@@ -812,3 +812,53 @@ test('records filtered by agent (WhatsApp number), dates in Qatar time, status; 
     assert.ok(lines.slice(1).every((l) => l.startsWith('"Samer"')));
   } finally { srv.close(); }
 });
+
+test('20 per page for leads and credits; report for chosen days', async () => {
+  const fakeWa = { getState: () => ({}), connect: async () => '', disconnect: async () => {} };
+  const app = buildApp({ wa: fakeWa });
+  const srv = app.listen(0);
+  const url = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const me = makeAgent('page@x.com', 100);
+    const t0 = Date.parse('2026-11-10T09:00:00Z');
+    for (let i = 0; i < 45; i++) {
+      const ts = t0 + i * 3600e3;
+      run(`INSERT INTO leads (agent_id, lead_key, url, ref, msg_ts, received_at, status, opened_at, charged) VALUES (?,?,?,?,?,?,?,?,1)`,
+        me, 'pg' + i, 'https://www.propertyfinder.qa/leads/pg' + i, 'P' + i, ts, ts, 'opened', ts + 20e3);
+      run(`INSERT INTO credit_ledger (agent_id, delta, balance_after, reason, created_at) VALUES (?, -1, ?, 'lead_opened', ?)`, me, 99 - i, ts);
+    }
+    const login = await fetch(url + '/login', { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ email: 'page@x.com', password: 'password1' }) });
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const get = async (p) => (await fetch(url + p, { headers: { cookie } })).json();
+
+    const p1 = await get('/api/leads?page=1');
+    const p3 = await get('/api/leads?page=3');
+    assert.equal(p1.rows.length, 20);
+    assert.equal(p1.pages, 3);
+    assert.equal(p3.rows.length, 5);
+    assert.equal(p1.summary.total, 45);
+    assert.equal(p1.rows[0].ref, 'P44', 'newest first');
+    assert.equal((await get('/api/leads?page=99')).page, 3, 'clamped to the last page');
+
+    const c = await get('/api/ledger?page=2');
+    assert.equal(c.rows.length, 20);
+    assert.equal(c.summary.used, 45);
+    const c2 = await get('/api/ledger?from=2026-11-10&to=2026-11-10');   // 09:00Z..20:00Z on 10 Nov in Doha = 12:00..23:59
+    assert.equal(c2.summary.used, 12);
+
+    const r = await get('/api/stats?from=2026-11-10&to=2026-11-11');
+    assert.equal(r.from, '2026-11-10');
+    assert.equal(r.daily.length, 2);
+    assert.equal(r.summary.total, r.daily.reduce((n, d) => n + d.received, 0));
+    assert.equal(r.summary.median_open_seconds, 20);
+    const def = await get('/api/stats');
+    assert.equal(def.daily.length, 30, 'default: last 30 days');
+
+    for (const page of ['/dashboard', '/agents', '/leads', '/credits']) {
+      const html = await (await fetch(url + page, { headers: { cookie } })).text();
+      assert.match(html, /Leads history/);
+      assert.match(html, new RegExp(`data-page="${page.slice(1)}"`));
+    }
+  } finally { srv.close(); }
+});

@@ -12,12 +12,12 @@ import {
 } from './auth.js';
 import { activateIfReady, adjustCredits } from './credits.js';
 import { isSuperAdminEmail } from './roles.js';
-import { agentDetail, agentStats, overview, searchLeads } from './analytics.js';
+import { agentDetail, dayStart, overview, rangeOf, report, searchLeads } from './analytics.js';
 import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, setOpener, startFresh } from './leads.js';
 import { emailEnabled, notify, sendEmail } from './notify.js';
 import { companyByInvite, createCompany, deleteCompany, extraNumberError, getCompany, listCompanies, newInviteLink, seatError, setAgentCompany, setMainContact, updateCompany } from './companies.js';
 import { accountsOf, createAccount, deleteAccount, getAccount, maxAccounts, moveAccount, renameAccount } from './wa-accounts.js';
-import { adminAgentPage, adminCompaniesPage, adminLeadsPage, adminPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
+import { adminAccountsPage, adminAgentPage, adminCompaniesPage, adminLeadsPage, adminPage, agentsPage, creditsPage, leadsPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -192,10 +192,16 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     res.redirect('/login');
   });
 
-  app.get('/dashboard', requireAgent, (req, res) => res.send(dashboardPage({ ...req.agent, __dev: config.devTools })));
-  app.get('/admin', requireAgent, requireAdmin, (req, res) => res.send(adminPage(req.agent)));
-  app.get('/admin/leads', requireAgent, requireAdmin, (req, res) => res.send(adminLeadsPage(req.agent)));
-  app.get('/admin/companies', requireAgent, requireAdmin, (req, res) => res.send(adminCompaniesPage(req.agent)));
+  // _multi: may hold several WhatsApp numbers (super admin, company main contact) — the menu says "Agents".
+  const pageFor = (view) => (req, res) => res.send(view({ ...req.agent, _multi: maxAccounts(req.agent) > 1, __dev: config.devTools }));
+  app.get('/dashboard', requireAgent, pageFor(dashboardPage));
+  app.get('/agents', requireAgent, pageFor(agentsPage));
+  app.get('/leads', requireAgent, pageFor(leadsPage));
+  app.get('/credits', requireAgent, pageFor(creditsPage));
+  app.get('/admin', requireAgent, requireAdmin, pageFor(adminPage));
+  app.get('/admin/accounts', requireAgent, requireAdmin, pageFor(adminAccountsPage));
+  app.get('/admin/leads', requireAgent, requireAdmin, pageFor(adminLeadsPage));
+  app.get('/admin/companies', requireAgent, requireAdmin, pageFor(adminCompaniesPage));
   app.get('/admin/agents/:id', requireAgent, requireAdmin, (req, res) => {
     const a = one('SELECT id, name FROM agents WHERE id = ?', Number(req.params.id));
     if (!a) return res.status(404).send('No such agent');
@@ -217,6 +223,20 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.send(csv);
   }
+  // 20 rows per page for every list.
+  const PER_PAGE = 20;
+  const paging = (page, total) => {
+    const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+    const p = Math.min(pages, Math.max(1, Number.parseInt(page, 10) || 1));
+    return { page: p, offset: (p - 1) * PER_PAGE };
+  };
+  const pagedLeads = (filters, page) => {
+    const total = searchLeads(filters, 0).summary.total;
+    const pg = paging(page, total);
+    const r = searchLeads(filters, PER_PAGE, pg.offset);
+    return { ...r, page: pg.page, pages: Math.max(1, Math.ceil(total / PER_PAGE)) };
+  };
+
   // Filters shared by the lists and the CSV downloads: ?number=&status=&from=&to=&q=
   const filtersOf = (query) => ({ number: String(query.number || ''), status: String(query.status || ''),
     from: String(query.from || ''), to: String(query.to || ''), q: String(query.q || '') });
@@ -239,15 +259,31 @@ export function buildApp({ wa, kickWorker = () => {} }) {
       wa: { status: req.agent.wa_status, accounts, max: maxAccounts(req.agent), can_move: !!req.agent.is_admin } });
   });
 
-  app.get('/api/stats', requireAgent, (req, res) => res.json(agentStats(req.agent.id)));
+  // Lead statistics for the chosen days (default: last 30), with leads per WhatsApp number.
+  app.get('/api/stats', requireAgent, (req, res) => res.json(report({ agentId: req.agent.id,
+    from: String(req.query.from || ''), to: String(req.query.to || ''), withNumbers: true })));
 
   app.get('/api/leads', requireAgent, (req, res) => {
-    res.json(searchLeads({ ...filtersOf(req.query), agentId: req.agent.id }, 300));
+    res.json(pagedLeads({ ...filtersOf(req.query), agentId: req.agent.id }, req.query.page));
   });
 
+  // Credit history, 20 per page, optional from/to days.
   app.get('/api/ledger', requireAgent, (req, res) => {
-    res.json(all(`SELECT l.*, d.ref AS lead_ref FROM credit_ledger l LEFT JOIN leads d ON d.id = l.lead_id
-                  WHERE l.agent_id = ? ORDER BY l.id DESC LIMIT 200`, req.agent.id));
+    const w = ['l.agent_id = ?'];
+    const p = [req.agent.id];
+    const f = dayStart(String(req.query.from || ''));
+    const t = dayStart(String(req.query.to || ''));
+    if (f != null) { w.push('l.created_at >= ?'); p.push(f); }
+    if (t != null) { w.push('l.created_at < ?'); p.push(rangeOf({ from: req.query.to, to: req.query.to }).end); }
+    const where = 'WHERE ' + w.join(' AND ');
+    const s = one(`SELECT COUNT(*) AS total, -SUM(CASE WHEN delta < 0 THEN delta ELSE 0 END) AS used,
+        SUM(CASE WHEN delta > 0 THEN delta ELSE 0 END) AS added, SUM(reason = 'lead_opened') AS leads
+      FROM credit_ledger l ${where}`, ...p);
+    for (const k of Object.keys(s)) s[k] = s[k] || 0;
+    const { page, offset } = paging(req.query.page, s.total);
+    const rows = all(`SELECT l.*, d.ref AS lead_ref FROM credit_ledger l LEFT JOIN leads d ON d.id = l.lead_id
+                  ${where} ORDER BY l.id DESC LIMIT ? OFFSET ?`, ...p, PER_PAGE, offset);
+    res.json({ rows, summary: s, page, pages: Math.max(1, Math.ceil(s.total / PER_PAGE)) });
   });
 
   app.get('/api/notifications', requireAgent, (req, res) => {
@@ -489,10 +525,11 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     res.json({ ok: true, email: a.email, password: temp });
   });
 
-  app.get('/api/admin/overview', requireAgent, requireAdmin, (req, res) => res.json(overview()));
+  app.get('/api/admin/overview', requireAgent, requireAdmin, (req, res) => res.json({ ...overview(),
+    report: report({ from: String(req.query.from || ''), to: String(req.query.to || ''), withTop: true }) }));
 
   app.get('/api/admin/leads', requireAgent, requireAdmin, (req, res) => {
-    res.json(searchLeads({ ...filtersOf(req.query), agentId: req.query.agent ? Number(req.query.agent) : null }, 500));
+    res.json(pagedLeads({ ...filtersOf(req.query), agentId: req.query.agent ? Number(req.query.agent) : null }, req.query.page));
   });
 
   // Everything about one account: profile, stats, leads, credit history, alerts.

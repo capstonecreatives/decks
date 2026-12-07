@@ -22,6 +22,9 @@ const ICON = {
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  users: '<path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.15a3.5 3.5 0 0 1 0 6.7"/>',
+  wallet: '<path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2zM16 14.5h.01"/>',
+  phone: '<path d="M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2"/>',
   building: '<path d="M4 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M15 9h4a1 1 0 0 1 1 1v11M2 21h20M8 7h3M8 11h3M8 15h3"/>',
 };
 const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
@@ -57,19 +60,23 @@ ${scripts}</body></html>`;
     <form method="post" action="/admin/return"><button class="btn sm">Back to super admin</button></form></div>` : '';
   const link = (href, key, ic, label) => `<a href="${href}" class="${active === key ? 'on' : ''}">${icon(ic)}<span>${label}</span></a>`;
   const initials = esc((String(agent.name || '').match(/\p{L}+/gu) || ['?']).map((w) => w[0]).slice(0, 2).join('').toUpperCase());
-  return `${head(title)}<body class="app">
+  return `${head(title)}<body class="app" data-page="${esc(active)}">
 <aside class="side">
   ${brand}
   <nav>
-    ${link('/dashboard', 'dashboard', 'home', 'My dashboard')}
+    ${link('/dashboard', 'dashboard', 'home', 'Dashboard')}
+    ${link('/agents', 'agents', agent._multi ? 'users' : 'phone', agent._multi ? 'Agents' : 'WhatsApp')}
+    ${link('/leads', 'leads', 'list', 'Leads history')}
+    ${link('/credits', 'credits', 'wallet', 'Credits')}
     ${agent.is_admin ? `<div class="nav-label">Super admin</div>
     ${link('/admin', 'overview', 'chart', 'Overview')}
-    ${link('/admin/leads', 'leads', 'list', 'All leads')}
-    ${link('/admin/companies', 'companies', 'building', 'Companies')}` : ''}
+    ${link('/admin/accounts', 'accounts', 'users', 'Accounts')}
+    ${link('/admin/companies', 'companies', 'building', 'Companies')}
+    ${link('/admin/leads', 'allleads', 'list', 'All leads')}` : ''}
   </nav>
   <div class="me">
     <span class="avatar">${initials}</span>
-    <span class="who"><b>${esc(agent.name)}</b><small>${agent.is_admin ? 'Super admin' : 'Agent'}</small></span>
+    <span class="who"><b>${esc(agent.name)}</b><small>${agent.is_admin ? 'Super admin' : agent._multi ? 'Main contact' : 'Agent'}</small></span>
     <form method="post" action="/logout"><button class="icon-btn" title="Log out" aria-label="Log out">${icon('out')}</button></form>
   </div>
 </aside>
@@ -123,12 +130,23 @@ export const registerPage = ({ error, values = {}, bonus, company } = {}) => aut
       unofficial clients.</label>`,
   `Create account — get ${bonus} free credits`, 'Already registered? <a href="/login">Log in</a>', error);
 
-export const dashboardPage = (agent) => layout('My dashboard', `
+// A date range for reports, with quick picks. Used by Dashboard and Overview.
+const reportBar = (title) => `<div class="row between report-head"><h2>${title}</h2>
+  <div class="filters" style="margin:0">
+    <label>From<input type="date" id="r-from"></label><label>To<input type="date" id="r-to"></label>
+    <div class="presets"><button class="btn ghost sm" data-rrange="today">Today</button><button class="btn ghost sm" data-rrange="7">7 days</button>
+      <button class="btn ghost sm" data-rrange="30">30 days</button><button class="btn ghost sm" data-rrange="month">This month</button>
+      <button class="btn ghost sm" data-rrange="lastmonth">Last month</button></div>
+  </div></div>`;
+const pager = (id) => `<div class="pager" id="${id}"></div>`;
+const agentScripts = ['/common.js', '/dashboard.js'];
+
+export const dashboardPage = (agent) => layout('Dashboard', `
 <section class="grid3">
   <div class="card stat"><div class="label">Credits</div><div class="big" id="credits">–</div>
-    <div class="muted small">1 credit per lead opened. Failed opens are free.</div></div>
+    <div class="muted small">1 credit per lead opened. Failed opens are free. <a href="/credits">History</a></div></div>
   <div class="card stat"><div class="label">WhatsApp</div><div class="big" id="wa-status">–</div>
-    <div class="muted small" id="wa-phone"></div></div>
+    <div class="muted small"><span id="wa-phone"></span> <a href="/agents">Manage</a></div></div>
   <div class="card stat"><div class="label">Opened (24h)</div><div class="big" id="opened24">–</div>
     <div class="muted small" id="stat-line"></div></div>
 </section>
@@ -144,19 +162,30 @@ export const dashboardPage = (agent) => layout('My dashboard', `
 <section class="card" id="notices" hidden></section>
 
 <section class="card">
-  <div class="row between"><h2>Lead statistics</h2><span class="muted small" id="stats-note"></span></div>
+  ${reportBar('Report')}
   <div class="grid4" id="stats-kpis"></div>
-  <h3 style="margin:18px 0 6px;font-size:15px">Leads opened per day (last 30 days)</h3>
-  <div id="stats-chart" class="chart" role="img" aria-label="Leads opened per day, last 30 days"></div>
+  <h3 class="sub-h">Leads opened per day <span class="muted small" id="stats-note"></span></h3>
+  <div id="stats-chart" class="chart" role="img" aria-label="Leads opened per day"></div>
   <details><summary class="muted small">Show as table</summary><div class="table-wrap"><table id="stats-table"></table></div></details>
   <div id="stats-numbers"></div>
 </section>
+${agent.__dev ? `<section class="card"><h2>Dev: simulate a Property Finder message</h2>
+  <textarea id="sim-text" rows="4">New lead! Reference number: PF-TEST-1 Title: 2BR Apartment, The Pearl https://www.propertyfinder.qa/leads/test-${Date.now()}</textarea>
+  <button class="btn" id="sim">Inject message</button></section>` : ''}
+`, { agent, script: agentScripts, active: 'dashboard' });
 
+export const agentsPage = (agent) => layout(agent._multi ? 'Agents' : 'WhatsApp', `
 <section class="card" id="wa-card">
   <div class="row between"><h2 id="wa-title">WhatsApp connection</h2><button class="btn ghost sm" id="wa-add" hidden>+ Add number</button></div>
   <div id="wa-body"></div>
 </section>
+<section class="card" id="numbers-report">
+  ${reportBar('Leads per agent')}
+  <div id="stats-numbers"></div>
+</section>
+`, { agent, script: agentScripts, active: 'agents' });
 
+export const leadsPage = (agent) => layout('Leads history', `
 <section class="card">
   <div class="row between">
     <h2>Leads</h2>
@@ -182,53 +211,67 @@ export const dashboardPage = (agent) => layout('My dashboard', `
     <thead><tr><th>Received</th><th>Reference</th><th>Title</th><th>Status</th><th>Credit</th><th></th></tr></thead>
     <tbody id="leads"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
   </table></div>
+  ${pager('leads-pager')}
 </section>
+`, { agent, script: agentScripts, active: 'leads' });
 
+export const creditsPage = (agent) => layout('Credits', `
+<section class="grid3">
+  <div class="card stat"><div class="label">Balance</div><div class="big" id="credits">–</div>
+    <div class="muted small">1 credit per lead opened. Failed opens are free.</div></div>
+  <div class="card stat"><div class="label">Used in period</div><div class="big" id="c-used">–</div><div class="muted small" id="c-used-sub"></div></div>
+  <div class="card stat"><div class="label">Added in period</div><div class="big" id="c-added">–</div><div class="muted small">top-ups and welcome credits</div></div>
+</section>
 <section class="card">
-  <h2>Credit history</h2>
+  <div class="row between"><h2>Credit history</h2>
+    <div class="filters" style="margin:0">
+      <label>From<input type="date" id="c-from"></label><label>To<input type="date" id="c-to"></label>
+      <div class="presets"><button class="btn ghost sm" data-crange="month">This month</button><button class="btn ghost sm" data-crange="lastmonth">Last month</button>
+        <button class="btn ghost sm" data-crange="clear">All time</button></div>
+    </div></div>
   <div class="table-wrap"><table>
     <thead><tr><th>When</th><th>Change</th><th>Balance</th><th>Reason</th></tr></thead>
-    <tbody id="ledger"></tbody>
+    <tbody id="ledger"><tr><td colspan="4" class="muted">Loading…</td></tr></tbody>
   </table></div>
+  ${pager('ledger-pager')}
 </section>
-${agent.__dev ? `<section class="card"><h2>Dev: simulate a Property Finder message</h2>
-  <textarea id="sim-text" rows="4">New lead! Reference number: PF-TEST-1 Title: 2BR Apartment, The Pearl https://www.propertyfinder.qa/leads/test-${Date.now()}</textarea>
-  <button class="btn" id="sim">Inject message</button></section>` : ''}
-`, { agent, script: ['/common.js', '/dashboard.js'], active: 'dashboard' });
-
-const adminNav = () => '';
+`, { agent, script: agentScripts, active: 'credits' });
 
 export const adminPage = (agent) => layout('Overview', `
-${adminNav('overview')}
-<section class="grid4" id="kpis"></section>
+<section class="grid4" id="kpis-now"></section>
 
 <section class="card">
-  <div class="row between"><h2>Leads opened per day</h2><span class="muted small" id="chart-note"></span></div>
-  <div id="chart" class="chart" role="img" aria-label="Leads opened per day, last 30 days"></div>
+  ${reportBar('Report')}
+  <div class="grid4" id="kpis"></div>
+  <h3 class="sub-h">Leads opened per day <span class="muted small" id="chart-note"></span></h3>
+  <div id="chart" class="chart" role="img" aria-label="Leads opened per day"></div>
   <details><summary class="muted small">Show as table</summary><div class="table-wrap"><table id="chart-table"></table></div></details>
 </section>
 
 <section class="card">
-  <h2>Top agents (last 30 days)</h2>
+  <div class="row between"><h2>Agents in this period</h2><a class="btn ghost sm" id="report-csv" href="/admin/leads.csv">Download these leads (CSV)</a></div>
   <div class="table-wrap"><table>
-    <thead><tr><th>Agent</th><th>Opened 30d</th><th>Failed 30d</th><th>Waiting now</th><th>Credits</th><th>WhatsApp</th><th>Last lead</th></tr></thead>
+    <thead><tr><th>Agent</th><th>Company</th><th class="num">Leads</th><th class="num">Opened</th><th class="num">Failed</th><th class="num">Credits</th><th>WhatsApp</th><th>Last lead</th></tr></thead>
     <tbody id="top"></tbody>
   </table></div>
-</section>
+  ${pager('top-pager')}
+</section>`, { agent, script: ['/common.js', '/admin.js'], active: 'overview' });
 
+export const adminAccountsPage = (agent) => layout('Accounts', `
 <section class="card">
   <p class="muted small" style="margin-top:0">New sign-ups appear at the top as <b>Pending approval</b>. Approving gives them their welcome credits and lets them connect WhatsApp. <b>∞ Unlimited</b> accounts are never charged and never wait for credits. <b>Reset password</b> gives you a temporary password to pass on. Click a name to see everything about that account.</p>
-  <div class="row between"><h2>Agents</h2>
-    <div class="row"><input id="q" placeholder="Search name, email, company" class="small-input"><a class="btn ghost" href="/admin/leads.csv">Download all leads (CSV)</a></div></div>
+  <div class="row between"><h2>Accounts</h2>
+    <div class="row"><select id="f-company" class="small-input"><option value="">All companies</option></select>
+      <input id="q" placeholder="Search name, email, company" class="small-input"></div></div>
   <div class="table-wrap"><table>
     <thead><tr><th>Agent</th><th>WhatsApp</th><th>Credits</th><th>Opened</th><th>Waiting</th><th>Failed</th><th>Joined</th><th>Adjust credits</th></tr></thead>
     <tbody id="agents"></tbody>
   </table></div>
-</section>`, { agent, script: ['/common.js', '/admin.js'], active: 'overview' });
+  ${pager('agents-pager')}
+</section>`, { agent, script: ['/common.js', '/admin.js'], active: 'accounts' });
 
 export const adminAgentPage = (agent, id, name = 'Agent') => layout(name, `
-${adminNav('')}
-<p><a href="/admin">← All agents</a></p>
+<p><a href="/admin/accounts">← All accounts</a></p>
 <section class="card" id="profile" data-id="${Number(id)}"><p class="muted">Loading…</p></section>
 <section class="grid4" id="kpis"></section>
 <section class="card">
@@ -242,12 +285,14 @@ ${adminNav('')}
     <thead><tr><th>Received</th><th>Reference</th><th>Title</th><th>Status</th><th>Time to open</th><th>Credit</th></tr></thead>
     <tbody id="leads"></tbody>
   </table></div>
+  <div class="pager" id="leads-pager"></div>
 </section>
 <section class="grid2">
   <section class="card"><h2>Credit history</h2><div class="table-wrap"><table>
-    <thead><tr><th>When</th><th>Change</th><th>Balance</th><th>Reason</th></tr></thead><tbody id="ledger"></tbody></table></div></section>
+    <thead><tr><th>When</th><th>Change</th><th>Balance</th><th>Reason</th></tr></thead><tbody id="ledger"></tbody></table></div>
+    <div class="pager" id="ledger-pager"></div></section>
   <section class="card"><h2>Alerts sent to this agent</h2><div id="alerts"></div></section>
-</section>`, { agent, script: ['/common.js', '/admin-agent.js'], active: 'overview' });
+</section>`, { agent, script: ['/common.js', '/admin-agent.js'], active: 'accounts' });
 
 export const adminCompaniesPage = (agent) => layout('Companies', `
 <section class="card">
@@ -268,7 +313,6 @@ export const adminCompaniesPage = (agent) => layout('Companies', `
 </section>`, { agent, script: ['/common.js', '/admin-companies.js'], active: 'companies' });
 
 export const adminLeadsPage = (agent) => layout('All leads', `
-${adminNav('leads')}
 <section class="card">
   <div class="row between"><h2>All leads, every agent</h2><a class="btn ghost" href="/admin/leads.csv" id="csv">Download CSV</a></div>
   <div class="filters">
@@ -289,4 +333,5 @@ ${adminNav('leads')}
     <thead><tr><th>Received</th><th>Agent</th><th>Reference</th><th>Title</th><th>Status</th><th>Time to open</th><th>Credit</th></tr></thead>
     <tbody id="leads"></tbody>
   </table></div>
-</section>`, { agent, script: ['/common.js', '/admin-leads.js'], active: 'leads' });
+  <div class="pager" id="leads-pager"></div>
+</section>`, { agent, script: ['/common.js', '/admin-leads.js'], active: 'allleads' });

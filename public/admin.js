@@ -2,29 +2,49 @@ const $ = (s) => document.querySelector(s);
 const { esc, num, dur, kpi, pill, WA, when } = window.UI;
 let agents = [];
 
+const PAGE = document.body.dataset.page;
+let topPage = 1;
+let agentsPage = 1;
+let topRows = [];
+
+// Overview: what's true right now, then a report for the chosen days.
 async function loadOverview() {
-  const o = await UI.api('/api/admin/overview');
-  const L = o.leads, A = o.agents, C = o.credits;
-  $('#kpis').innerHTML = [
-    kpi('Leads opened today', num(L.opened_24h), `${num(L.opened_7d)} in 7 days · ${num(L.opened_30d)} in 30 days`),
-    kpi('Success rate (30d)', L.success_rate_30d == null ? '–' : L.success_rate_30d + '%', `${num(L.failed_30d)} failed · ${num(L.expired_30d)} expired`),
-    kpi('Median time to open', dur(L.median_open_seconds_30d), 'from PF sending the lead (30d)'),
-    kpi('Waiting / queued now', `${num(L.waiting_now)} / ${num(L.queued_now)}`, L.waiting_now ? 'waiting = agent has no credits' : 'nothing stuck'),
+  if (PAGE !== 'overview') return;
+  const o = await UI.api('/api/admin/overview?' + UI.reportQuery());
+  const A = o.agents, L = o.leads, R = o.report, S = R.summary;
+  $('#kpis-now').innerHTML = [
     kpi('Agents', num(A.agents), `${num(A.not_approved)} not approved · ${num(A.unlimited)} unlimited · ${num(A.opener_off)} switched off`),
     kpi('WhatsApp linked', num(A.wa_connected), A.wa_needs_attention ? `<span style="color:var(--err)">${num(A.wa_needs_attention)} need to re-scan</span>` : 'all linked accounts OK'),
-    kpi('Credits used (30d)', num(C.used_30d), `${num(C.topped_up_30d)} topped up · ${num(C.welcome_30d)} welcome`),
+    kpi('Waiting / queued now', `${num(L.waiting_now)} / ${num(L.queued_now)}`, L.waiting_now ? 'waiting = agent has no credits' : 'nothing stuck'),
     kpi('Credits held by agents', num(A.credits_outstanding), 'excluding unlimited accounts'),
   ].join('');
-  $('#chart-note').textContent = `Last 30 days · ${o.timeZone} time`;
-  UI.barChart($('#chart'), o.daily, { table: $('#chart-table') });
-  $('#top').innerHTML = o.top.map((a) => `<tr>
+  $('#kpis').innerHTML = [
+    kpi('Leads received', num(S.total), UI.rangeLabel(R)),
+    kpi('Opened', num(S.opened), S.success_rate == null ? '' : `${S.success_rate}% success · median ${dur(S.median_open_seconds)} to open`),
+    kpi('Not opened', num(S.failed + S.waiting + S.not_opened), `${num(S.failed)} failed · ${num(S.waiting)} waiting for credits`),
+    kpi('Credits used', num(R.credits.used), `${num(R.credits.topped_up)} topped up · ${num(R.credits.welcome)} welcome`),
+  ].join('');
+  UI.showRange(R);
+  $('#chart-note').textContent = `· ${R.timeZone.split('/').pop().replace('_', ' ')} time`;
+  UI.barChart($('#chart'), R.daily, { table: $('#chart-table') });
+  $('#report-csv').href = `/admin/leads.csv?from=${R.from}&to=${R.to}`;
+  topRows = R.top;
+  renderTop();
+}
+function renderTop() {
+  const pg = UI.paginate(topRows, topPage);
+  topPage = pg.page;
+  $('#top').innerHTML = pg.rows.map((a) => `<tr>
     <td><a href="/admin/agents/${a.id}"><b>${esc(a.name)}</b></a><div class="muted small">${esc(a.email)}</div></td>
-    <td class="num"><b>${num(a.opened_30d)}</b></td><td class="num">${num(a.failed_30d)}</td><td class="num">${num(a.waiting_now)}</td>
+    <td class="small">${esc(a.company_name || '–')}</td>
+    <td class="num"><b>${num(a.received)}</b></td><td class="num">${num(a.opened)}</td><td class="num">${num(a.failed)}</td>
     <td class="num">${a.unlimited ? '∞' : num(a.credits)}</td><td>${pill(a.wa_status, WA[a.wa_status] || a.wa_status)}${a.opener_on ? '' : ' ' + pill('skipped', 'Auto-open off')}</td>
-    <td class="small">${esc(when(a.last_lead_at)) || '–'}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">No agents yet.</td></tr>';
+    <td class="small">${esc(when(a.last_lead_at)) || '–'}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">No leads in this period.</td></tr>';
+  UI.pager($('#top-pager'), pg.page, pg.pages, (n) => { topPage = n; renderTop(); });
 }
 
 async function load() {
+  if (PAGE !== 'accounts') return;
   const r = await fetch('/api/admin/agents');
   if (!r.ok) { $('#agents').innerHTML = '<tr><td colspan="8">Could not load agents.</td></tr>'; return; }
   agents = await r.json();
@@ -33,8 +53,18 @@ async function load() {
 
 function render() {
   const q = $('#q').value.trim().toLowerCase();
-  const rows = agents.filter((a) => !q || (a.name + ' ' + a.email + ' ' + (a.company_name || '')).toLowerCase().includes(q));
-  $('#agents').innerHTML = rows.map((a) => `<tr>
+  const co = $('#f-company').value;
+  const companies = [...new Set(agents.map((a) => a.company_name).filter(Boolean))].sort();
+  const cur = co;
+  $('#f-company').innerHTML = '<option value="">All companies</option><option value="-">No company</option>' +
+    companies.map((c) => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  $('#f-company').value = cur;
+  const all = agents.filter((a) => (!q || (a.name + ' ' + a.email + ' ' + (a.company_name || '')).toLowerCase().includes(q))
+    && (!co || (co === '-' ? !a.company_name : a.company_name === co)));
+  const pg = UI.paginate(all, agentsPage);
+  agentsPage = pg.page;
+  UI.pager($('#agents-pager'), pg.page, pg.pages, (n) => { agentsPage = n; render(); });
+  $('#agents').innerHTML = pg.rows.map((a) => `<tr>
     <td><a href="/admin/agents/${a.id}"><b>${esc(a.name)}</b></a>${a.is_admin ? ' <span class="pill opened">super admin</span>' : ''}<div class="muted small">${esc(a.email)} · ${esc(a.phone || '')}</div>${a.company_name ? `<div class="small">🏢 ${esc(a.company_name)}</div>` : ''}
       ${a.email_verified ? '' : '<div class="small" style="color:var(--warn)">email not verified</div>'}
       <div style="margin-top:6px">${a.approved
@@ -105,7 +135,9 @@ document.addEventListener('click', async (e) => {
   alert(`Balance is now ${j.balance}.` + (j.released ? ` ${j.released} waiting lead(s) released.` : ''));
   load();
 });
-$('#q').addEventListener('input', render);
+$('#q')?.addEventListener('input', () => { agentsPage = 1; render(); });
+$('#f-company')?.addEventListener('change', () => { agentsPage = 1; render(); });
+UI.reportRange(() => { topPage = 1; loadOverview().catch((e) => console.error(e)); });
 load();
 loadOverview().catch((e) => console.error(e));
-setInterval(() => { load(); loadOverview().catch(() => {}); }, 30000);
+setInterval(() => { if (document.activeElement?.matches('input, select')) return; load(); loadOverview().catch(() => {}); }, 30000);
