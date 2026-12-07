@@ -37,6 +37,7 @@ export function deleteAccount(id) {
   const a = getAccount(id);
   if (!a) return;
   run('DELETE FROM wa_accounts WHERE id = ?', id);
+  run('DELETE FROM wa_auth WHERE acc_id = ?', id);
   syncAgent(a.agent_id);
 }
 

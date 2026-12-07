@@ -4,14 +4,13 @@
 // It only LISTENS. It never sends a message, never marks anything read, and
 // does not appear online (markOnlineOnConnect: false), so the agent's phone
 // keeps getting its normal notifications.
-import fs from 'node:fs';
-import path from 'node:path';
 import pino from 'pino';
 import QRCode from 'qrcode';
 import makeWASocket, {
-  Browsers, DisconnectReason, fetchLatestBaileysVersion, normalizeMessageContent, useMultiFileAuthState,
+  Browsers, DisconnectReason, fetchLatestBaileysVersion, normalizeMessageContent,
 } from 'baileys';
 import { config } from './config.js';
+import { useDbAuthState, hasSession, clearSession, importAllLegacy } from './wa-auth.js';
 import { all } from './db.js';
 import { getAccount, setAccountStatus } from './wa-accounts.js';
 import { ingestMessage } from './leads.js';
@@ -21,7 +20,6 @@ const logger = pino({ level: process.env.WA_LOG_LEVEL || 'warn' });
 const sessions = new Map();   // accountId -> { agentId, sock, qr, status, retries, timer, stopping }
 let waVersion = null;
 
-const authDir = (accId) => path.join(config.dataDir, 'wa-sessions', 'acc-' + accId);
 
 function setStatus(accId, status, extra = {}) {
   const s = sessions.get(accId);
@@ -63,7 +61,7 @@ export async function connect(accId) {
   if (!waVersion) {
     try { waVersion = (await fetchLatestBaileysVersion()).version; } catch { /* use bundled version */ }
   }
-  const { state, saveCreds } = await useMultiFileAuthState(authDir(accId));
+  const { state, saveCreds } = useDbAuthState(accId);
   const paired = !!state.creds.me;
 
   const sock = makeWASocket({
@@ -107,7 +105,7 @@ export async function connect(accId) {
       s.qr = null;
       if (s.stopping) return;
       if (code === DisconnectReason.loggedOut) {
-        fs.rmSync(authDir(accId), { recursive: true, force: true });
+        clearSession(accId);
         setStatus(accId, 'logged_out');
         const num = getAccount(accId)?.phone ? ` (+${getAccount(accId).phone})` : '';
         notify(agentId, 'wa_logged_out',
@@ -147,7 +145,7 @@ export async function disconnect(accId) {
     try { s.sock?.end(undefined); } catch { /* ignore */ }
     sessions.delete(accId);
   }
-  fs.rmSync(authDir(accId), { recursive: true, force: true });
+  clearSession(accId);
   if (getAccount(accId)) setStatus(accId, 'not_linked');
 }
 
@@ -161,7 +159,7 @@ export async function restart(accId) {
     try { s.sock?.end(undefined); } catch { /* ignore */ }
     sessions.delete(accId);
   }
-  if (fs.existsSync(path.join(authDir(accId), 'creds.json'))) return connect(accId);
+  if (hasSession(accId)) return connect(accId);
   return null;
 }
 
@@ -172,9 +170,10 @@ export function getState(accId) {
 
 // On server start, reconnect every number that had a linked device.
 export async function restoreAll() {
+  importAllLegacy();
   const rows = all(`SELECT id FROM wa_accounts WHERE status IN ('connected','connecting','reconnecting','waiting_qr')`);
   for (const { id } of rows) {
-    if (fs.existsSync(path.join(authDir(id), 'creds.json'))) {
+    if (hasSession(id)) {
       connect(id).catch((e) => console.error(`[wa] restore account=${id} failed`, e));
     } else {
       setStatus(id, 'not_linked');

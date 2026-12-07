@@ -862,3 +862,31 @@ test('20 per page for leads and credits; report for chosen days', async () => {
     }
   } finally { srv.close(); }
 });
+
+test('WhatsApp login: old key files move into the database and read back the same', async () => {
+  const { useMultiFileAuthState } = await import('baileys');
+  const auth = await import('../src/wa-auth.js');
+  const agent = makeAgent();
+  const acc = Number(run('INSERT INTO wa_accounts (agent_id, status) VALUES (?, ?)', agent, 'connected').lastInsertRowid);
+  const dir = auth.legacyDir(acc);
+  const old = await useMultiFileAuthState(dir);
+  await old.saveCreds();
+  await old.state.keys.set({ session: { '974555:1@s.whatsapp.net': { k: Buffer.from('secret') } }, 'pre-key': { 5: { pub: Buffer.from([1, 2, 3]) } } });
+  assert.ok(fs.readdirSync(dir).length >= 3);
+
+  auth.importAllLegacy();
+  assert.ok(!fs.existsSync(dir), 'folder removed after import');
+  assert.ok(auth.hasSession(acc));
+  const st = auth.useDbAuthState(acc);
+  assert.deepEqual(st.state.creds.noiseKey, old.state.creds.noiseKey);
+  const got = await st.state.keys.get('session', ['974555:1@s.whatsapp.net']);
+  assert.equal(Buffer.from(got['974555:1@s.whatsapp.net'].k).toString(), 'secret');
+  assert.deepEqual([...(await st.state.keys.get('pre-key', ['5']))['5'].pub], [1, 2, 3]);
+
+  await st.state.keys.set({ 'pre-key': { 5: null, 6: { pub: Buffer.from([9]) } } });
+  assert.equal((await st.state.keys.get('pre-key', ['5']))['5'], null);
+  assert.deepEqual([...(await st.state.keys.get('pre-key', ['6']))['6'].pub], [9]);
+
+  auth.clearSession(acc);
+  assert.ok(!auth.hasSession(acc));
+});

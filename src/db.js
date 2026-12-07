@@ -68,6 +68,12 @@ CREATE TABLE IF NOT EXISTS wa_accounts (     -- linked WhatsApp numbers (agents:
   connected_at TEXT,
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS wa_auth (         -- WhatsApp login keys (one row per key, not one file each)
+  acc_id INTEGER NOT NULL,
+  k      TEXT NOT NULL,
+  v      TEXT NOT NULL,
+  PRIMARY KEY (acc_id, k)
+) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS credit_ledger (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   agent_id      INTEGER NOT NULL REFERENCES agents(id) ON DELETE CASCADE,
