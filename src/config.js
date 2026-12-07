@@ -36,7 +36,7 @@ export const config = {
   smtpUrl: env.SMTP_URL || '',
   // "Name <address>" or just an address. With Brevo it must be a sender you
   // verified in Brevo (Senders & IP); with Resend, an address on your domain.
-  mailFrom: env.MAIL_FROM || 'Aura by Capstone Marketing <no-reply@localhost>',
+  mailFrom: env.MAIL_FROM || 'Aura <no-reply@localhost>',
 
   // New accounts need an admin's approval before they get credits or can link
   // WhatsApp. Set REQUIRE_APPROVAL=0 to let anyone start straight away.
