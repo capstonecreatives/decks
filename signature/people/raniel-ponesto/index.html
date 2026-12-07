@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<html lang="en" data-aura="signature-person"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Raniel Ponesto — Email Signature</title>
 <style>
 :root{--navy:#003850;--teal:#45828C;--line:#E3E6EB;--muted:#6B7480;--bg:#F7F8FA}
@@ -18,12 +18,37 @@ ol{padding-left:20px;font-size:14px} li{margin:6px 0}
 .note{font-size:13px;color:var(--muted);border-left:3px solid var(--teal);padding-left:12px;margin-top:16px}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .25s}
 .toast.show{opacity:1}
-</style></head><body><div class="wrap">
+</style><!-- aura:start -->
+<link rel="stylesheet" href="/decks/brand/aura/aura.css?v=1">
+<style id="aura-map">
+/* Personal signature page (signature/people/<name>/index.html) -> Aura. The card box (#box, mock inbox)
+   stays light and the signature (#sig, class "aura-keep") is copied from its innerHTML, unchanged. */
+html[data-aura="signature-person"]:root{--navy:var(--aura-ink);--teal:var(--aura-accent);--line:var(--aura-line);--muted:var(--aura-muted);--bg:var(--aura-bg)}
+html[data-aura="signature-person"] body{background:var(--aura-bg);color:var(--aura-ink)}
+html[data-aura="signature-person"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vw 50vh at 100% 0%,rgba(139,92,246,.10),transparent 70%),radial-gradient(55vw 50vh at 0% 100%,rgba(79,124,247,.08),transparent 70%)}
+html[data-aura="signature-person"] a.back{color:var(--aura-accent);font-size:13px}
+html[data-aura="signature-person"] h1{color:var(--aura-ink);font-weight:800;letter-spacing:-.02em}
+html[data-aura="signature-person"] p.lead{color:var(--aura-muted)}
+html[data-aura="signature-person"] .box{background:var(--aura-card);border:0;border-radius:var(--aura-r-card);box-shadow:var(--aura-shadow)}
+html[data-aura="signature-person"] #box{background:#fff}
+html[data-aura="signature-person"] #box.dark{background:#1F1F1F}
+html[data-aura="signature-person"] button{border-radius:var(--aura-r);border:1px solid var(--aura-line2);background:var(--aura-card);color:var(--aura-ink)}
+html[data-aura="signature-person"] button:hover{background:var(--aura-soft)}
+html[data-aura="signature-person"] button:active{transform:translateY(1px)}
+html[data-aura="signature-person"] button.primary{background:var(--aura-grad);color:#fff;border:0;box-shadow:var(--aura-btn-shadow)}
+html[data-aura="signature-person"] li b{color:var(--aura-ink)}
+html[data-aura="signature-person"] .note{border-left-color:var(--aura-accent);color:var(--aura-muted)}
+html[data-aura="signature-person"] .toast{background:var(--aura-ink);color:var(--aura-card);border-radius:var(--aura-r)}
+html[data-aura="signature-person"] #sig.aura-keep{font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5;color:#212721}
+</style>
+<!-- aura:end -->
+</head><body><div class="wrap">
 <a class="back" href="../../">← Signature tool</a>
 <h1>Raniel Ponesto</h1>
 <p class="lead">Image signature: looks identical in every email app, light or dark mode, on phone and desktop.</p>
 <div class="btns"><button class="primary" id="copy">Copy signature</button><button id="mode">Show on dark inbox</button></div>
-<div class="box" id="box"><div id="sig"><a href="https://capstoneproperty.com/" target="_blank" style="text-decoration:none;display:block;max-width:420px;"><img src="https://capstonecreatives.github.io/decks/signature/people/raniel-ponesto/card-202610131150.gif" width="420" alt="Raniel Ponesto | Marketing Assistant | Capstone Property | WhatsApp +974 7056 7823 | Marina Way 27, Porto Arabia, The Pearl, Qatar | capstoneproperty.com" border="0" style="display:block;border:0;outline:none;width:420px;max-width:100%;height:auto;"></a></div></div>
+<div class="box" id="box"><div id="sig" class="aura-keep"><a href="https://capstoneproperty.com/" target="_blank" style="text-decoration:none;display:block;max-width:420px;"><img src="https://capstonecreatives.github.io/decks/signature/people/raniel-ponesto/card-202610131150.gif" width="420" alt="Raniel Ponesto | Marketing Assistant | Capstone Property | WhatsApp +974 7056 7823 | Marina Way 27, Porto Arabia, The Pearl, Qatar | capstoneproperty.com" border="0" style="display:block;border:0;outline:none;width:420px;max-width:100%;height:auto;"></a></div></div>
 <div class="box"><ol>
 <li>Click <b>Copy signature</b>.</li>
 <li>Outlook: <b>Settings → Accounts → Signatures</b> (Classic Outlook: File → Options → Mail → Signatures).</li>

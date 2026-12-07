@@ -1,0 +1,20 @@
+/* Personal signature page (signature/people/<name>/index.html) -> Aura. The card box (#box, mock inbox)
+   stays light and the signature (#sig, class "aura-keep") is copied from its innerHTML, unchanged. */
+html[data-aura="signature-person"]:root{--navy:var(--aura-ink);--teal:var(--aura-accent);--line:var(--aura-line);--muted:var(--aura-muted);--bg:var(--aura-bg)}
+html[data-aura="signature-person"] body{background:var(--aura-bg);color:var(--aura-ink)}
+html[data-aura="signature-person"] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vw 50vh at 100% 0%,rgba(139,92,246,.10),transparent 70%),radial-gradient(55vw 50vh at 0% 100%,rgba(79,124,247,.08),transparent 70%)}
+html[data-aura="signature-person"] a.back{color:var(--aura-accent);font-size:13px}
+html[data-aura="signature-person"] h1{color:var(--aura-ink);font-weight:800;letter-spacing:-.02em}
+html[data-aura="signature-person"] p.lead{color:var(--aura-muted)}
+html[data-aura="signature-person"] .box{background:var(--aura-card);border:0;border-radius:var(--aura-r-card);box-shadow:var(--aura-shadow)}
+html[data-aura="signature-person"] #box{background:#fff}
+html[data-aura="signature-person"] #box.dark{background:#1F1F1F}
+html[data-aura="signature-person"] button{border-radius:var(--aura-r);border:1px solid var(--aura-line2);background:var(--aura-card);color:var(--aura-ink)}
+html[data-aura="signature-person"] button:hover{background:var(--aura-soft)}
+html[data-aura="signature-person"] button:active{transform:translateY(1px)}
+html[data-aura="signature-person"] button.primary{background:var(--aura-grad);color:#fff;border:0;box-shadow:var(--aura-btn-shadow)}
+html[data-aura="signature-person"] li b{color:var(--aura-ink)}
+html[data-aura="signature-person"] .note{border-left-color:var(--aura-accent);color:var(--aura-muted)}
+html[data-aura="signature-person"] .toast{background:var(--aura-ink);color:var(--aura-card);border-radius:var(--aura-r)}
+html[data-aura="signature-person"] #sig.aura-keep{font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5;color:#212721}
