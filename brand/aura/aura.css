@@ -1,0 +1,42 @@
+/* Aura design system for the whole Capstone Creatives site (from "Aura – UI design handover", 7 Dec 2026).
+   Every page links this file last in <head> and sets <html data-aura="…">; a small inline <style id="aura-map">
+   after it maps the page's own colour variables to the tokens below.
+   Anything inside .aura-keep (exported posts, rendered artwork, signature output) keeps its own fonts. */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap");
+
+:root{
+  --aura-bg:#F4F5FB; --aura-card:#FFFFFF; --aura-field:#FBFBFE; --aura-soft:#EEF0FF;
+  --aura-ink:#1B1F3B; --aura-ink2:#3A3F63; --aura-muted:#7A7F9E; --aura-line:#ECEEF6; --aura-line2:#E2E5F1;
+  --aura-accent:#5A67F2; --aura-violet:#8B5CF6; --aura-grad:linear-gradient(90deg,#4F7CF7 0%,#8B5CF6 100%);
+  --aura-ondark:#B9BCE0; --aura-ok:#14A06F; --aura-ok-soft:#E7F7F0; --aura-warn:#B7791F; --aura-warn-soft:#FDF4E3;
+  --aura-bad:#E5484D; --aura-bad-soft:#FDECEC; --aura-switch-off:#D9DCE9;
+  --aura-shadow:0 1px 2px rgba(27,31,59,.04),0 8px 24px rgba(27,31,59,.05);
+  --aura-btn-shadow:0 6px 16px rgba(90,103,242,.28); --aura-focus:0 0 0 4px rgba(90,103,242,.12);
+  --aura-r-card:18px; --aura-r:12px; --aura-r-sm:10px;
+  --aura-font:"Plus Jakarta Sans","Tajawal",Inter,system-ui,sans-serif;
+}
+/* dark (Aura has no dark design; this is the same idea at night) */
+@media (prefers-color-scheme:dark){html[data-aura]:not([data-theme="light"]){
+  --aura-bg:#0F1226; --aura-card:#171B36; --aura-field:#1C2040; --aura-soft:#252A55;
+  --aura-ink:#ECEEF8; --aura-ink2:#C9CCE6; --aura-muted:#8A8FAE; --aura-line:#262B4D; --aura-line2:#2E3459;
+  --aura-ok:#3CCB95; --aura-bad:#FF7A7E; --aura-ok-soft:#173A31; --aura-bad-soft:#3F1F2A; --aura-warn-soft:#3A2F17; --aura-switch-off:#3A3F63}}
+html[data-aura][data-theme="dark"]{
+  --aura-bg:#0F1226; --aura-card:#171B36; --aura-field:#1C2040; --aura-soft:#252A55;
+  --aura-ink:#ECEEF8; --aura-ink2:#C9CCE6; --aura-muted:#8A8FAE; --aura-line:#262B4D; --aura-line2:#2E3459;
+  --aura-ok:#3CCB95; --aura-bad:#FF7A7E; --aura-ok-soft:#173A31; --aura-bad-soft:#3F1F2A; --aura-warn-soft:#3A2F17; --aura-switch-off:#3A3F63}
+
+/* one family: Plus Jakarta Sans everywhere except kept artwork */
+html[data-aura] body{font-family:var(--aura-font)!important;-webkit-font-smoothing:antialiased}
+html[data-aura] body :not(.aura-keep):not(.aura-keep *):not(svg *):not(code):not(pre):not(kbd){font-family:var(--aura-font)!important}
+html[data-aura] h1,html[data-aura] h2,html[data-aura] h3,html[data-aura] h4{letter-spacing:-.02em}
+html[data-aura] body :not(.aura-keep):not(.aura-keep *) :is(h1,h2){font-weight:800}
+html[data-aura] ::selection{background:rgba(90,103,242,.18)}
+/* form controls */
+html[data-aura] body :not(.aura-keep *):is(input[type=text],input[type=search],input[type=email],input[type=tel],input[type=number],input[type=date],input[type=url],input[type=password],input:not([type]),select,textarea):focus{outline:none;border-color:var(--aura-accent)!important;box-shadow:var(--aura-focus)!important}
+html[data-aura] :is(input[type=checkbox],input[type=radio],input[type=range],progress){accent-color:var(--aura-accent)}
+/* page glow (Aura: lavender top-right, pale blue bottom-left), only where a page opts in */
+html[data-aura] body.aura-glow::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vw 50vh at 100% 0%,#EBE9FF,transparent 70%),radial-gradient(55vw 50vh at 0% 100%,#E8F0FF,transparent 70%)}
+/* helpers pages can use */
+.aura-card{background:var(--aura-card);border-radius:var(--aura-r-card);box-shadow:var(--aura-shadow)}
+.aura-btn{font-weight:700;border:0;border-radius:var(--aura-r);background:var(--aura-grad);color:#fff;box-shadow:var(--aura-btn-shadow)}
