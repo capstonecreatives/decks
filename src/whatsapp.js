@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // One WhatsApp "linked device" per linked number (see wa-accounts.js), kept
 // alive on the server. Agents have one number; the super admin can have several.
 //

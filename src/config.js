@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // All settings come from environment variables (see .env.example).
 import path from 'node:path';
 

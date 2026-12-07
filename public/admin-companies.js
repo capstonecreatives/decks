@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Super admin: companies and how many agents each may have.
 const $ = (s) => document.querySelector(s);
 const { esc, num, api } = window.UI;

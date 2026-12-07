@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // HTTP routes. Separate from server.js so tests can build the app without
 // starting WhatsApp or the worker.
 import express from 'express';

@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Super admin: everything about one account.
 const $ = (s) => document.querySelector(s);
 const { esc, when, num, dur, api, LEAD, WA, REASON, pill, kpi } = window.UI;

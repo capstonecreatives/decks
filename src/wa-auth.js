@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // WhatsApp login state stored in the database. Baileys' own file store writes
 // one small file per key: tens of thousands of files that fill the volume
 // (each takes a whole disk block). Here every key is one row instead.

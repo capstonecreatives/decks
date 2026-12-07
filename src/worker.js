@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Background queue: opens queued leads, charges credits, retries failures.
 import { config } from './config.js';
 import { all, one, run } from './db.js';

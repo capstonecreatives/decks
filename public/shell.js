@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Live clock in the top bar (Qatar time).
 (function () {
   const el = document.getElementById('clock');

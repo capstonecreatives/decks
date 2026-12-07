@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Super admin: every lead from every agent, filtered by agent, dates, status.
 const $ = (s) => document.querySelector(s);
 const { esc, when, dur, api, num, LEAD, pill } = window.UI;

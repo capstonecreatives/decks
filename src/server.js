@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 import { config } from './config.js';
 import { openDb } from './db.js';
 import { applyAdminPasswordReset, syncRoles } from './roles.js';

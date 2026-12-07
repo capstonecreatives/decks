@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Numbers for the super admin: whole-business overview and per-agent detail.
 import { config } from './config.js';
 import { all, one } from './db.js';

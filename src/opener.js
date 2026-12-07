@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Opening a Property Finder lead link from the server.
 //
 // The userscript let the browser follow propertyfinder.qa/leads/... until it

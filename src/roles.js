@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Two roles only: the SUPER ADMIN (the emails in ADMIN_EMAILS) and agents.
 import { config } from './config.js';
 import { hashPassword } from './auth.js';

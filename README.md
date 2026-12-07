@@ -170,3 +170,6 @@ Put it behind HTTPS (Caddy, nginx or the host's TLS). See `.env.example` for all
 | `src/worker.js` | Queue: opens leads, charges credits, retries, expires |
 | `src/credits.js` | Balance + ledger: signup bonus, charge per lead, admin top-ups |
 | `src/app.js` | Routes: register/login, dashboard API, CSV, admin |
+
+---
+© 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential; see [LICENSE](LICENSE).

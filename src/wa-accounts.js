@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // The WhatsApp numbers linked to an account. Agents link one; the super admin
 // can link several (config.waMaxAdmin). The live connections are in
 // whatsapp.js; this file is only the stored records.

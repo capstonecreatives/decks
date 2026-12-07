@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Server-rendered page shells. Data is loaded by the page scripts in /public.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -53,7 +54,7 @@ export function layout(title, body, { agent = null, script = '', active = '' } =
   </div>
   <div class="auth-card">${body}</div>
 </div>
-<footer class="auth-foot">Aura by Capstone Property · © ${new Date().getFullYear()}</footer>
+<footer class="auth-foot">© ${new Date().getFullYear()} Aura by Capstone Property. All rights reserved.</footer>
 ${scripts}</body></html>`;
   }
   const imp = agent._imp_id ? `<div class="imp">You are logged in as <b>${esc(agent.name)}</b> (${esc(agent.email)}). Everything you do here happens on their account.
@@ -86,6 +87,7 @@ ${scripts}</body></html>`;
     <div><h1>${esc(title)}</h1><div class="sub"><span id="clock"></span><span class="live" id="live">● Opener running 24/7</span></div></div>
   </header>
   <main>${body}</main>
+  <footer class="app-foot">© ${new Date().getFullYear()} Aura by Capstone Property. All rights reserved.</footer>
 </div>
 <script src="${asset('/shell.js')}" defer></script>
 ${scripts}</body></html>`;

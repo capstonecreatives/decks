@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Credits. The agents.credits column is the balance; credit_ledger records
 // every change so the balance can always be explained line by line.
 import { config } from './config.js';

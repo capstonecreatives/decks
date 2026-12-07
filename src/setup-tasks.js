@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // One-off changes the super admin asked to have made for them, applied at
 // start-up from Railway variables (then the variables are removed). Each step
 // is safe to run again: it only changes what isn't already as asked.

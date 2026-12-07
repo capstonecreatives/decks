@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Logs what is using the data volume (database, each WhatsApp session folder).
 import fs from 'node:fs';
 import path from 'node:path';

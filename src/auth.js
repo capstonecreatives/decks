@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 import crypto from 'node:crypto';
 import { config } from './config.js';
 import { one, run } from './db.js';

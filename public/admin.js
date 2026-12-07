@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 const $ = (s) => document.querySelector(s);
 const { esc, num, dur, kpi, pill, WA, when } = window.UI;
 let agents = [];

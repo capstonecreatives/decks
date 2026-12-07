@@ -1,3 +1,4 @@
+/* © 2026 Aura by Capstone Property. All rights reserved. */
 /* Aura: soft lavender-white surfaces, navy ink, blue→violet accent. */
 :root{
   --bg:#f4f5fb; --card:#fff; --ink:#1b1f3b; --ink-2:#3a3f63; --muted:#7a7f9e; --line:#eceef6; --line-2:#e2e5f1;
@@ -180,3 +181,4 @@ details summary{cursor:pointer;margin-top:10px}
 .report-head{align-items:flex-end;gap:12px;margin-bottom:12px}
 .report-head h2{margin:0 0 6px}
 .sub-h{margin:20px 0 6px;font-size:15px}
+.app-foot{color:var(--muted);font-size:12px;padding:8px 0 22px;text-align:center}

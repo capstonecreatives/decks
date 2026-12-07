@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Turning an incoming WhatsApp message into lead records.
 import { config } from './config.js';
 import { all, one, run, tx } from './db.js';

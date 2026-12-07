@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // In-app notifications, plus email when an email provider is configured.
 import nodemailer from 'nodemailer';
 import { config } from './config.js';

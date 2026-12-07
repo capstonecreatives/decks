@@ -1,3 +1,4 @@
+// © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // Companies (brokerages) and their agent seats. The super admin creates a
 // company, sets how many agents it may have, and shares its sign-up link.
 //
