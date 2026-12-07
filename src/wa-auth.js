@@ -10,6 +10,8 @@ import { config } from './config.js';
 import { getDb, one, run, tx } from './db.js';
 
 export const legacyDir = (accId) => path.join(config.dataDir, 'wa-sessions', 'acc-' + accId);
+// Group encryption keys: not needed, groups are ignored (see whatsapp.js).
+const SKIP = new Set(['sender-key', 'sender-key-memory']);
 const fix = (file) => file.replace(/\//g, '__').replace(/\\/g, '__').replace(/:/g, '-');
 
 // Move an old file-based login into the database, then remove the folder.
@@ -21,7 +23,7 @@ export function importLegacy(accId) {
     const ins = getDb().prepare('INSERT OR REPLACE INTO wa_auth (acc_id, k, v) VALUES (?, ?, ?)');
     tx(() => {
       for (const f of fs.readdirSync(dir)) {
-        if (!f.endsWith('.json')) continue;
+        if (!f.endsWith('.json') || /^sender-key/.test(f)) continue;
         ins.run(accId, f, fs.readFileSync(path.join(dir, f), 'utf8'));
         n++;
       }
@@ -58,7 +60,8 @@ export function useDbAuthState(accId) {
         set: async (data) => {
           tx(() => {
             for (const category in data) {
-              for (const id in data[category]) {
+              if (SKIP.has(category)) continue;
+            for (const id in data[category]) {
                 const value = data[category][id];
                 const k = fix(`${category}-${id}.json`);
                 if (value) put.run(accId, k, JSON.stringify(value, BufferJSON.replacer));
@@ -77,6 +80,9 @@ export function useDbAuthState(accId) {
 // numbers that no longer exist. Frees the volume.
 export function importAllLegacy() {
   const base = path.join(config.dataDir, 'wa-sessions');
+  // Group keys saved before groups were ignored.
+  const gone = run("DELETE FROM wa_auth WHERE k LIKE 'sender-key%'").changes;
+  if (gone) console.log(`[wa] removed ${gone} stored group keys`);
   if (!fs.existsSync(base)) return;
   for (const name of fs.readdirSync(base)) {
     const m = /^acc-(\d+)$/.exec(name);

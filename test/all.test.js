@@ -887,6 +887,17 @@ test('WhatsApp login: old key files move into the database and read back the sam
   assert.equal((await st.state.keys.get('pre-key', ['5']))['5'], null);
   assert.deepEqual([...(await st.state.keys.get('pre-key', ['6']))['6'].pub], [9]);
 
+  await st.state.keys.set({ 'sender-key': { 'g@g.us::x': { k: Buffer.from('g') } } });
+  assert.equal(one("SELECT COUNT(*) n FROM wa_auth WHERE acc_id = ? AND k LIKE 'sender-key%'", acc).n, 0, 'group keys are not stored');
+
   auth.clearSession(acc);
   assert.ok(!auth.hasSession(acc));
+});
+
+test('only Property Finder lead messages are stored; other chat messages leave nothing behind', () => {
+  const agent = makeAgent();
+  const before = one('SELECT COUNT(*) n FROM leads').n;
+  ingestMessage(agent, { message: { conversation: 'Hi, how are you? see https://example.com/x' }, timestampMs: Date.now(), sender: 'friend' });
+  ingestMessage(agent, { message: { extendedTextMessage: { text: 'call me later' } }, timestampMs: Date.now(), sender: 'friend' });
+  assert.equal(one('SELECT COUNT(*) n FROM leads').n, before);
 });

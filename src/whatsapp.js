@@ -7,7 +7,7 @@
 import pino from 'pino';
 import QRCode from 'qrcode';
 import makeWASocket, {
-  Browsers, DisconnectReason, fetchLatestBaileysVersion, normalizeMessageContent,
+  Browsers, DisconnectReason, fetchLatestBaileysVersion, normalizeMessageContent, isJidGroup, isJidBroadcast, isJidNewsletter,
 } from 'baileys';
 import { config } from './config.js';
 import { useDbAuthState, hasSession, clearSession, importAllLegacy } from './wa-auth.js';
@@ -75,6 +75,10 @@ export async function connect(accId) {
     // messages arrive on a different event that we ignore: only new messages
     // become leads.
     generateHighQualityLinkPreview: false,
+    // Leads only come in 1-to-1 chats. Groups, status updates, broadcasts and
+    // channels are dropped before they are decrypted, so none of their
+    // messages or keys are ever stored.
+    shouldIgnoreJid: (jid) => isJidGroup(jid) || isJidBroadcast(jid) || isJidNewsletter(jid),
   });
   s.sock = sock;
   s.qr = null;
