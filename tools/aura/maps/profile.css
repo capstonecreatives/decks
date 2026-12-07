@@ -1,0 +1,152 @@
+/* Aura map: company profile deck (profile/index.html). The page has its own light/dark switch (data-theme, key L,
+   light by default); both now follow the Aura tokens. Photos, renders and videos are untouched; the dark veils that
+   sit on top of photos are only re-tinted navy so the white text on them stays legible. */
+html[data-aura="profile"]{
+  --x-acc:#5A67F2; --x-g1:#EBE9FF; --x-g2:#E8F0FF; --x-photo-ink:27,31,59;
+  --navy:var(--aura-card); --navy-deep:var(--aura-bg); --teal:var(--aura-accent); --teal-bright:var(--x-acc);
+  --mist:var(--aura-muted); --line:var(--aura-line2); --red:var(--aura-bad); --gold:var(--aura-violet)}
+html[data-aura="profile"][data-theme="dark"]{--x-acc:#8E9AFF;--x-g1:#1E2150;--x-g2:#16234A}
+@media (prefers-color-scheme:dark){html[data-aura="profile"]:not([data-theme]){--x-acc:#8E9AFF;--x-g1:#1E2150;--x-g2:#16234A}}
+
+html[data-aura="profile"] body{background:var(--aura-bg);color:var(--aura-ink)}
+html[data-aura="profile"] .progress{background:var(--aura-grad)}
+
+/* surfaces: lavender-white with the two soft Aura glows */
+html[data-aura="profile"] section.alt{background:radial-gradient(120% 120% at 15% 0%,var(--aura-card) 0%,var(--aura-bg) 70%)}
+html[data-aura="profile"].deck-on .slide{background-color:var(--aura-bg)}
+html[data-aura="profile"].deck-on .slide:not(.alt){background-image:radial-gradient(60vw 50vh at 100% 0%,var(--x-g1),transparent 70%),radial-gradient(55vw 50vh at 0% 100%,var(--x-g2),transparent 70%)}
+html[data-aura="profile"] footer{background:radial-gradient(120% 140% at 50% 100%,var(--aura-card) 0%,var(--aura-bg) 70%)}
+html[data-aura="profile"] .orb.o1{background:radial-gradient(circle,rgba(139,92,246,.20),transparent 70%)}
+html[data-aura="profile"] .orb.o2{background:radial-gradient(circle,rgba(79,124,247,.16),transparent 70%)}
+html[data-aura="profile"] .orb.o3{background:radial-gradient(circle,rgba(90,103,242,.14),transparent 70%)}
+html[data-aura="profile"] [data-fx="stack"] .slide{box-shadow:0 -30px 80px rgba(60,64,130,.14)}
+html[data-aura="profile"] .fadebar{background:linear-gradient(to bottom,transparent,var(--aura-bg))}
+
+/* type */
+html[data-aura="profile"] h1{font-weight:800;letter-spacing:-.02em;line-height:1.05;color:var(--aura-ink)}
+html[data-aura="profile"] .cover-h{font-size:clamp(2.25rem,4.6vw,3.6rem)}
+html[data-aura="profile"] .cover-h .hero-word:last-child{background:var(--aura-grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.04em}
+html[data-aura="profile"] h2{font-weight:800;letter-spacing:-.02em;line-height:1.08;color:var(--aura-ink)}
+html[data-aura="profile"] .subhead h3{font-weight:800;letter-spacing:-.02em}
+html[data-aura="profile"] :is(.eyebrow,.brandline){font-weight:700;letter-spacing:.08em;font-size:12px}
+html[data-aura="profile"] .eyebrow{color:var(--x-acc)}
+html[data-aura="profile"] .eyebrow.gold{color:var(--aura-violet)}
+html[data-aura="profile"] .brandline{color:var(--aura-muted)}
+html[data-aura="profile"] :is(.sub,.card .d,.card.svc .d,.duo .p,.note,.flow li,.dp-note){color:var(--aura-ink2)}
+html[data-aura="profile"] :is(.flow li b,.flow li.hl,.kicker,.close-line,.card.svc .t,.meta .v,.dp-facts b,.mc b,.team b,.lead b,.person b){color:var(--aura-ink)}
+html[data-aura="profile"] :is(.sub b,.kicker b,.close-line b,.card .d b,.toast b,.big-n){color:var(--x-acc)}
+html[data-aura="profile"] .kicker{border-left-color:var(--aura-accent);font-weight:600}
+html[data-aura="profile"] .kicker.gold{border-left-color:var(--aura-violet)}
+html[data-aura="profile"] .livelink{color:var(--x-acc);border-bottom-color:var(--aura-line2);font-weight:600}
+html[data-aura="profile"] .livelink:hover{border-color:var(--x-acc)}
+html[data-aura="profile"] .todo{color:var(--x-acc);border-bottom-color:rgba(90,103,242,.5)}
+html[data-aura="profile"] :is(.years,.loc,.hint,.dp-note em,.team span,.mc span){color:var(--aura-muted)}
+
+/* logo mark (mask) in ink; stays white on the photo closing slide */
+html[data-aura="profile"] .logo{background:var(--aura-ink)}
+html[data-aura="profile"] .closing.has-bg .logo{background:#fff}
+
+/* stats / KPIs */
+html[data-aura="profile"] .stat .n{color:var(--x-acc);font-weight:800;text-shadow:none}
+html[data-aura="profile"] .stat .n small{color:var(--aura-muted);font-weight:700}
+html[data-aura="profile"] .stat .l{color:var(--aura-muted)}
+@keyframes statGlow{0%{text-shadow:0 0 0 rgba(90,103,242,0)}35%{text-shadow:0 0 26px rgba(90,103,242,.55)}100%{text-shadow:0 0 0 rgba(90,103,242,0)}}
+
+/* pills, tags, chips */
+html[data-aura="profile"] .tool-tag{background:var(--aura-soft);border:0;color:var(--x-acc);border-radius:999px;font-weight:700;letter-spacing:.08em;font-size:11.5px;padding:.45rem .95rem}
+html[data-aura="profile"] .chips li{background:var(--aura-card);border-color:var(--aura-line2);color:var(--aura-ink2);font-weight:500}
+
+/* cards */
+html[data-aura="profile"] :is(.card,.meta>div,.mc,.team,.partner){background:var(--aura-card);border:1px solid var(--aura-line);border-radius:var(--aura-r-card);box-shadow:var(--aura-shadow)}
+html[data-aura="profile"] :is(.card,.mc):hover{border-color:rgba(90,103,242,.45)}
+html[data-aura="profile"] .card::after{background:linear-gradient(105deg,transparent,rgba(139,92,246,.10),transparent)}
+html[data-aura="profile"] .card .t{color:var(--x-acc);font-weight:700;letter-spacing:.06em;font-size:12px}
+html[data-aura="profile"] .card.svc .t{color:var(--aura-ink);letter-spacing:-.01em;font-size:clamp(1rem,1.4vw,1.15rem);font-weight:700}
+html[data-aura="profile"] .card .big{color:var(--x-acc);font-weight:800}
+html[data-aura="profile"] .card .big small{color:var(--aura-muted)}
+html[data-aura="profile"] .card.svc .ico{background:var(--aura-grad);color:#fff;box-shadow:0 6px 16px rgba(90,103,242,.28)}
+html[data-aura="profile"] :is(.rics-mark,.card.svc .rics,.rics-logo){border:1px solid var(--aura-line)}
+html[data-aura="profile"] .meta .k{color:var(--aura-muted);font-weight:700;letter-spacing:.06em}
+html[data-aura="profile"] .meta .v.todo{color:var(--x-acc)}
+html[data-aura="profile"] .mc .u{color:var(--x-acc)}
+html[data-aura="profile"] .partner{font-weight:700}
+html[data-aura="profile"] .clients li{border:1px solid var(--aura-line);box-shadow:var(--aura-shadow)}
+html[data-aura="profile"] .pick .go{color:var(--x-acc);font-weight:700;letter-spacing:.04em}
+html[data-aura="profile"] button.card:focus-visible{outline-color:var(--aura-accent)}
+
+/* before / after (2025 vs 2026) */
+html[data-aura="profile"] .col{border-radius:var(--aura-r-card)}
+html[data-aura="profile"] .col.before{background:var(--aura-bad-soft);border:1px solid rgba(229,72,77,.22)}
+html[data-aura="profile"] .col.after{background:var(--aura-soft);border:1px solid rgba(90,103,242,.25)}
+html[data-aura="profile"] .before .col-label{color:var(--aura-bad)}
+html[data-aura="profile"] .after .col-label{color:var(--x-acc)}
+html[data-aura="profile"] .before .flow li::before{background:var(--aura-bad)}
+html[data-aura="profile"] .after .flow li::before{background:var(--aura-grad)}
+html[data-aura="profile"] .flow li .lbl{color:var(--aura-muted);font-weight:700;letter-spacing:.06em}
+html[data-aura="profile"] .ba-arrow{background:var(--aura-card);border-color:var(--aura-accent);color:var(--aura-accent);box-shadow:0 6px 16px rgba(90,103,242,.28)}
+
+/* people */
+html[data-aura="profile"] .avatar{background:var(--aura-grad)}
+html[data-aura="profile"] :is(.person span,.lead span){color:var(--x-acc);font-weight:600}
+html[data-aura="profile"] .ptable th{color:var(--aura-muted);font-weight:700;border-bottom-color:var(--aura-line2)}
+html[data-aura="profile"] .ptable td{border-bottom-color:var(--aura-line)}
+
+/* portraits + photo frames */
+html[data-aura="profile"] .portrait{border:1px solid var(--aura-line);box-shadow:0 30px 80px rgba(60,64,130,.16)}
+html[data-aura="profile"] .tribute .portrait{border-color:rgba(139,92,246,.35)}
+html[data-aura="profile"] :is(.dp-hero,.cmp){box-shadow:0 30px 80px rgba(60,64,130,.16);border-color:var(--aura-line)}
+html[data-aura="profile"] .dp-hero{background:#1B1F3B}
+html[data-aura="profile"] .dp-hero::after{background:linear-gradient(180deg,rgba(var(--x-photo-ink),.45),rgba(var(--x-photo-ink),0) 35%,rgba(var(--x-photo-ink),.6) 100%)}
+html[data-aura="profile"] .dp-title b{font-weight:800;letter-spacing:-.01em;text-transform:none}
+html[data-aura="profile"] .dp-title .dp-eyebrow{color:#C9CFFF;font-weight:700;letter-spacing:.1em}
+html[data-aura="profile"] .dp-toggle{background:rgba(var(--x-photo-ink),.55)}
+html[data-aura="profile"] .dp-toggle span.on,html[data-aura="profile"] .dp-hero:hover .dp-toggle span:last-child,html[data-aura="profile"] .dp-hero.show .dp-toggle span:last-child{background:var(--aura-grad);color:#fff}
+html[data-aura="profile"] .dp-facts{border-color:var(--aura-line2)}
+html[data-aura="profile"] .dp-facts .fact{border-color:var(--aura-line2)}
+html[data-aura="profile"] .dp-facts span{color:var(--aura-muted)}
+html[data-aura="profile"] .gal figure{border-color:var(--aura-line);border-radius:var(--aura-r-card)}
+html[data-aura="profile"] :is(.gal figcaption,.cmp .lbl){background:rgba(var(--x-photo-ink),.78);border:0;color:#fff;border-radius:999px;letter-spacing:.08em}
+html[data-aura="profile"] .cmp{border-radius:var(--aura-r-card)}
+html[data-aura="profile"] .cmp .bar{background:#fff;box-shadow:0 0 14px rgba(90,103,242,.6)}
+html[data-aura="profile"] .cmp .knob{background:var(--aura-grad);border:2px solid #fff;color:#fff;box-shadow:0 6px 16px rgba(90,103,242,.4)}
+html[data-aura="profile"] .closing-shade{background:linear-gradient(90deg,rgba(var(--x-photo-ink),.9) 0%,rgba(var(--x-photo-ink),.75) 40%,rgba(var(--x-photo-ink),.35) 75%,rgba(var(--x-photo-ink),.2) 100%),linear-gradient(180deg,rgba(var(--x-photo-ink),.35),rgba(var(--x-photo-ink),0) 40%,rgba(var(--x-photo-ink),.45) 100%)}
+html[data-aura="profile"] .closing.has-bg::before{background:linear-gradient(90deg,rgba(var(--x-photo-ink),.82) 0%,rgba(var(--x-photo-ink),.55) 50%,rgba(var(--x-photo-ink),.25) 100%)}
+html[data-aura="profile"] .closing.has-bg :is(h2,.sub,.kicker){color:#fff}
+html[data-aura="profile"] .closing.has-bg .livelink{color:#C9CFFF}
+
+/* project cards (photo tiles): white text on the photo stays; chrome follows Aura */
+html[data-aura="profile"] .pcard{border-radius:14px;box-shadow:0 18px 44px rgba(60,64,130,.18)}
+html[data-aura="profile"] .pc-tag{background:#E8F0FF;color:#1B1F3B;font-weight:700;border-radius:999px;padding:4px 8px}
+html[data-aura="profile"] .pc-tag.op{background:#EBE9FF;color:#4B2FC2}
+html[data-aura="profile"] .pc-tag.mg{background:#fff;color:#1B1F3B}
+html[data-aura="profile"] .pcard.open .pc-body{background:#1B1F3B;color:#fff}
+html[data-aura="profile"] :is(.pc-expand .pane,.pc-expand .pane img,.pane.vid){background:#1B1F3B}
+html[data-aura="profile"] :is(.pc-hint,.pc-prog,.pc-expand figcaption,.pc-close){background:rgba(var(--x-photo-ink),.7)}
+html[data-aura="profile"] .pc-tabs button{border-color:rgba(255,255,255,.25);color:#C9CCE6}
+html[data-aura="profile"] .pc-tabs button.on{background:var(--aura-grad);color:#fff;border-color:transparent}
+
+/* deck chrome: dots, controls, menu, toast, scroll cue */
+html[data-aura="profile"] .dots i{background:var(--aura-line2)}
+html[data-aura="profile"] .dots button:hover i{background:var(--aura-muted)}
+html[data-aura="profile"] .dots button.on i{background:var(--aura-grad);box-shadow:0 0 10px rgba(90,103,242,.4)}
+html[data-aura="profile"] .dots button{color:var(--aura-ink)}
+html[data-aura="profile"] .ctrl .count{color:var(--aura-muted)}
+html[data-aura="profile"] .ctrl .count b{color:var(--aura-ink)}
+html[data-aura="profile"] .ctrl button{background:color-mix(in srgb,var(--aura-card) 88%,transparent);border:1px solid var(--aura-line2);color:var(--aura-ink);box-shadow:0 4px 14px rgba(27,31,59,.08)}
+html[data-aura="profile"] .ctrl button:hover:not(:disabled){background:var(--aura-soft);border-color:var(--aura-line2);color:var(--aura-accent)}
+html[data-aura="profile"] .ctrl #next{background:var(--aura-grad);border-color:transparent;color:#fff;box-shadow:var(--aura-btn-shadow)}
+html[data-aura="profile"] .ctrl #fx{font-weight:700;letter-spacing:.02em;text-transform:none}
+html[data-aura="profile"] :is(.ctrl button,.dots button):focus-visible{outline-color:var(--aura-accent)}
+html[data-aura="profile"] .fxmenu{background:var(--aura-card);color:var(--aura-ink);border:1px solid var(--aura-line);border-radius:var(--aura-r-card);box-shadow:0 30px 80px rgba(60,64,130,.18)}
+html[data-aura="profile"] .fxmenu button{color:var(--aura-ink);border-radius:var(--aura-r-sm)}
+html[data-aura="profile"] .fxmenu button:hover,html[data-aura="profile"] .fxmenu button:focus-visible{background:var(--aura-soft)}
+html[data-aura="profile"] .fxmenu button small,html[data-aura="profile"] .fxmenu .hd,html[data-aura="profile"] .fxmenu .ft{color:var(--aura-muted)}
+html[data-aura="profile"] .fxmenu .hd{letter-spacing:.08em;font-weight:700}
+html[data-aura="profile"] .fxmenu .ft{border-top-color:var(--aura-line)}
+html[data-aura="profile"] .fxmenu button::before{border-color:var(--aura-line2)}
+html[data-aura="profile"] .fxmenu button[aria-checked="true"]::before{border-color:var(--aura-accent);background:radial-gradient(circle,var(--aura-accent) 0 35%,transparent 40%)}
+html[data-aura="profile"] .toast{background:#1B1F3B;color:#fff;border:0;box-shadow:0 8px 24px rgba(27,31,59,.2)}
+html[data-aura="profile"] .toast b{color:#C9CFFF}
+html[data-aura="profile"] .scroll-cue{color:var(--aura-muted);font-weight:600;letter-spacing:.08em}
+html[data-aura="profile"] .scroll-cue .dot{border-color:var(--aura-line2)}
+html[data-aura="profile"] .scroll-cue .dot::after{background:var(--aura-accent)}

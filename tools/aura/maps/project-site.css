@@ -1,0 +1,90 @@
+/* Aura map: project websites (site/index.html = 35 Waterfront, barwa-bay-site/index.html = Barwa Bay; same template).
+   Full-bleed hero video/photo stays cinematic under a navy veil with white type; everything after it moves to
+   lavender-white surfaces, navy ink, white rounded cards and the blue-violet accent. Photos are never filtered. */
+html[data-aura="project-site"]{
+  --blue:#1B1F3B; --blue-2:var(--aura-soft); --sand:var(--aura-bg); --sand-2:var(--aura-bg); --slate:var(--aura-accent); --gold:var(--aura-accent);
+  --ink:var(--aura-ink); --bb-ivory:var(--aura-bg); --bb-gold-deep:var(--aura-accent);
+  --x-foot:#1B1F3B; --x-nav:rgba(255,255,255,.78); --x-logo:brightness(0) saturate(100%) invert(11%) sepia(24%) saturate(2400%) hue-rotate(213deg) brightness(92%);
+  --x-glow1:#EBE9FF; --x-glow2:#E8F0FF}
+@media (prefers-color-scheme:dark){html[data-aura="project-site"]:not([data-theme="light"]){--x-foot:#0A0C1C;--x-nav:rgba(23,27,54,.8);--x-logo:none;--x-glow1:#1E2150;--x-glow2:#16234A}}
+html[data-aura="project-site"][data-theme="dark"]{--x-foot:#0A0C1C;--x-nav:rgba(23,27,54,.8);--x-logo:none;--x-glow1:#1E2150;--x-glow2:#16234A}
+html[data-aura="project-site"] body{background:var(--aura-bg);color:var(--aura-ink);font-weight:400}
+html[data-aura="project-site"] :focus-visible{outline:2px solid var(--aura-accent)}
+
+/* loader */
+html[data-aura="project-site"] .loader{background:var(--aura-bg)}
+
+/* nav: Aura top bar, white at 78% with backdrop blur; the white logos turn navy on it */
+html[data-aura="project-site"] .nav{padding:calc(14px + env(safe-area-inset-top,0px)) clamp(20px,3vw,40px) 14px;background:var(--x-nav);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--aura-line)}
+html[data-aura="project-site"] .nav-logo img,html[data-aura="project-site"] .w35-logo img{filter:var(--x-logo)}
+html[data-aura="project-site"] .bb-mark,html[data-aura="project-site"] body.nav-dark .bb-mark{color:var(--aura-ink)}
+html[data-aura="project-site"] body.nav-dark .nav-logo img{filter:var(--x-logo)}
+html[data-aura="project-site"] .bb-name{font-weight:800;letter-spacing:.18em;margin-right:-.18em}
+html[data-aura="project-site"] .bb-sub{font-weight:600;color:var(--aura-muted);opacity:1;letter-spacing:.2em;margin-right:-.2em}
+
+/* hero: media untouched, navy veil for legible white type */
+html[data-aura="project-site"] .hero{background:#1B1F3B;color:#fff}
+html[data-aura="project-site"] .hero-shade{background:linear-gradient(to top,rgba(27,31,59,.88) 0%,rgba(27,31,59,.25) 45%,rgba(27,31,59,.4) 100%)}
+html[data-aura="project-site"] .hero .hero-copy h1.hero-lines{font-weight:800;text-transform:none;letter-spacing:-.02em;line-height:1.05;font-size:clamp(36px,4.4vw,60px);color:#fff;text-shadow:0 2px 24px rgba(15,18,38,.45)}
+html[data-aura="project-site"] .hero .hero-copy h1.hero-lines i{font-style:normal;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#AFC3FF 0%,#D2C2FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+html[data-aura="project-site"] .hero .hero-copy h1.hero-lines .ar{font-weight:500;letter-spacing:0;font-size:.46em}
+@media (max-width:760px){html[data-aura="project-site"] .hero .hero-copy h1.hero-lines{font-size:clamp(30px,9vw,36px)}}
+html[data-aura="project-site"] .hero-cue,html[data-aura="project-site"] .hero-skip{font-weight:600;letter-spacing:.08em}
+html[data-aura="project-site"] .hero-cue .cue-line{background:linear-gradient(to bottom,rgba(255,255,255,0),#fff)}
+
+/* fixed CTA: primary gradient pill */
+html[data-aura="project-site"] .cta-fixed,html[data-aura="project-site"] .cta-fixed:hover{background:var(--aura-grad)!important;border:0;color:#fff;font-weight:700;letter-spacing:.01em;text-transform:none;font-size:14.5px;box-shadow:0 10px 28px rgba(90,103,242,.38);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-aura="project-site"] .cta-fixed .circ{background:rgba(255,255,255,.2)!important;color:#fff}
+
+/* section surfaces */
+html[data-aura="project-site"] .views{background:radial-gradient(60vw 40vw at 100% 0%,var(--x-glow1),transparent 70%),var(--aura-bg);color:var(--aura-ink)}
+html[data-aura="project-site"] .info{background:var(--aura-bg);color:var(--aura-ink);padding-top:0}
+html[data-aura="project-site"] .progress-sec{background:var(--aura-card);color:var(--aura-ink)}
+html[data-aura="project-site"] .interiors{background:radial-gradient(60vw 40vw at 0% 100%,var(--x-glow2),transparent 70%),var(--aura-bg);color:var(--aura-ink)}
+html[data-aura="project-site"] .location{background:var(--aura-card);color:var(--aura-ink)}
+
+/* headings: Plus Jakarta 800, sentence case, the italic accent becomes the gradient word */
+html[data-aura="project-site"] :is(.views-head h2,.sec-head h2,.int-title h2){font-weight:800;text-transform:none;letter-spacing:-.02em;line-height:1.05;font-size:clamp(30px,3.6vw,48px);color:var(--aura-ink)}
+html[data-aura="project-site"] :is(.views-head h2,.sec-head h2,.int-title h2) i{font-style:normal;font-weight:800;letter-spacing:-.02em;background:var(--aura-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-aura="project-site"] .views-head p{color:var(--aura-ink2);font-size:15px;line-height:1.55}
+html[data-aura="project-site"] .month span{color:var(--aura-muted);font-size:11px;font-weight:700;letter-spacing:.08em}
+html[data-aura="project-site"] .month strong{color:var(--aura-ink);font-weight:800;letter-spacing:-.01em;text-transform:none;font-size:clamp(18px,1.6vw,22px)}
+
+/* project facts: one white card */
+html[data-aura="project-site"] .facts{background:var(--aura-card);border-radius:var(--aura-r-card);box-shadow:var(--aura-shadow);border:1px solid var(--aura-line);padding:clamp(8px,1.6vw,20px) clamp(20px,2.6vw,36px)}
+html[data-aura="project-site"] .fact{border-bottom-color:var(--aura-line)}
+html[data-aura="project-site"] .fact dt{color:var(--aura-muted);font-size:11.5px;font-weight:700;letter-spacing:.05em}
+html[data-aura="project-site"] .fact dd{color:var(--aura-ink);font-weight:700;text-transform:none;letter-spacing:-.01em;font-size:clamp(16px,1.4vw,20px)}
+
+/* photo tiles: rounded like Aura cards (images themselves untouched) */
+html[data-aura="project-site"] :is(.strip .slide,.prog-grid button,.collage button){border-radius:var(--aura-r-card);background:var(--aura-soft);box-shadow:var(--aura-shadow)}
+html[data-aura="project-site"] :is(.strip,.prog-grid) .cap{font-weight:700;letter-spacing:.06em;font-size:11.5px}
+
+/* round arrows + collection pills */
+html[data-aura="project-site"] .round{background:var(--aura-card);border:1px solid var(--aura-line2);color:var(--aura-ink);box-shadow:0 1px 2px rgba(27,31,59,.04)}
+html[data-aura="project-site"] .round:hover{background:var(--aura-soft);color:var(--aura-accent)}
+html[data-aura="project-site"] .bb-tabs button{background:var(--aura-card);border:1px solid var(--aura-line2);color:var(--aura-ink2);opacity:1;font-weight:600;letter-spacing:.01em;text-transform:none;font-size:13px}
+html[data-aura="project-site"] .bb-tabs button:hover{background:var(--aura-soft);color:var(--aura-ink);border-color:var(--aura-line2)}
+html[data-aura="project-site"] .bb-tabs button[aria-selected="true"]{background:var(--aura-grad);color:#fff;border-color:transparent;box-shadow:var(--aura-btn-shadow)}
+
+/* location */
+html[data-aura="project-site"] .map-link{color:var(--aura-ink);background:var(--aura-card);border:1px solid var(--aura-line2);border-radius:var(--aura-r);padding:10px 16px;font-weight:700;letter-spacing:.01em;text-transform:none;font-size:14px}
+html[data-aura="project-site"] .map-link:hover{background:var(--aura-soft)}
+html[data-aura="project-site"] .map-frame{border-radius:var(--aura-r-card);background:var(--aura-soft);box-shadow:var(--aura-shadow)}
+html[data-aura="project-site"] .map-addr{color:var(--aura-muted);font-weight:600;letter-spacing:.05em;font-size:12px}
+html[data-aura="project-site"] .map-note{background:rgba(27,31,59,.72);font-weight:600;letter-spacing:.04em;text-transform:none}
+
+/* footer: the dark ink card of Aura */
+html[data-aura="project-site"] .footer{background:var(--x-foot);color:#fff;border-top:0}
+html[data-aura="project-site"] .footer-main h2{font-weight:800;letter-spacing:-.02em;text-transform:none;line-height:1.05}
+html[data-aura="project-site"] .footer-main h2 span{font-style:normal;font-weight:800;letter-spacing:-.02em;background:linear-gradient(90deg,#7F9DFF 0%,#B596FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-aura="project-site"] .btn-slate{background:var(--aura-grad);color:#fff;font-weight:700;letter-spacing:.01em;text-transform:none;font-size:14.5px;box-shadow:var(--aura-btn-shadow)}
+html[data-aura="project-site"] .btn-slate::before{background:rgba(255,255,255,.14)}
+html[data-aura="project-site"] .btn-slate:hover{color:#fff}
+html[data-aura="project-site"] .copy-row{color:var(--aura-ondark);border-top-color:rgba(255,255,255,.1)}
+
+/* lightbox */
+html[data-aura="project-site"] .lb{background:rgba(15,18,38,.94)}
+html[data-aura="project-site"] .lb img{border-radius:12px}
+html[data-aura="project-site"] .lb-btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
+html[data-aura="project-site"] .lb-count{font-weight:600;letter-spacing:.08em;color:var(--aura-ondark)}
