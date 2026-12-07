@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "allow": ["mcp__Wati__wati_send_message"]
+  }
+}
