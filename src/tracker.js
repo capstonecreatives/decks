@@ -71,3 +71,27 @@ export function seedTracker({ company, agents }) {
   }
   return added;
 }
+
+// Link tracker agents to WhatsApp numbers whose saved name matches theirs
+// (one agent only, by full name or first name). Numbers already picked and
+// agents already linked are left alone. Returns what it did and what is left.
+export function matchByLabel() {
+  const rows = all('SELECT id, name, wa_account_id FROM tracker_agents');
+  const taken = new Set(rows.map((r) => r.wa_account_id).filter(Boolean));
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const linked = [];
+  const left = [];
+  for (const w of all('SELECT id, label, phone FROM wa_accounts ORDER BY id')) {
+    if (taken.has(w.id)) continue;
+    const label = norm(w.label);
+    const free = rows.filter((r) => !r.wa_account_id);
+    let hits = label ? free.filter((r) => norm(r.name) === label || label.includes(norm(r.name))) : [];
+    if (!hits.length && label) hits = free.filter((r) => label.split(' ').includes(norm(r.name).split(' ')[0]));
+    if (hits.length === 1) {
+      run('UPDATE tracker_agents SET wa_account_id = ? WHERE id = ?', w.id, hits[0].id);
+      hits[0].wa_account_id = w.id;
+      linked.push(`${w.label} (+${w.phone}) -> ${hits[0].name}`);
+    } else left.push(`+${w.phone || '?'} "${w.label || ''}"${hits.length > 1 ? ` matches ${hits.map((h) => h.name).join(' / ')}` : ''}`);
+  }
+  return { linked, left };
+}

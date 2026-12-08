@@ -12,7 +12,7 @@
 import { all, one } from './db.js';
 import { createCompany, extraNumberError, setMainContact } from './companies.js';
 import { maxAccounts, moveAccount, renameAccount } from './wa-accounts.js';
-import { seedTracker } from './tracker.js';
+import { matchByLabel, seedTracker } from './tracker.js';
 
 function moveTo(acc, to, what) {
   if (acc.agent_id === to.id) { console.log(`[setup] ${what} already belongs to ${to.email}`); return; }
@@ -26,6 +26,11 @@ function moveTo(acc, to, what) {
 }
 
 export function runSetupTasks(env = process.env) {
+  if (env.AURA_SETUP_TRACKER_MATCH) {
+    const r = matchByLabel();
+    for (const l of r.linked) console.log('[setup] tracker linked', l);
+    for (const l of r.left) console.log('[setup] tracker number not matched', l);
+  }
   if (env.AURA_SETUP_TRACKER) {
     try { console.log(`[setup] tracker: added ${seedTracker(JSON.parse(env.AURA_SETUP_TRACKER))} agent(s)`); }
     catch (e) { console.error('[setup] tracker not loaded:', e.message); }

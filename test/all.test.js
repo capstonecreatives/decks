@@ -962,3 +962,16 @@ test('tracker: load a list, status follows the picked WhatsApp number, edits and
   T.removeTracked(amira);
   assert.equal(T.listTracker(cid).length, 2);
 });
+
+test('tracker: numbers are matched to agents by the name saved on the number', async () => {
+  const T = await import('../src/tracker.js');
+  run('DELETE FROM tracker_agents');
+  const o = makeAgent();
+  const a = Number(run('INSERT INTO wa_accounts (agent_id, status, phone, label) VALUES (?,?,?,?)', o, 'connected', '97455500001', 'Ziad').lastInsertRowid);
+  const b = Number(run('INSERT INTO wa_accounts (agent_id, status, phone, label) VALUES (?,?,?,?)', o, 'connected', '97455500002', 'Oumaima').lastInsertRowid);
+  T.addTracked({ name: 'Ziad Hellis' }); T.addTracked({ name: 'Oumaima Archich' }); T.addTracked({ name: 'Oumaima Ben Meddeb' });
+  const r = T.matchByLabel();
+  assert.equal(one("SELECT wa_account_id FROM tracker_agents WHERE name = 'Ziad Hellis'").wa_account_id, a);
+  assert.ok(r.left.some((l) => l.includes('Oumaima Archich / Oumaima Ben Meddeb')), 'two Oumaimas: left for the super admin');
+  assert.equal(one('SELECT COUNT(*) n FROM tracker_agents WHERE wa_account_id = ?', b).n, 0);
+});
