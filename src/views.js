@@ -169,6 +169,20 @@ export const dashboardPage = (agent) => layout('Dashboard', `
   <h3 class="sub-h">Leads opened per day <span class="muted small" id="stats-note"></span></h3>
   <div id="stats-chart" class="chart" role="img" aria-label="Leads opened per day"></div>
   <details><summary class="muted small">Show as table</summary><div class="table-wrap"><table id="stats-table"></table></div></details>
+</section>
+
+<section class="card">
+  <div class="row between"><h2 style="margin:0">Leads history <span class="muted small" id="leads-range"></span></h2><a class="btn ghost sm" href="/leads">Filters &amp; CSV →</a></div>
+  <div class="summary" id="f-summary" style="margin-top:12px"></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Received</th><th>Reference</th><th>Title</th><th>Status</th><th>Credit</th><th></th></tr></thead>
+    <tbody id="leads"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+  ${pager('leads-pager')}
+</section>
+
+<section class="card" id="numbers-card" hidden>
+  <h2>Per agent <span class="muted small">(each WhatsApp number)</span></h2>
   <div id="stats-numbers"></div>
 </section>
 ${agent.__dev ? `<section class="card"><h2>Dev: simulate a Property Finder message</h2>

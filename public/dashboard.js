@@ -145,7 +145,7 @@ function via(l) {
 function filterQuery() {
   const p = new URLSearchParams();
   for (const [k, id] of [['number', '#f-number'], ['from', '#f-from'], ['to', '#f-to'], ['status', '#f-status'], ['q', '#q']]) {
-    const v = $(id).value.trim();
+    const v = ($(id)?.value || '').trim();
     if (v) p.set(k, v);
   }
   return p.toString();
@@ -181,7 +181,8 @@ document.querySelectorAll('[data-range]').forEach((b) => b.addEventListener('cli
 
 function renderSummary(s) {
   const filtered = !!filterQuery();
-  $('#f-summary').innerHTML = `<span><b>${s.total}</b> lead${s.total === 1 ? '' : 's'}${filtered ? ' match' : ' in total'}</span>
+  const scope = PAGE === 'dashboard' ? ' in this period' : filtered ? ' match' : ' in total';
+  $('#f-summary').innerHTML = `<span><b>${s.total}</b> lead${s.total === 1 ? '' : 's'}${scope}</span>
     <span><b>${s.opened}</b> opened</span>${s.waiting ? `<span><b>${s.waiting}</b> waiting for credits</span>` : ''}
     ${s.failed ? `<span><b>${s.failed}</b> failed</span>` : ''}${s.not_opened ? `<span><b>${s.not_opened}</b> skipped / expired</span>` : ''}
     <span><b>${s.credits}</b> credit${s.credits === 1 ? '' : 's'} used</span>`;
@@ -268,6 +269,9 @@ async function refresh() {
       $('#stat-line').textContent = `${s.opened || 0} opened all time` +
         (s.waiting_credits ? ` · ${s.waiting_credits} waiting for credits` : '') + (s.failed ? ` · ${s.failed} failed` : '');
       renderNotices(me.unread);
+      const r = await api(`/api/leads?${UI.reportQuery()}&page=${leadsPage}`);
+      $('#leads-range').textContent = $('#r-from').value ? '· ' + UI.rangeLabel({ from: $('#r-from').value, to: $('#r-to').value }) : '';
+      renderLeads(r);
     }
     if (PAGE === 'leads') {
       renderNumberFilter();
@@ -324,7 +328,7 @@ function waKeyChanged() {
   lastWaKey = k;
   return true;
 }
-UI.reportRange(() => { lastStats = ''; statsLoop(); });
+UI.reportRange(() => { lastStats = ''; leadsPage = 1; statsLoop(); refresh(); });
 let lastStats = '';
 async function renderStats() {
   const s = await api('/api/stats?' + UI.reportQuery());
@@ -348,6 +352,7 @@ async function renderStats() {
   // Leads per agent (WhatsApp number) for the period.
   const rows = s.perNumber || [];
   const showNumbers = PAGE === 'agents' ? (waAccounts.length || rows.length) : (waAccounts.length > 1 || rows.length > 1);
+  $('#numbers-card')?.toggleAttribute('hidden', !showNumbers);
   if (!showNumbers) { $('#stats-numbers').innerHTML = PAGE === 'agents' ? '<p class="muted">No leads in this period.</p>' : ''; return; }
   const name = (id) => {
     const i = waAccounts.findIndex((a) => a.id === id);
@@ -362,8 +367,7 @@ async function renderStats() {
   const byId = new Map(rows.map((r) => [r.id, r]));
   const list = [...waAccounts.map((a) => byId.get(a.id) || { id: a.id }), ...rows.filter((r) => !waAccounts.some((a) => a.id === r.id))]
     .sort((x, y) => (y.received || 0) - (x.received || 0));
-  $('#stats-numbers').innerHTML = `${PAGE === 'dashboard' ? '<h3 class="sub-h">Per agent (each WhatsApp number)</h3>' : ''}
-    <div class="table-wrap"><table><thead><tr><th>Agent / number</th><th>Status</th><th class="num">Leads</th><th class="num">Opened</th><th class="num">Failed</th><th class="num">Waiting</th><th>Last lead</th></tr></thead>
+  $('#stats-numbers').innerHTML = `<div class="table-wrap"><table><thead><tr><th>Agent / number</th><th>Status</th><th class="num">Leads</th><th class="num">Opened</th><th class="num">Failed</th><th class="num">Waiting</th><th>Last lead</th></tr></thead>
     <tbody>${list.map((r) => `<tr><td>${name(r.id)}</td><td>${status(r.id)}</td><td class="num"><b>${num(r.received || 0)}</b></td><td class="num">${num(r.opened || 0)}</td>
       <td class="num">${num(r.failed || 0)}</td><td class="num">${num(r.waiting || 0)}</td><td class="small">${r.last_at ? esc(when(r.last_at)) : '–'}</td></tr>`).join('')}</tbody></table></div>`;
 }

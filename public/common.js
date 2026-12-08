@@ -110,6 +110,8 @@
     const to = document.getElementById('r-to');
     if (!from) return;
     try { const saved = JSON.parse(localStorage.getItem(KEY) || '{}'); from.value = saved.from || ''; to.value = saved.to || ''; } catch { /* ignore */ }
+    // Default: the last 30 days, so every block on the page uses the same dates from the start.
+    if (!from.value || !to.value) { const n = new Date(); from.value = ymd(new Date(n - 29 * 864e5)); to.value = ymd(n); }
     const changed = () => { localStorage.setItem(KEY, JSON.stringify({ from: from.value, to: to.value })); onChange(); };
     from.addEventListener('change', changed);
     to.addEventListener('change', changed);
