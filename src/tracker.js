@@ -95,3 +95,33 @@ export function matchByLabel() {
   }
   return { linked, left };
 }
+
+// Link numbers to agents by phone: "97411111111=Agent Name;…". An agent not on
+// the list is added (to the number owner's company) with a note.
+export function linkByPhone(spec) {
+  const done = [];
+  for (const pair of String(spec || '').split(';').map((x) => x.trim()).filter(Boolean)) {
+    const [phoneRaw, nameRaw] = pair.split('=');
+    const phone = String(phoneRaw).replace(/\D/g, '');
+    const name = clean(nameRaw, 80);
+    const w = one('SELECT w.id, a.company_id FROM wa_accounts w JOIN agents a ON a.id = w.agent_id WHERE w.phone = ?', phone);
+    if (!w || !name) { done.push(`+${phone}: no such linked number`); continue; }
+    run('UPDATE tracker_agents SET wa_account_id = NULL WHERE wa_account_id = ?', w.id);
+    let t = one('SELECT id FROM tracker_agents WHERE lower(name) = lower(?) ORDER BY id LIMIT 1', name);
+    if (!t) t = { id: addTracked({ company_id: w.company_id, name, notes: 'Not on the Property Finder list' }) };
+    run('UPDATE tracker_agents SET wa_account_id = ? WHERE id = ?', w.id, t.id);
+    done.push(`+${phone} -> ${name}`);
+  }
+  return done;
+}
+// "Agent Name=status;…" for agents without a number.
+export function setStatuses(spec) {
+  const done = [];
+  for (const pair of String(spec || '').split(';').map((x) => x.trim()).filter(Boolean)) {
+    const [nameRaw, status, ...note] = pair.split('=');
+    if (!MANUAL[status]) continue;
+    const r = run('UPDATE tracker_agents SET status = ?, notes = CASE WHEN ? <> \'\' THEN ? ELSE notes END WHERE lower(name) = lower(?)', status, note.join('='), note.join('='), clean(nameRaw, 80));
+    done.push(`${clean(nameRaw, 80)}: ${status} (${r.changes})`);
+  }
+  return done;
+}

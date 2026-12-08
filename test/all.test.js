@@ -975,3 +975,17 @@ test('tracker: numbers are matched to agents by the name saved on the number', a
   assert.ok(r.left.some((l) => l.includes('Oumaima Archich / Oumaima Ben Meddeb')), 'two Oumaimas: left for the super admin');
   assert.equal(one('SELECT COUNT(*) n FROM tracker_agents WHERE wa_account_id = ?', b).n, 0);
 });
+
+test('tracker: link numbers by phone, add an agent missing from the list, set statuses', async () => {
+  const T = await import('../src/tracker.js');
+  run('DELETE FROM tracker_agents');
+  const o = makeAgent();
+  const a = Number(run('INSERT INTO wa_accounts (agent_id, status, phone) VALUES (?,?,?)', o, 'connected', '97455500011').lastInsertRowid);
+  const b = Number(run('INSERT INTO wa_accounts (agent_id, status, phone) VALUES (?,?,?)', o, 'connected', '97455500012').lastInsertRowid);
+  T.addTracked({ name: 'Oumaima Archich', status: 'check' }); T.addTracked({ name: 'Oumaima Ben Meddeb', status: 'check' });
+  T.linkByPhone('97455500011=Oumaima Archich; 97455500012=Youssef Jebari');
+  assert.equal(one("SELECT wa_account_id FROM tracker_agents WHERE name = 'Oumaima Archich'").wa_account_id, a);
+  assert.equal(one("SELECT wa_account_id FROM tracker_agents WHERE name = 'Youssef Jebari'").wa_account_id, b);
+  T.setStatuses('Oumaima Ben Meddeb=not_started=');
+  assert.equal(one("SELECT status FROM tracker_agents WHERE name = 'Oumaima Ben Meddeb'").status, 'not_started');
+});
