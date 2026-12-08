@@ -5,11 +5,12 @@
 //
 //   AURA_SETUP_CONTACT = "Company name|contact@email"   main contact of a company
 //   AURA_SETUP_MOVE    = "97411111111,97422222222>contact@email"   move linked numbers
+//   AURA_SETUP_LABEL   = "97411111111=Name,97422222222=Name"   name linked numbers
 //   AURA_SETUP_MOVE_WHO = "oumaima,hadeel>contact@email"   move the numbers of these people:
 //                        an account whose name/email matches, or a number whose label matches
 import { all, one } from './db.js';
 import { createCompany, extraNumberError, setMainContact } from './companies.js';
-import { maxAccounts, moveAccount } from './wa-accounts.js';
+import { maxAccounts, moveAccount, renameAccount } from './wa-accounts.js';
 
 function moveTo(acc, to, what) {
   if (acc.agent_id === to.id) { console.log(`[setup] ${what} already belongs to ${to.email}`); return; }
@@ -23,6 +24,13 @@ function moveTo(acc, to, what) {
 }
 
 export function runSetupTasks(env = process.env) {
+  for (const pair of String(env.AURA_SETUP_LABEL || '').split(',').filter(Boolean)) {
+    const [phoneRaw, label] = pair.split('=');
+    const acc = one('SELECT id FROM wa_accounts WHERE phone = ?', String(phoneRaw).replace(/\D/g, ''));
+    if (!acc) { console.error(`[setup] no linked number +${String(phoneRaw).trim()} to name`); continue; }
+    renameAccount(acc.id, label);
+    console.log(`[setup] named account=${acc.id} "${String(label).trim()}"`);
+  }
   if (env.AURA_SETUP_MOVE_WHO) {
     const [names, emailRaw] = env.AURA_SETUP_MOVE_WHO.split('>');
     const to = one('SELECT * FROM agents WHERE email = ?', String(emailRaw || '').trim().toLowerCase());

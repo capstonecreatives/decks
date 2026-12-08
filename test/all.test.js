@@ -929,3 +929,10 @@ test('setup: move numbers by person name to the company account', async () => {
   assert.equal(one('SELECT agent_id FROM wa_accounts WHERE id = ?', a1).agent_id, tid);
   assert.equal(one('SELECT agent_id FROM wa_accounts WHERE id = ?', a2).agent_id, tid);
 });
+
+test('setup: name a linked number', async () => {
+  const { runSetupTasks } = await import('../src/setup-tasks.js');
+  const a = Number(run('INSERT INTO wa_accounts (agent_id, status, phone) VALUES (?,?,?)', makeAgent(), 'connected', '97411199999').lastInsertRowid);
+  runSetupTasks({ AURA_SETUP_LABEL: '97411199999=Oumaima' });
+  assert.equal(one('SELECT label FROM wa_accounts WHERE id = ?', a).label, 'Oumaima');
+});
