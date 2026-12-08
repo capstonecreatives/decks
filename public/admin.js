@@ -19,6 +19,16 @@ async function loadOverview() {
     kpi('Waiting / queued now', `${num(L.waiting_now)} / ${num(L.queued_now)}`, L.waiting_now ? 'waiting = agent has no credits' : 'nothing stuck'),
     kpi('Credits held by agents', num(A.credits_outstanding), 'excluding unlimited accounts'),
   ].join('');
+  const T = o.tracker;
+  $('#tracker-card').hidden = !T.total;
+  if (T.total) {
+    $('#tracker-kpis').innerHTML = [
+      kpi('Agents on the list', num(T.total), T.duplicate ? `${num(T.duplicate)} duplicate profile(s)` : ''),
+      kpi('Linked in Aura', num(T.linked), `${Math.round((T.linked / Math.max(1, T.total - T.duplicate)) * 100)}% of agents`),
+      kpi('Needs re-scan', num(T.needs_rescan), T.needs_rescan ? '<span style="color:var(--err)">number disconnected</span>' : 'all OK'),
+      kpi('Still to set up', num(T.to_do), `${num(T.invited)} invited`),
+    ].join('');
+  }
   $('#kpis').innerHTML = [
     kpi('Leads received', num(S.total), UI.rangeLabel(R)),
     kpi('Opened', num(S.opened), S.success_rate == null ? '' : `${S.success_rate}% success · median ${dur(S.median_open_seconds)} to open`),

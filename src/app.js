@@ -18,7 +18,8 @@ import { ingestMessage, leadStats, listLeads, releaseWaitingLeads, retryLead, se
 import { emailEnabled, notify, sendEmail } from './notify.js';
 import { companyByInvite, createCompany, deleteCompany, extraNumberError, getCompany, listCompanies, newInviteLink, seatError, setAgentCompany, setMainContact, updateCompany } from './companies.js';
 import { accountsOf, createAccount, deleteAccount, getAccount, maxAccounts, moveAccount, renameAccount } from './wa-accounts.js';
-import { adminAccountsPage, adminAgentPage, adminCompaniesPage, adminLeadsPage, adminPage, agentsPage, creditsPage, leadsPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
+import { addTracked, listTracker, removeTracked, trackerSummary, updateTracked, MANUAL } from './tracker.js';
+import { adminAccountsPage, adminAgentPage, adminCompaniesPage, adminTrackerPage, adminLeadsPage, adminPage, agentsPage, creditsPage, leadsPage, dashboardPage, forgotPage, loginPage, registerPage, resetPage } from './views.js';
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 
@@ -203,6 +204,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
   app.get('/admin/accounts', requireAgent, requireAdmin, pageFor(adminAccountsPage));
   app.get('/admin/leads', requireAgent, requireAdmin, pageFor(adminLeadsPage));
   app.get('/admin/companies', requireAgent, requireAdmin, pageFor(adminCompaniesPage));
+  app.get('/admin/tracker', requireAgent, requireAdmin, pageFor(adminTrackerPage));
   app.get('/admin/agents/:id', requireAgent, requireAdmin, (req, res) => {
     const a = one('SELECT id, name FROM agents WHERE id = ?', Number(req.params.id));
     if (!a) return res.status(404).send('No such agent');
@@ -384,6 +386,20 @@ export function buildApp({ wa, kickWorker = () => {} }) {
   const companyCall = (fn) => (req, res) => {
     try { res.json(fn(req)); } catch (e) { res.status(400).json({ error: e.message }); }
   };
+  // Onboarding tracker.
+  app.get('/api/admin/tracker', requireAgent, requireAdmin, (req, res) => {
+    const company = req.query.company ? Number(req.query.company) : null;
+    res.json({
+      rows: listTracker(company),
+      summary: trackerSummary(company),
+      statuses: MANUAL,
+      companies: all('SELECT id, name FROM companies ORDER BY name'),
+      numbers: all(`SELECT w.id, w.label, w.phone, w.status, a.email AS owner FROM wa_accounts w JOIN agents a ON a.id = w.agent_id ORDER BY a.email, w.id`),
+    });
+  });
+  app.post('/api/admin/tracker', requireAgent, requireAdmin, companyCall((req) => ({ id: addTracked(req.body) })));
+  app.post('/api/admin/tracker/:id', requireAgent, requireAdmin, companyCall((req) => updateTracked(Number(req.params.id), req.body)));
+  app.post('/api/admin/tracker/:id/delete', requireAgent, requireAdmin, companyCall((req) => { removeTracked(Number(req.params.id)); return { ok: true }; }));
   app.get('/api/admin/companies', requireAgent, requireAdmin, (req, res) => res.json(listCompanies().map(withLink)));
   app.post('/api/admin/companies', requireAgent, requireAdmin, companyCall((req) => {
     const id = createCompany(req.body.name, req.body.max_agents);
@@ -527,7 +543,7 @@ export function buildApp({ wa, kickWorker = () => {} }) {
     res.json({ ok: true, email: a.email, password: temp });
   });
 
-  app.get('/api/admin/overview', requireAgent, requireAdmin, (req, res) => res.json({ ...overview(),
+  app.get('/api/admin/overview', requireAgent, requireAdmin, (req, res) => res.json({ ...overview(), tracker: trackerSummary(),
     report: report({ from: String(req.query.from || ''), to: String(req.query.to || ''), withTop: true }) }));
 
   app.get('/api/admin/leads', requireAgent, requireAdmin, (req, res) => {

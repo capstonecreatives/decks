@@ -18,6 +18,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const ICON = {
+  check: '<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
@@ -73,6 +74,7 @@ ${scripts}</body></html>`;
     ${link('/admin', 'overview', 'chart', 'Overview')}
     ${link('/admin/accounts', 'accounts', 'users', 'Accounts')}
     ${link('/admin/companies', 'companies', 'building', 'Companies')}
+    ${link('/admin/tracker', 'tracker', 'check', 'Tracker')}
     ${link('/admin/leads', 'allleads', 'list', 'All leads')}` : ''}
   </nav>
   <div class="me">
@@ -256,6 +258,11 @@ export const creditsPage = (agent) => layout('Credits', `
 export const adminPage = (agent) => layout('Overview', `
 <section class="grid4" id="kpis-now"></section>
 
+<section class="card" id="tracker-card" hidden>
+  <div class="row between"><h2 style="margin:0">Onboarding tracker</h2><a class="btn ghost sm" href="/admin/tracker">Open tracker →</a></div>
+  <div class="grid4" id="tracker-kpis" style="margin-top:14px"></div>
+</section>
+
 <section class="card">
   ${reportBar('Report')}
   <div class="grid4" id="kpis"></div>
@@ -327,6 +334,30 @@ export const adminCompaniesPage = (agent) => layout('Companies', `
     <tbody id="companies"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
   </table></div>
 </section>`, { agent, script: ['/common.js', '/admin-companies.js'], active: 'companies' });
+
+export const adminTrackerPage = (agent) => layout('Tracker', `
+<section class="grid4" id="t-kpis"></section>
+<section class="card">
+  <div class="row between"><h2 style="margin:0">Agents to set up</h2>
+    <div class="row"><select id="t-company" class="small-input"></select><input id="t-q" class="small-input" placeholder="Search name or notes"></div></div>
+  <p class="muted small">Agents of each company as listed on Property Finder. Pick an agent's WhatsApp number once it is linked in Aura: the status then follows that number (<b>Linked</b> while connected, <b>Needs re-scan</b> if it drops). Until then, set the status by hand.</p>
+  <div class="filters" id="t-filter"></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Agent</th><th>Status</th><th>WhatsApp number in Aura</th><th class="num">Listings</th><th>Notes</th><th></th></tr></thead>
+    <tbody id="t-rows"><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+  </table></div>
+  ${pager('t-pager')}
+</section>
+<section class="card">
+  <h2>Add an agent</h2>
+  <form id="t-new" class="row">
+    <input name="name" placeholder="Agent name" required class="small-input" style="min-width:220px">
+    <select name="company_id" id="t-new-company" class="small-input"></select>
+    <input name="listings" type="number" min="0" placeholder="Listings" style="width:110px">
+    <label class="row small" style="gap:6px"><input type="checkbox" name="superagent"> SuperAgent</label>
+    <button class="btn">Add</button>
+  </form>
+</section>`, { agent, script: ['/common.js', '/admin-tracker.js'], active: 'tracker' });
 
 export const adminLeadsPage = (agent) => layout('All leads', `
 <section class="card">

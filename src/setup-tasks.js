@@ -6,11 +6,13 @@
 //   AURA_SETUP_CONTACT = "Company name|contact@email"   main contact of a company
 //   AURA_SETUP_MOVE    = "97411111111,97422222222>contact@email"   move linked numbers
 //   AURA_SETUP_LABEL   = "97411111111=Name,97422222222=Name"   name linked numbers
+//   AURA_SETUP_TRACKER = JSON {company, agents:[[name,superagent,verified,listings,status,phone,notes]]}
 //   AURA_SETUP_MOVE_WHO = "oumaima,hadeel>contact@email"   move the numbers of these people:
 //                        an account whose name/email matches, or a number whose label matches
 import { all, one } from './db.js';
 import { createCompany, extraNumberError, setMainContact } from './companies.js';
 import { maxAccounts, moveAccount, renameAccount } from './wa-accounts.js';
+import { seedTracker } from './tracker.js';
 
 function moveTo(acc, to, what) {
   if (acc.agent_id === to.id) { console.log(`[setup] ${what} already belongs to ${to.email}`); return; }
@@ -24,6 +26,10 @@ function moveTo(acc, to, what) {
 }
 
 export function runSetupTasks(env = process.env) {
+  if (env.AURA_SETUP_TRACKER) {
+    try { console.log(`[setup] tracker: added ${seedTracker(JSON.parse(env.AURA_SETUP_TRACKER))} agent(s)`); }
+    catch (e) { console.error('[setup] tracker not loaded:', e.message); }
+  }
   for (const pair of String(env.AURA_SETUP_LABEL || '').split(',').filter(Boolean)) {
     const [phoneRaw, label] = pair.split('=');
     const acc = one('SELECT id FROM wa_accounts WHERE phone = ?', String(phoneRaw).replace(/\D/g, ''));

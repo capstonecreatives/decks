@@ -936,3 +936,29 @@ test('setup: name a linked number', async () => {
   runSetupTasks({ AURA_SETUP_LABEL: '97411199999=Oumaima' });
   assert.equal(one('SELECT label FROM wa_accounts WHERE id = ?', a).label, 'Oumaima');
 });
+
+test('tracker: load a list, status follows the picked WhatsApp number, edits and removal', async () => {
+  const T = await import('../src/tracker.js');
+  const { createCompany } = await import('../src/companies.js');
+  const name = 'Track Co ' + Date.now();
+  createCompany(name, 50);
+  const owner = makeAgent();
+  run('INSERT INTO wa_accounts (agent_id, status, phone, label) VALUES (?,?,?,?)', owner, 'connected', '97477700001', 'Call Center');
+  const agents = [['Mirela M', 1, 1, 22, 'not_started', '+974 7770 0001', 'Mirela 1'], ['Mirela M', 1, 1, 123, 'duplicate', null, ''], ['Amira Aissa,', 1, 1, 38, 'not_started', null, '']];
+  assert.equal(T.seedTracker({ company: name, agents }), 3);
+  assert.equal(T.seedTracker({ company: name, agents }), 0, 'safe to run twice');
+  const cid = one('SELECT id FROM companies WHERE name = ?', name).id;
+  let rows = T.listTracker(cid);
+  assert.equal(rows.find((r) => r.listings === 22).state, 'linked');
+  assert.equal(rows.find((r) => r.listings === 123).state, 'duplicate');
+  assert.equal(rows.find((r) => r.listings === 38).name, 'Amira Aissa');
+  run("UPDATE wa_accounts SET status = 'logged_out' WHERE phone = '97477700001'");
+  assert.equal(T.listTracker(cid).find((r) => r.listings === 22).state, 'needs_rescan');
+  const amira = rows.find((r) => r.listings === 38).id;
+  T.updateTracked(amira, { status: 'invited', notes: 'sent link' });
+  assert.equal(T.listTracker(cid).find((r) => r.id === amira).state, 'invited');
+  assert.throws(() => T.updateTracked(amira, { status: 'linked' }), /Unknown status/);
+  assert.deepEqual(T.trackerSummary(cid), { total: 3, linked: 0, needs_rescan: 1, invited: 1, duplicate: 1, to_do: 1 });
+  T.removeTracked(amira);
+  assert.equal(T.listTracker(cid).length, 2);
+});

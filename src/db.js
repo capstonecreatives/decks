@@ -69,6 +69,18 @@ CREATE TABLE IF NOT EXISTS wa_accounts (     -- linked WhatsApp numbers (agents:
   connected_at TEXT,
   created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS tracker_agents (  -- super admin's onboarding list: a company's agents and whether they are set up
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id    INTEGER REFERENCES companies(id) ON DELETE SET NULL,
+  name          TEXT NOT NULL,
+  superagent    INTEGER NOT NULL DEFAULT 0,
+  verified      INTEGER NOT NULL DEFAULT 0,
+  listings      INTEGER,
+  status        TEXT NOT NULL DEFAULT 'not_started',  -- not_started | invited | check | duplicate (linked / needs re-scan come from the number)
+  wa_account_id INTEGER REFERENCES wa_accounts(id) ON DELETE SET NULL,
+  notes         TEXT NOT NULL DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS wa_auth (         -- WhatsApp login keys (one row per key, not one file each)
   acc_id INTEGER NOT NULL,
   k      TEXT NOT NULL,
