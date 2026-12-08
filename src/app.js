@@ -315,12 +315,13 @@ export function buildApp({ wa, kickWorker = () => {} }) {
   // Add a number and show its QR code. Agents: 1 number; super admin: several.
   app.post('/api/whatsapp/accounts', requireAgent, async (req, res) => {
     if (!canLink(req, res)) return;
+    // Company seats first: that message says how to get more.
+    const seat = extraNumberError(req.agent.id);
+    if (seat) return res.status(400).json({ error: seat });
     const max = maxAccounts(req.agent);
     if (accountsOf(req.agent.id).length >= max) {
       return res.status(400).json({ error: max === 1 ? 'You already have a WhatsApp number linked.' : `You can link up to ${max} WhatsApp numbers.` });
     }
-    const seat = extraNumberError(req.agent.id);
-    if (seat) return res.status(400).json({ error: seat });
     const id = createAccount(req.agent.id, req.body.label);
     console.log(`[wa] agent=${req.agent.id} added WhatsApp account=${id}`);
     await startLink(res, id);

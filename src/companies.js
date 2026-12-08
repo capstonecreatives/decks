@@ -23,6 +23,8 @@ export const listCompanies = () => all(`SELECT c.*, ${SEATS} AS used, ${PENDING}
 // The company's main contact (e.g. its marketing account) may link several
 // WhatsApp numbers, like the super admin.
 export const isMainContact = (agentId) => !!one('SELECT 1 FROM companies WHERE contact_agent_id = ?', agentId);
+// Seats of the company this agent is main contact of (largest, if several).
+export const contactSeats = (agentId) => one('SELECT MAX(max_agents) AS n FROM companies WHERE contact_agent_id = ?', agentId)?.n || 0;
 
 export function setMainContact(companyId, email) {
   if (!getCompany(companyId)) throw new Error('Company not found');

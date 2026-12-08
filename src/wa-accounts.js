@@ -1,16 +1,22 @@
 // © 2026 Aura by Capstone Property. All rights reserved. Proprietary and confidential.
 // The WhatsApp numbers linked to an account. Agents link one; the super admin
-// can link several (config.waMaxAdmin). The live connections are in
+// can link several (WA_MAX_ADMIN); a main contact up to their company's seats.
 // whatsapp.js; this file is only the stored records.
 //
 // agents.wa_status / wa_phone stay as a summary of all of an agent's numbers,
 // so the admin lists and analytics read one row per agent.
 import { config } from './config.js';
 import { all, one, run } from './db.js';
-import { isMainContact } from './companies.js';
+import { contactSeats } from './companies.js';
 
-// Super admin and a company's main contact: several numbers. Agents: one.
-export const maxAccounts = (agent) => (agent?.is_admin || (agent?.id && isMainContact(agent.id)) ? config.waMaxAdmin : 1);
+// Super admin: WA_MAX_ADMIN numbers. A company's main contact: up to the
+// company's seats (each number is one seat; seats used by the company's other
+// agents are checked separately). Agents: one.
+export function maxAccounts(agent) {
+  if (agent?.is_admin) return config.waMaxAdmin;
+  const seats = agent?.id ? contactSeats(agent.id) : 0;
+  return seats ? Math.max(1, seats) : 1;
+}
 export const accountsOf = (agentId) => all('SELECT * FROM wa_accounts WHERE agent_id = ? ORDER BY id', agentId);
 export const getAccount = (id) => one('SELECT * FROM wa_accounts WHERE id = ?', id);
 

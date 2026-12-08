@@ -697,7 +697,7 @@ test('main contact links several numbers; super admin moves a linked number to t
     assert.deepEqual(restarted, [n1, n2], 'reconnected with the saved login');
 
     const me = await (await fetch(url + '/api/me', { headers: { cookie: mc } })).json();
-    assert.equal(me.wa.max, 10);
+    assert.equal(me.wa.max, one('SELECT max_agents FROM companies WHERE id = ?', co.id).max_agents, 'main contact: up to the company seats');
     assert.deepEqual(me.wa.accounts.map((a) => a.label), ['Call Center', 'Samer Okla']);
     assert.equal(me.wa.can_move, false);
     assert.equal(one('SELECT wa_status FROM agents WHERE id = ?', admin).wa_status, 'not_linked');
@@ -900,4 +900,15 @@ test('only Property Finder lead messages are stored; other chat messages leave n
   ingestMessage(agent, { message: { conversation: 'Hi, how are you? see https://example.com/x' }, timestampMs: Date.now(), sender: 'friend' });
   ingestMessage(agent, { message: { extendedTextMessage: { text: 'call me later' } }, timestampMs: Date.now(), sender: 'friend' });
   assert.equal(one('SELECT COUNT(*) n FROM leads').n, before);
+});
+
+test('main contact can link as many numbers as the company has seats (not capped at 10)', async () => {
+  const { maxAccounts } = await import('../src/wa-accounts.js');
+  const { createCompany, setMainContact } = await import('../src/companies.js');
+  const email = `big${Date.now()}@x.com`;
+  const id = makeAgent(email);
+  const co = createCompany('Big Co ' + Date.now(), 50);
+  setMainContact(co.id ?? co, email);
+  assert.equal(maxAccounts(one('SELECT * FROM agents WHERE id = ?', id)), 50);
+  assert.equal(maxAccounts(one('SELECT * FROM agents WHERE id = ?', makeAgent())), 1);
 });
