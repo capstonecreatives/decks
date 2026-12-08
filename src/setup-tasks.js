@@ -5,11 +5,43 @@
 //
 //   AURA_SETUP_CONTACT = "Company name|contact@email"   main contact of a company
 //   AURA_SETUP_MOVE    = "97411111111,97422222222>contact@email"   move linked numbers
+//   AURA_SETUP_MOVE_WHO = "oumaima,hadeel>contact@email"   move the numbers of these people:
+//                        an account whose name/email matches, or a number whose label matches
 import { all, one } from './db.js';
 import { createCompany, extraNumberError, setMainContact } from './companies.js';
 import { maxAccounts, moveAccount } from './wa-accounts.js';
 
+function moveTo(acc, to, what) {
+  if (acc.agent_id === to.id) { console.log(`[setup] ${what} already belongs to ${to.email}`); return; }
+  if (all('SELECT id FROM wa_accounts WHERE agent_id = ?', to.id).length >= maxAccounts(to)) {
+    console.error(`[setup] ${to.email} cannot take more numbers; ${what} not moved`); return;
+  }
+  const seat = extraNumberError(to.id);
+  if (seat) { console.error(`[setup] ${what} not moved: ${seat}`); return; }
+  moveAccount(acc.id, to.id);
+  console.log(`[setup] moved ${what} (account=${acc.id}) from agent ${acc.agent_id} to ${to.email} (agent ${to.id})`);
+}
+
 export function runSetupTasks(env = process.env) {
+  if (env.AURA_SETUP_MOVE_WHO) {
+    const [names, emailRaw] = env.AURA_SETUP_MOVE_WHO.split('>');
+    const to = one('SELECT * FROM agents WHERE email = ?', String(emailRaw || '').trim().toLowerCase());
+    if (!to) console.error('[setup] target account not found; nothing moved');
+    for (const name of to ? names.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean) : []) {
+      const like = `%${name}%`;
+      const people = all('SELECT id, name, email FROM agents WHERE (lower(name) LIKE ? OR lower(email) LIKE ?) AND id <> ?', like, like, to.id);
+      const labelled = all('SELECT * FROM wa_accounts WHERE lower(label) LIKE ? AND agent_id <> ?', like, to.id);
+      if (people.length > 1) {
+        console.error(`[setup] "${name}" matches ${people.length} accounts (${people.map((p) => p.email).join(', ')}); nothing moved for it`); continue;
+      }
+      const accs = [...(people.length ? all('SELECT * FROM wa_accounts WHERE agent_id = ?', people[0].id) : []), ...labelled]
+        .filter((a, i, arr) => arr.findIndex((b) => b.id === a.id) === i);
+      if (!accs.length) {
+        console.error(`[setup] "${name}": ${people.length ? `${people[0].email} has no linked WhatsApp number` : 'no account or number found'}`); continue;
+      }
+      for (const a of accs) moveTo(a, to, `"${name}" ${a.phone ? '+' + a.phone : 'number ' + a.id}`);
+    }
+  }
   if (env.AURA_SETUP_CONTACT) {
     try {
       const [name, email] = env.AURA_SETUP_CONTACT.split('|').map((s) => s.trim());

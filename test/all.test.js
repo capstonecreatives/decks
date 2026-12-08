@@ -912,3 +912,20 @@ test('main contact can link as many numbers as the company has seats (not capped
   assert.equal(maxAccounts(one('SELECT * FROM agents WHERE id = ?', id)), 50);
   assert.equal(maxAccounts(one('SELECT * FROM agents WHERE id = ?', makeAgent())), 1);
 });
+
+test('setup: move numbers by person name to the company account', async () => {
+  const { runSetupTasks } = await import('../src/setup-tasks.js');
+  const { createCompany, setMainContact } = await import('../src/companies.js');
+  const target = `mk${Date.now()}@x.com`;
+  makeAgent(target);
+  const co = createCompany('Move Co ' + Date.now(), 20);
+  setMainContact(co.id ?? co, target);
+  const oum = makeAgent(`oumaima${Date.now()}@x.com`);
+  const a1 = Number(run('INSERT INTO wa_accounts (agent_id, status, phone) VALUES (?,?,?)', oum, 'connected', '97411100001').lastInsertRowid);
+  const other = makeAgent();
+  const a2 = Number(run('INSERT INTO wa_accounts (agent_id, status, phone, label) VALUES (?,?,?,?)', other, 'connected', '97411100002', 'Hadeel Line').lastInsertRowid);
+  runSetupTasks({ AURA_SETUP_MOVE_WHO: `oumaima${''},hadeel>${target}` });
+  const tid = one('SELECT id FROM agents WHERE email = ?', target).id;
+  assert.equal(one('SELECT agent_id FROM wa_accounts WHERE id = ?', a1).agent_id, tid);
+  assert.equal(one('SELECT agent_id FROM wa_accounts WHERE id = ?', a2).agent_id, tid);
+});
