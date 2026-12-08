@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02",
+ "updated": "2026-12-08",
  "min_rank": 90,
  "posts": [
   {
@@ -93,7 +93,25 @@
    "title_en": "Apartments for Sale in Qatar: Prices, Areas & How to Buy",
    "title_ar": "شقق للبيع في قطر: الأسعار والمناطق وخطوات الشراء",
    "keyword": "apartments for sale in qatar",
-   "status": "missed"
+   "status": "ready",
+   "updated": "2026-12-08",
+   "contentful": "not_pushed",
+   "hero": "img/2026-11-22.jpg",
+   "seo": {
+    "en": 100,
+    "ar": 100
+   },
+   "rank": {
+    "en": 98,
+    "ar": 98
+   },
+   "author": "Samer Okla",
+   "reviewer": "Adrian Camps",
+   "open_items": [
+    "Sales team confirms buying fees: the post says 'about 1% plus commission'; the 0.25% sale registration fee is not on an official page.",
+    "Samer Okla approves the byline (send his Arabic name spelling if he has one); Adrian Camps reads the post and signs off.",
+    "Set the publish and modified dates to the go-live date."
+   ]
   },
   {
    "date": "2026-11-23",
@@ -101,7 +119,26 @@
    "title_en": "Land Valuation in Qatar: How Land Prices Are Assessed",
    "title_ar": "تقييم الأراضي في قطر: كيف تُحدد أسعار الأراضي",
    "keyword": "land valuation qatar",
-   "status": "missed"
+   "status": "ready",
+   "updated": "2026-12-08",
+   "contentful": "not_pushed",
+   "hero": "img/2026-11-23.jpg",
+   "seo": {
+    "en": 100,
+    "ar": 100
+   },
+   "rank": {
+    "en": 98,
+    "ar": 95
+   },
+   "author": "Adrian Camps",
+   "reviewer": "Samer ElBanna",
+   "open_items": [
+    "Adrian Camps checks the worked examples (5% corner premium, residual split) and the 'few working days' turnaround.",
+    "Swap in the land filter URL for the listings link if the website has one.",
+    "Adrian Camps approves the byline; Samer ElBanna reads the post and signs off.",
+    "Set the publish and modified dates to the go-live date."
+   ]
   },
   {
    "date": "2026-11-24",
