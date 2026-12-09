@@ -12,6 +12,7 @@ PIN = (51.444392, 25.289835)
 
 # ---------- Capstone palette ----------
 NAVY, TEAL, EARTH, GRAY = "#003850", "#45828C", "#212721", "#C0C2CB"
+BG_GREEN = "#065846"   # Bliss Gardens green, sampled from the Bliss Gardens Muraikh brochure logo
 PAPER = "#FFFFFF"
 
 # ---------- fonts (subset + embed) ----------
@@ -156,13 +157,10 @@ proj_w = LOGO_W + 2 * 52
 proj_h = round(30 + LOGO_H + 26 + 18 + 30)
 pbx, pby = px + 84, py - 40
 project = (
-    f'<g filter="url(#sh2)"><rect x="{pbx:.1f}" y="{pby:.1f}" width="{proj_w}" height="{proj_h}" fill="{TEAL}"/>'
-    f'<rect x="{pbx+6:.1f}" y="{pby+6:.1f}" width="{proj_w-12}" height="{proj_h-12}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>'
-    f'<path transform="translate({pbx+52:.1f},{pby+30:.1f}) scale({LOGO_S:.5f}) translate(-10,-10)" d="{LOGO_D}" fill="#fff" fill-rule="evenodd"/>'
-    f'<text x="{pbx+proj_w/2+5:.1f}" y="{pby+30+LOGO_H+26+14:.1f}" text-anchor="middle" font-family="CapSerif" font-weight="600" font-size="19" letter-spacing="10" fill="#fff">MURAIKH 2</text></g>'
+    # project name box removed at the client's request; the logo now lives in the pin only
     f'<g filter="url(#sh2)" transform="translate({px:.1f},{py:.1f})">'
-    f'<ellipse rx="34" ry="11" fill="{NAVY}" opacity=".16"/><g transform="scale({PIN_S})">'
-    f'<path d="M0,0 C-9,-20 -30,-32 -30,-55 A30,30 0 1 1 30,-55 C30,-32 9,-20 0,0Z" fill="{NAVY}" stroke="#fff" stroke-width="1.8"/></g>'
+    f'<ellipse rx="34" ry="11" fill="{BG_GREEN}" opacity=".18"/><g transform="scale({PIN_S})">'
+    f'<path d="M0,0 C-9,-20 -30,-32 -30,-55 A30,30 0 1 1 30,-55 C30,-32 9,-20 0,0Z" fill="{BG_GREEN}" stroke="#fff" stroke-width="1.8"/></g>'
     f'<path transform="translate({-EMB_W/2:.1f},{-55*PIN_S - EMB_H/2 - 2:.1f}) scale({EMB_S:.5f})" d="{EMB_D}" fill="#fff" fill-rule="evenodd"/></g>')
 
 AZL = P(51.4415, 25.2668)

@@ -16,8 +16,10 @@ python3 centerlines.py   # only if allroads.json changes; needs numpy, pillow, s
 python3 make_bliss.py    # rewrites ../bliss-gardens-muraikh-2-location-map.svg; needs fonttools (+ brotli)
 ```
 
-The project box uses the Bliss Gardens emblem + wordmark traced to vector from `logos/card-bliss-gardens-muraikh-white.png`
-(`source/trace_logo.py` → `source/bg_mark_path.txt`), with "MURAIKH 2" set in Playfair Display below it. The map pin carries the leaf emblem alone (`source/trace_emblem.py` → `source/bg_emblem_path.txt`).
+The project is marked by a pin in Bliss Gardens green (#065846, sampled from the Bliss Gardens Muraikh brochure)
+carrying the white leaf emblem, traced to vector from `logos/card-bliss-gardens-muraikh-white.png`
+(`source/trace_emblem.py` → `source/bg_emblem_path.txt`). `source/trace_logo.py` / `bg_mark_path.txt` hold the full
+emblem + wordmark, currently unused.
 
 Landmarks, label offsets and road-label positions are the `LM` and `ROAD_LABELS` lists in `make_bliss.py`.
 Fonts are read from `brand/assets/fonts/`.
