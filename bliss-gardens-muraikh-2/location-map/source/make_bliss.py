@@ -32,6 +32,9 @@ CSS = "".join([embed(SERIF_SB, "CapSerif", 600),
                embed(FD + "ProximaNova/ProximaNova-Semibold.otf", "CapSans", 600)])
 
 _m = TTFont(SERIF_SB); _cmap = _m.getBestCmap(); _hm = _m["hmtx"]; _upm = _m["head"].unitsPerEm
+_ms = TTFont(FD + "ProximaNova/ProximaNova-Semibold.otf"); _cmaps = _ms.getBestCmap(); _hms = _ms["hmtx"]; _upms = _ms["head"].unitsPerEm
+def text_w_sans(t, size, ls=0):
+    return sum(_hms[_cmaps.get(ord(c), _cmaps[32])][0] for c in t) * size / _upms + ls * (len(t) - 1)
 def text_w(t, size, ls=0):
     return sum(_hm[_cmap.get(ord(c), _cmap[32])][0] for c in t) * size / _upm + ls * (len(t) - 1)
 
@@ -122,7 +125,7 @@ def marker(x, y, icon):
 
 def box(x, y, lines, anchor, fs=21, pad_x=16, pad_y=11, fill=NAVY):
     lh = fs * 1.25
-    bw = max(text_w(l.upper(), fs, 1.6) for l in lines) + 2 * pad_x
+    bw = max(text_w_sans(l.upper(), fs, 2) for l in lines) + 2 * pad_x
     bh = lh * len(lines) + 2 * pad_y - (lh - fs)
     bx = x if anchor == "l" else x - bw
     by = y - bh / 2
@@ -189,7 +192,7 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{
 </g>
 <g id="road-labels" font-family="CapSerif" font-style="italic" font-weight="500" font-size="22" letter-spacing="1.4" fill="{EARTH}" fill-opacity=".9" stroke="{PAPER}" stroke-width="6" stroke-linejoin="round" paint-order="stroke">{''.join(road_txt)}</g>
 <text id="aspire-zone-label" x="{AZL[0]:.1f}" y="{AZL[1]:.1f}" text-anchor="middle" font-family="CapSerif" font-style="italic" font-weight="500" font-size="26" letter-spacing="4" fill="#3F6B30" stroke="#DCEBD2" stroke-width="5" paint-order="stroke" stroke-linejoin="round">Aspire Zone</text>
-<g id="landmarks" font-family="CapSerif" font-weight="600" font-size="21" letter-spacing="1.6" fill="#fff">{''.join(lm_svg)}</g>
+<g id="landmarks" font-family="CapSans" font-weight="600" font-size="21" letter-spacing="2" fill="#fff">{''.join(lm_svg)}</g>
 <g id="project">{project}</g>
 <rect width="{W}" height="{H}" fill="url(#vig)" pointer-events="none"/>
 <g id="north" transform="translate({W-75},{85})"><circle r="38" fill="{PAPER}" stroke="{NAVY}" stroke-width="1.5"/>
