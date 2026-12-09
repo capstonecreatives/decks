@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08",
+ "updated": "2026-12-09",
  "min_rank": 90,
  "posts": [
   {
@@ -51,11 +51,15 @@
     "en": 99,
     "ar": 98
    },
-   "author": "Samer ElBanna",
-   "reviewer": "Adrian Camps",
-   "updated": "2026-12-02",
+   "author": "Maya M.",
+   "updated": "2026-12-09",
    "open_items": [
-    "Samer ElBanna approves the byline; Adrian Camps reads the post and signs off.",
+    "Lease law points from law-firm and press summaries, not the official text: deposit cap of two months' rent (Article 7), rent-increase rules (Article 10) and the 15-day appeal period under Law No. 8 of 2026. Check against Al Meezan.",
+    "'Renewal is free at the same rent' (Hukoomi, Jan 2021): confirm it still holds under the flat QAR 250 registration fee.",
+    "Area descriptions (Al Waab near Aspire Park; West Bay Lagoon north of West Bay, near Katara) are general knowledge.",
+    "Villa rents and live listings are from Capstone's website (26 Nov, rechecked 2 Dec 2026). Re-check prices and that the linked listings are still live on the go-live date.",
+    "Office address (Office 362, Building 20, Zone 66, Street 124, The Pearl) matches the website; confirm it matches the Google Business Profile.",
+    "Author bio for Maya M. was written by me (no team page on the website). Confirm the wording.",
     "Set the publish and modified dates to the go-live date."
    ],
    "contentful": "not_pushed",
@@ -76,12 +80,14 @@
     "en": 98,
     "ar": 98
    },
-   "author": "Samer ElBanna",
-   "reviewer": "Adrian Camps",
-   "updated": "2026-12-02",
+   "author": "Maya M.",
+   "updated": "2026-12-09",
    "open_items": [
-    "Confirm Capstone's fees as published: 2.5% of monthly rent (management), two weeks' rent (letting), no renewal fee, from the May 2026 management agreement.",
-    "Samer ElBanna approves the byline; Adrian Camps reads the post and signs off.",
+    "Does Capstone manage short stays / holiday homes? The post only states the rule (stays up to 30 days = holiday home, Qatar Tourism licence).",
+    "Capstone fees (2.5% of monthly rent for management, two weeks' rent letting fee, no renewal fee) are from the May 2026 apartment management agreement. Confirm they are still current and OK to publish.",
+    "General practice, not from official sources: fee structures, company types, owners-abroad checklist (rent transfer, power of attorney, statements), service charges usually paid by the owner.",
+    "Photo slot 4 is a Freepik premium photo: confirm the team's Freepik licence covers it.",
+    "Author bio for Maya M. was written by me (no team page on the website). Confirm the wording.",
     "Set the publish and modified dates to the go-live date."
    ],
    "contentful": "not_pushed",
@@ -94,7 +100,7 @@
    "title_ar": "شقق للبيع في قطر: الأسعار والمناطق وخطوات الشراء",
    "keyword": "apartments for sale in qatar",
    "status": "ready",
-   "updated": "2026-12-08",
+   "updated": "2026-12-09",
    "contentful": "not_pushed",
    "hero": "img/2026-11-22.jpg",
    "seo": {
@@ -105,11 +111,14 @@
     "en": 98,
     "ar": 98
    },
-   "author": "Samer Okla",
-   "reviewer": "Adrian Camps",
+   "author": "Maya M.",
    "open_items": [
-    "Sales team confirms buying fees: the post says 'about 1% plus commission'; the 0.25% sale registration fee is not on an official page.",
-    "Samer Okla approves the byline (send his Arabic name spelling if he has one); Adrian Camps reads the post and signs off.",
+    "Buying fees. Step 1 and the fees FAQ say 'about 1% of the price plus commission'. This is my estimate, not an official figure. The sale registration fee is often quoted as 0.25%, but I could not find it on a Ministry of Justice page.",
+    "Capstone asking prices (26 Nov 2026 listings): The Pearl 1BR from QAR 1.48m (median 1.8m), 2BR median 2.2m; Marina District 1BR 1.36m, 2BR 2.3m; Fox Hills 1BR 1.3m, 2BR 1.68m; Waterfront 2BR 1.87m; 105 apartments listed. Re-check on the go-live date.",
+    "Bliss Tower terms (5% down, 6-year plan) and Thirty Five Lusail Waterfront (5% down, handover June 2027). From the project pages; confirm they are still current.",
+    "Seef Lusail tenanted 1-bedroom listed at QAR 1.78m (Nov 2026). Confirm the listing is still live or change the wording.",
+    "'Owners can sign through a power of attorney' and 'banks lend to residents' (FAQs). General practice, not from an official page.",
+    "Author bio for Maya M. was written by me (no team page on the website). Confirm the wording; if Maya has a team page, send the link for the byline.",
     "Set the publish and modified dates to the go-live date."
    ]
   },
@@ -120,7 +129,7 @@
    "title_ar": "تقييم الأراضي في قطر: كيف تُحدد أسعار الأراضي",
    "keyword": "land valuation qatar",
    "status": "ready",
-   "updated": "2026-12-08",
+   "updated": "2026-12-09",
    "contentful": "not_pushed",
    "hero": "img/2026-11-23.jpg",
    "seo": {
@@ -129,14 +138,15 @@
    },
    "rank": {
     "en": 98,
-    "ar": 95
+    "ar": 98
    },
-   "author": "Adrian Camps",
-   "reviewer": "Samer ElBanna",
+   "author": "Maya M.",
    "open_items": [
-    "Adrian Camps checks the worked examples (5% corner premium, residual split) and the 'few working days' turnaround.",
-    "Swap in the land filter URL for the listings link if the website has one.",
-    "Adrian Camps approves the byline; Samer ElBanna reads the post and signs off.",
+    "Worked examples are illustrative, not Capstone valuations: the 5% corner-plot premium and the residual split (10% fees and finance, 15% developer profit).",
+    "'A report usually takes a few working days' and the document list (title deed, kroki, zoning letter, building permit). General practice; add Capstone's real turnaround if you want it shown.",
+    "Capstone service claim: 'RICS-standard valuation reports for land, homes and buildings across Qatar, for sale, bank, estate and court purposes'. Confirm it matches the consultancy and valuation service page.",
+    "'Small plots cost more per sq ft; very large plots sell at a discount' and the corner/main-road premium. General valuation practice, not from the Aqarat data.",
+    "Author bio for Maya M. was written by me (no team page on the website). Confirm the wording.",
     "Set the publish and modified dates to the go-live date."
    ]
   },
@@ -195,12 +205,17 @@
     "en": 96,
     "ar": 95
    },
-   "author": "Samer ElBanna",
-   "reviewer": "Adrian Camps",
-   "updated": "2026-12-02",
+   "author": "Maya M.",
+   "updated": "2026-12-09",
    "open_items": [
-    "Editorial: Trust: sources, dates, specifics in the text: Add the Arabic Hukoomi pages for the holiday-home sources.",
-    "Samer ElBanna approves the byline; Adrian Camps reads the post and signs off (it says 'Reviewed by Adrian Camps')."
+    "Holiday-home rule: the source is an undated Cabinet news item approving a draft decision. Confirm the final decision (number, Official Gazette date) is in force.",
+    "Advice that tenants should ask for the holiday-home licence and owners should apply first is inferred from the tourism law.",
+    "The passport-and-visa reservation point comes from Qatar Living, not an official source.",
+    "General points: Kahramaa bill handling, the typical 12-month unfurnished lease, Lusail Tram, and Metro access for West Bay and Msheireb.",
+    "The 4 featured listings and the 65-listing price table are from 26 Nov 2026. Confirm the listings are still available and furnished.",
+    "Photo slot 1 is a Freepik premium photo: confirm the licence and credit (Appendix A).",
+    "Author bio for Maya M. was written by me (no team page on the website). Confirm the wording.",
+    "Set the publish and modified dates to the go-live date."
    ],
    "contentful": "not_pushed",
    "hero": "img/2026-12-02.jpg"
