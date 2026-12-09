@@ -62,7 +62,7 @@ az_d = d_of(chaikin(AZ + [AZ[0]], 2)) + "Z"
 
 # ---------- road labels along lines ----------
 ROAD_LABELS = [  # (data name, display, fraction along longest piece)
-    ("Al Rayyan Al Jadeed", "Al Rayyan Al Jadeed St", 0.42),
+    ("Al Rayyan Al Jadeed", "Al Rayyan Al Jadeed St", (51.4255, 25.2992)),
     ("Al Furousiya", "Al Furousiya St", 0.62),
     ("Sabah Al - Ahmad Corridor", "Sabah Al-Ahmad Corridor", (51.4799, 25.2628)),
     ("Al Waab", "Al Waab St", 0.62),
@@ -146,7 +146,7 @@ for lines, lon, lat, icon, dx, dy, anc in LM:
     lm_svg.append(f'<g filter="url(#sh)">{marker(x, y, icon)}</g>')
 
 # ---------- project ----------
-PIN_S = 1.95                                   # pin scale (head radius = 30 * PIN_S)
+PIN_S = 2.6                                    # pin scale (head radius = 30 * PIN_S)
 EMB_D = open("bg_emblem_path.txt").read()      # Bliss Gardens leaf emblem, traced (source/trace_emblem.py)
 _ew, _eh = map(int, open("bg_emblem_size.txt").read().split())
 EMB_W = 30 * PIN_S * 1.22; EMB_S = EMB_W / _ew; EMB_H = _eh * EMB_S
@@ -159,7 +159,7 @@ pbx, pby = px + 84, py - 40
 project = (
     # project name box removed at the client's request; the logo now lives in the pin only
     f'<g filter="url(#sh2)" transform="translate({px:.1f},{py:.1f})">'
-    f'<ellipse rx="34" ry="11" fill="{BG_GREEN}" opacity=".18"/><g transform="scale({PIN_S})">'
+    f'<ellipse rx="44" ry="13" fill="{BG_GREEN}" opacity=".18"/><g transform="scale({PIN_S})">'
     f'<path d="M0,0 C-9,-20 -30,-32 -30,-55 A30,30 0 1 1 30,-55 C30,-32 9,-20 0,0Z" fill="{BG_GREEN}" stroke="#fff" stroke-width="1.8"/></g>'
     f'<path transform="translate({-EMB_W/2:.1f},{-55*PIN_S - EMB_H/2 - 2:.1f}) scale({EMB_S:.5f})" d="{EMB_D}" fill="#fff" fill-rule="evenodd"/></g>')
 
@@ -168,19 +168,8 @@ AZL = P(51.4415, 25.2668)
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">
 <defs>
 <style>{CSS}</style>
-<filter id="paper" x="0" y="0" width="100%" height="100%">
-  <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="7" result="n"/>
-  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.43  0 0 0 0 0.40  0 0 0 .10 0"/>
-  <feComposite in2="SourceGraphic" operator="in"/>
-</filter>
-<filter id="paper2" x="0" y="0" width="100%" height="100%">
-  <feTurbulence type="fractalNoise" baseFrequency=".012 .02" numOctaves="2" seed="3" result="n"/>
-  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.48  0 0 0 0 0.44  0 0 0 .08 0"/>
-  <feComposite in2="SourceGraphic" operator="in"/>
-</filter>
 <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#001a26" flood-opacity=".25"/></filter>
 <filter id="sh2" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#001a26" flood-opacity=".3"/></filter>
-<radialGradient id="vig" cx="50%" cy="50%" r="75%"><stop offset="60%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#3a3528" stop-opacity=".10"/></radialGradient>
 {''.join(road_defs)}
 </defs>
 <rect width="{W}" height="{H}" fill="{PAPER}"/>
