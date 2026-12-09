@@ -12,7 +12,7 @@ PIN = (51.444392, 25.289835)
 
 # ---------- Capstone palette ----------
 NAVY, TEAL, EARTH, GRAY = "#003850", "#45828C", "#212721", "#C0C2CB"
-PAPER = "#F3F2EE"
+PAPER = "#FFFFFF"
 
 # ---------- fonts (subset + embed) ----------
 FD = "/home/user/decks/brand/assets/fonts/"
@@ -145,21 +145,25 @@ for lines, lon, lat, icon, dx, dy, anc in LM:
     lm_svg.append(f'<g filter="url(#sh)">{marker(x, y, icon)}</g>')
 
 # ---------- project ----------
+PIN_S = 1.95                                   # pin scale (head radius = 30 * PIN_S)
+EMB_D = open("bg_emblem_path.txt").read()      # Bliss Gardens leaf emblem, traced (source/trace_emblem.py)
+_ew, _eh = map(int, open("bg_emblem_size.txt").read().split())
+EMB_W = 30 * PIN_S * 1.22; EMB_S = EMB_W / _ew; EMB_H = _eh * EMB_S
 px, py = P(*PIN)
 LOGO_D = open("bg_mark_path.txt").read()   # Bliss Gardens emblem + wordmark, traced from logos/card-bliss-gardens-muraikh-white.png
 LOGO_W = 270; LOGO_S = LOGO_W / 1511; LOGO_H = 830 * LOGO_S
 proj_w = LOGO_W + 2 * 52
 proj_h = round(30 + LOGO_H + 26 + 18 + 30)
-pbx, pby = px + 66, py - 40
+pbx, pby = px + 84, py - 40
 project = (
     f'<g filter="url(#sh2)"><rect x="{pbx:.1f}" y="{pby:.1f}" width="{proj_w}" height="{proj_h}" fill="{TEAL}"/>'
     f'<rect x="{pbx+6:.1f}" y="{pby+6:.1f}" width="{proj_w-12}" height="{proj_h-12}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>'
     f'<path transform="translate({pbx+52:.1f},{pby+30:.1f}) scale({LOGO_S:.5f}) translate(-10,-10)" d="{LOGO_D}" fill="#fff" fill-rule="evenodd"/>'
     f'<text x="{pbx+proj_w/2+5:.1f}" y="{pby+30+LOGO_H+26+14:.1f}" text-anchor="middle" font-family="CapSerif" font-weight="600" font-size="19" letter-spacing="10" fill="#fff">MURAIKH 2</text></g>'
     f'<g filter="url(#sh2)" transform="translate({px:.1f},{py:.1f})">'
-    f'<circle r="46" fill="{TEAL}" opacity=".18"/><g transform="scale(1.35)">'
-    f'<path d="M0,0 C-9,-20 -30,-32 -30,-55 A30,30 0 1 1 30,-55 C30,-32 9,-20 0,0Z" fill="{NAVY}" stroke="#fff" stroke-width="2.5"/>'
-    f'<circle cy="-55" r="11" fill="#fff"/></g></g>')
+    f'<ellipse rx="34" ry="11" fill="{NAVY}" opacity=".16"/><g transform="scale({PIN_S})">'
+    f'<path d="M0,0 C-9,-20 -30,-32 -30,-55 A30,30 0 1 1 30,-55 C30,-32 9,-20 0,0Z" fill="{NAVY}" stroke="#fff" stroke-width="1.8"/></g>'
+    f'<path transform="translate({-EMB_W/2:.1f},{-55*PIN_S - EMB_H/2 - 2:.1f}) scale({EMB_S:.5f})" d="{EMB_D}" fill="#fff" fill-rule="evenodd"/></g>')
 
 AZL = P(51.4415, 25.2668)
 # ---------- compose ----------
@@ -182,8 +186,6 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{
 {''.join(road_defs)}
 </defs>
 <rect width="{W}" height="{H}" fill="{PAPER}"/>
-<rect width="{W}" height="{H}" fill="#fff" filter="url(#paper2)"/>
-<rect width="{W}" height="{H}" fill="#fff" filter="url(#paper)"/>
 <g id="aspire-zone"><path d="{az_d}" fill="#B9D7A8" fill-opacity=".75" stroke="#6E9E5C" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/></g>
 <g id="streets" fill="none" stroke="#8E929C" stroke-width=".9" stroke-opacity=".55" stroke-linecap="round" stroke-linejoin="round"><path d="{minor_d}"/></g>
 <g id="main-roads" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -194,7 +196,6 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{
 <text id="aspire-zone-label" x="{AZL[0]:.1f}" y="{AZL[1]:.1f}" text-anchor="middle" font-family="CapSerif" font-style="italic" font-weight="500" font-size="26" letter-spacing="4" fill="#3F6B30" stroke="#DCEBD2" stroke-width="5" paint-order="stroke" stroke-linejoin="round">Aspire Zone</text>
 <g id="landmarks" font-family="CapSans" font-weight="600" font-size="21" letter-spacing="2" fill="#fff">{''.join(lm_svg)}</g>
 <g id="project">{project}</g>
-<rect width="{W}" height="{H}" fill="url(#vig)" pointer-events="none"/>
 <g id="north" transform="translate({W-75},{85})"><circle r="38" fill="{PAPER}" stroke="{NAVY}" stroke-width="1.5"/>
 <path d="M0,-26 L12,13 L0,5 L-12,13Z" fill="{NAVY}"/><text y="-46" text-anchor="middle" font-family="CapSerif" font-weight="600" font-size="20" fill="{NAVY}">N</text></g>
 </svg>'''
