@@ -143,14 +143,16 @@ for lines, lon, lat, icon, dx, dy, anc in LM:
 
 # ---------- project ----------
 px, py = P(*PIN)
-proj_w, proj_h = 470, 146
-pbx, pby = px + 66, py - 30
+LOGO_D = open("bg_mark_path.txt").read()   # Bliss Gardens emblem + wordmark, traced from logos/card-bliss-gardens-muraikh-white.png
+LOGO_W = 270; LOGO_S = LOGO_W / 1511; LOGO_H = 830 * LOGO_S
+proj_w = LOGO_W + 2 * 52
+proj_h = round(30 + LOGO_H + 26 + 18 + 30)
+pbx, pby = px + 66, py - 40
 project = (
-    ''
     f'<g filter="url(#sh2)"><rect x="{pbx:.1f}" y="{pby:.1f}" width="{proj_w}" height="{proj_h}" fill="{TEAL}"/>'
-    f'<rect x="{pbx+5:.1f}" y="{pby+5:.1f}" width="{proj_w-10}" height="{proj_h-10}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>'
-    f'<text x="{pbx+proj_w/2:.1f}" y="{pby+74:.1f}" text-anchor="middle" font-family="CapSerif" font-weight="600" font-size="47" letter-spacing="3" fill="#fff">BLISS GARDENS</text>'
-    f'<text x="{pbx+proj_w/2:.1f}" y="{pby+114:.1f}" text-anchor="middle" font-family="CapSans" font-weight="600" font-size="21" letter-spacing="9" fill="#fff">MURAIKH 2</text></g>'
+    f'<rect x="{pbx+6:.1f}" y="{pby+6:.1f}" width="{proj_w-12}" height="{proj_h-12}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>'
+    f'<path transform="translate({pbx+52:.1f},{pby+30:.1f}) scale({LOGO_S:.5f}) translate(-10,-10)" d="{LOGO_D}" fill="#fff" fill-rule="evenodd"/>'
+    f'<text x="{pbx+proj_w/2+5:.1f}" y="{pby+30+LOGO_H+26+14:.1f}" text-anchor="middle" font-family="CapSerif" font-weight="600" font-size="19" letter-spacing="10" fill="#fff">MURAIKH 2</text></g>'
     f'<g filter="url(#sh2)" transform="translate({px:.1f},{py:.1f})">'
     f'<circle r="46" fill="{TEAL}" opacity=".18"/><g transform="scale(1.35)">'
     f'<path d="M0,0 C-9,-20 -30,-32 -30,-55 A30,30 0 1 1 30,-55 C30,-32 9,-20 0,0Z" fill="{NAVY}" stroke="#fff" stroke-width="2.5"/>'
