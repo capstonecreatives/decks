@@ -1766,12 +1766,13 @@
       "phone": "+97430116834",
       "whatsapp": "",
       "email": "",
-      "photo": "",
+      "photo": "dhaval-desai.png",
       "license": "",
       "languages": [],
       "languages_ar": [],
       "socials": {},
-      "bitly": "https://bit.ly/4tGtVzD"
+      "bitly": "https://bit.ly/4tGtVzD",
+      "personal": true
     },
     {
       "slug": "mateus-etzberger",

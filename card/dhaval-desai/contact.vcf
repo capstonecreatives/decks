@@ -1,10 +1,7 @@
 BEGIN:VCARD
 VERSION:3.0
-N:Desai - Capstone;Dhaval;;;
-FN:Dhaval Desai - Capstone
-ORG:Capstone Property
+N:Desai;Dhaval;;;
+FN:Dhaval Desai
 TITLE:Operations Manager
 TEL;TYPE=CELL,VOICE:+97430116834
-TEL;TYPE=WORK,VOICE:+97444448474
-URL:https://www.capstoneproperty.com
 END:VCARD
