@@ -189,7 +189,7 @@ def page(a, c, url, qr_svg):
 <meta property="og:title" content="{E(a["name"])}">
 <meta property="og:description" content="{E(a.get("title",""))} · {E(c["name"])}">
 <meta property="og:url" content="{E(url)}">
-{f'<meta property="og:image" content="{E(url + a["photo"])}">' if a.get("photo") else ""}
+{f'<meta property="og:image" content="{E(DATA["base_url"] + a["slug"] + "/" + a["photo"])}">' if a.get("photo") else ""}
 <link rel="icon" href="../../favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
