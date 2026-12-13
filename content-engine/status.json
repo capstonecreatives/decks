@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-13",
  "min_rank": 90,
  "posts": [
   {
@@ -152,15 +152,51 @@
    "title_en": "Capstone Property at Cityscape Qatar 2026: Highlights",
    "title_ar": "كابستون للعقارات في سيتي سكيب قطر 2026: أبرز المحطات",
    "keyword": "",
-   "status": "missed"
+   "status": "ready",
+   "updated": "2026-12-13",
+   "contentful": "not_pushed",
+   "hero": "img/2026-11-24.jpg",
+   "seo": {
+    "en": 100,
+    "ar": 100
+   },
+   "rank": {
+    "en": 98,
+    "ar": 98
+   },
+   "author": "Maya M.",
+   "open_items": [
+    "Qatar Airways Privilege Club partnership terms (1 Avios per QAR 4 on eligible purchases and rent through Capstone, card linked to the Privilege Club account) and Anthony's quote come from the press release draft on OneDrive (AVIOS/Capstone_QAPC_PRL.docx, dated 27 Oct 2026). I could not find them online (no Avios page on capstoneproperty.com). Confirm they are final and public before publishing; add a link to the Avios/partner page if there is one.",
+    "Panel title and day. Capstone's Day 2 photo shows the screen '...for First-time and Small-ticket Investors' (top of title cut off) with Mohammed Makki (Aqarat), Basil Bachos (UDC) and Anthony Awkar; QNA's 28 Oct report lists a session on 'new and small-scale investors'. Confirm the exact title and that it was 28 October.",
+    "Projects listed at the stand (Thirty Five Waterfront, Bliss Tower, Bliss Gardens New Slata, Bliss Villas Huzoom, Dyar Al Haram) are taken from our October preview post and project pages. Remove any that were not on show.",
+    "The 2025 figures (more than QAR 500 million in deals, about 16,000 visitors) come from our own October preview post, quoting the organisers. The 2026 figures (QAR 1bn+, up 100%, about 16,000 visitors) are from Aqarat via QNA, 31 Oct 2026.",
+    "Set the publish and modified dates to the go-live date."
+   ]
   },
   {
    "date": "2026-11-25",
    "category": "Rent",
-   "title_en": "Studio for Rent in Doha: Prices by Area & What’s Included",
+   "title_en": "Studio for Rent in Doha: Prices by Area & What's Included",
    "title_ar": "استوديو للإيجار في الدوحة: الأسعار حسب المنطقة",
    "keyword": "studio for rent in doha",
-   "status": "missed"
+   "status": "ready",
+   "updated": "2026-12-13",
+   "contentful": "not_pushed",
+   "hero": "img/2026-11-25.jpg",
+   "seo": {
+    "en": 100,
+    "ar": 100
+   },
+   "rank": {
+    "en": 98,
+    "ar": 98
+   },
+   "author": "Maya M.",
+   "open_items": [
+    "Capstone studio rents are from the 13 studio listings live on 26 Nov 2026 (The Pearl 8: CAP-10788, 3354, 10683, 8922, 10307, 10032, 9966, 8575; West Bay 3: CAP-3907, 10137, 6375; Abu Hamour CAP-9729; Umm Ghuwailina CAP-9444). Re-check prices and availability on the go-live date.",
+    "Umm Ghuwailina studio (CAP-9444): bills are not stated in the listing, so the table says 'Ask the advisor'. Fill in if known.",
+    "Set the publish and modified dates to the go-live date."
+   ]
   },
   {
    "date": "2026-11-26",
