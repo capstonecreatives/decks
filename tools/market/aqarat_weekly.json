@@ -487,5 +487,43 @@
   ],
   "change_week_pct": 21.0,
   "change_year_pct": -30.2
+ },
+ {
+  "week": 50,
+  "from": "2026-12-06",
+  "to": "2026-12-12",
+  "sales_qar": 449900000,
+  "transactions": 91,
+  "change_week_pct": -20.3,
+  "change_year_pct": -82.9,
+  "breakdown": [
+   [
+    "Villas",
+    182800000
+   ],
+   [
+    "Vacant land",
+    160400000
+   ],
+   [
+    "Apartments",
+    18000000
+   ]
+  ],
+  "top_municipality": [
+   "Al Rayyan",
+   208600000
+  ],
+  "mortgages": {
+   "count": 20,
+   "value_qar": 213100000
+  },
+  "rentals": {
+   "contracts": 381,
+   "value_qar": 3150000
+  },
+  "sources": [
+   "https://qna.org.qa/en/News-Area/News/2026-12/13/aqarat-reports-surge-in-property-sales-value-over-past-week"
+  ]
  }
 ]
