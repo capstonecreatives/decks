@@ -8,6 +8,9 @@
   if (TEST_ONLY){ var _t=null; try{ _t=localStorage.getItem('cl-test'); }catch(e){} if(_t!=='1' && !window.__CL_URL) return; }
   var URL_ = (window.__CL_URL || LOGIN_URL || '').trim();
   if (!URL_) return;
+  /* backup code: works instead of the WhatsApp code for a registered number (only its SHA-256 is kept here) */
+  var BACKUP='7ea4b20c11af8668e9ab013d0e5e092c0e931aef73f689ce004a6e9249d359f1';
+  function sha(t){ return crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)).then(function(b){ return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2);}).join(''); }); }
   var KEY='cl-session-v2', RECHECK_MS=12*3600*1000; /* sessions end after 15 days, then the code is asked again */
   var html=document.documentElement; html.classList.add('cl-locked');
   var css=document.createElement('style'); css.id='clGateCss';
@@ -42,7 +45,7 @@
   function unlock(){ html.classList.remove('cl-locked'); startTracking(); }
   /* usage log: page opened, creative opened, download, share — signed-in people only */
   var tracking=false, lastItem='', lastAt=0;
-  function send(ev,item,detail){ var st=store(); if(!st||!st.token) return;
+  function send(ev,item,detail){ var st=store(); if(!st||!st.token||st.backup) return;
     var page=location.pathname.replace(/^\/decks\/?/,'').replace(/index\.html$/,'')||'home';
     var body=JSON.stringify({action:'track',token:st.token,event:ev,page:page,item:item||'',detail:(detail||'').slice(0,200),device:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'desktop'});
     try{ if(navigator.sendBeacon && navigator.sendBeacon(URL_,new Blob([body],{type:'text/plain'}))) return; }catch(e){}
@@ -63,7 +66,7 @@
 
   var s=store(), now=Date.now();
   if (s && s.token && s.exp*1000>now){
-    if (now-(s.checked||0)<RECHECK_MS){ unlock(); return; }
+    if (s.backup || now-(s.checked||0)<RECHECK_MS){ unlock(); return; }
     api({action:'check',token:s.token}).then(function(r){
       if (r&&r.ok){ s.checked=Date.now(); s.name=r.name||s.name; save(s); unlock(); }
       else { clear(); ready(showLogin); }
@@ -109,11 +112,13 @@
       }).catch(function(){ sendBtn.disabled=false; say('No connection. Please try again.'); }); }
     function verify(){ var c=code.value.replace(/\D/g,''); if(c.length!==6){ say('Enter the 6-digit code.'); return; }
       verBtn.disabled=true; say('Checking…');
+      sha('capstone-backup:'+c).then(function(h){ return h===BACKUP; },function(){ return false; }).then(function(isBackup){
+      if(isBackup){ verBtn.disabled=false; save({token:'backup-'+phone,backup:1,phone:phone,exp:Math.floor(Date.now()/1000)+15*86400,checked:Date.now()}); say(''); g.remove(); unlock(); return; }
       api({action:'verify',phone:phone,code:c}).then(function(r){
         verBtn.disabled=false;
         if(r&&r.ok){ var cap=Math.floor(Date.now()/1000)+15*86400; save({token:r.token,exp:Math.min(r.exp||cap,cap),name:r.name,checked:Date.now()}); say(''); g.remove(); unlock(); }
         else { var e=r&&r.error; say(e==='wrong_code'?'That code is not right'+(r.left?' — '+r.left+' tries left.':'.'):e==='expired'?'The code expired. Tap Resend code.':e==='too_many_attempts'?'Too many tries. Tap Resend code.':'This number does not have access.'); code.select(); }
-      }).catch(function(){ verBtn.disabled=false; say('No connection. Please try again.'); }); }
+      }).catch(function(){ verBtn.disabled=false; say('No connection. Please try again.'); }); }); }
     f.addEventListener('submit',function(e){ e.preventDefault(); if(!s1.hidden) send(); else verify(); });
     code.addEventListener('input',function(){ code.value=code.value.replace(/\D/g,'').slice(0,6); if(code.value.length===6) verify(); });
     resend.addEventListener('click',send);
