@@ -1,0 +1,9 @@
+# director project
+.env
+*.env
+cache/
+logs/*.log
+.DS_Store
+__pycache__/
+# third-party reference PDFs (downloaded, not ours to redistribute)
+edit/ref/qnd/*.pdf
