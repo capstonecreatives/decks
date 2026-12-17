@@ -85,7 +85,7 @@
  },
  "todo": [],
  "next": null,
- "updated": "2026-12-17T17:50:57+00:00",
+ "updated": "2026-12-17T18:13:13+00:00",
  "feedback": [
   {
    "id": "F01",
@@ -96,6 +96,18 @@
    "lessons": [],
    "one_off": "Client confirmed QND committee permission and wants the official QND 2026 template (logo, slogan artwork, cream + gold border) for this greeting; specific to this client/occasion",
    "done_at": "2026-12-17T17:50:57+00:00"
+  },
+  {
+   "id": "F02",
+   "at": "2026-12-17T18:04:33+00:00",
+   "said": "Why its basic",
+   "on": "preview/v04",
+   "status": "done",
+   "lessons": [
+    "L0001"
+   ],
+   "one_off": null,
+   "done_at": "2026-12-17T18:13:13+00:00"
   }
  ]
 }
