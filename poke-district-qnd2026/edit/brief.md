@@ -35,7 +35,7 @@ Direction: A — The Serration (flag 9-point edge -> Poke pattern band -> logo f
 Style wishes: A/B. (A) Qatar canvas with a Poke accent · (B) Poke canvas with a Qatar accent
 Must: both languages, Poke District logo end card, Qatar maroon present, tasteful (national occasion)
 Never: QND logo or slogan artwork, emojis, stock clip-art fireworks, cheap synth SFX, logo misuse
-Sound: no voice-over. Short music bed, or silent with a few soft real foley/sounds (decide at design gate)
+Sound: none. Deliver silent; client adds music in Instagram (no voice-over, no SFX)
 Storyboard: html · Variants: 2 directions, 2 designs
 Voice: none
 Approvals: brief · concept · script (greeting text) · design · storyboard · animatic · preview · final

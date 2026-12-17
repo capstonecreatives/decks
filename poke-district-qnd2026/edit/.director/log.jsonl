@@ -5,3 +5,4 @@
 {"ts": "2026-12-17T17:31:15+00:00", "action": "approve", "msg": "brief: Client answered: 'I just need premium motion graphics' (no photos, no reference)", "gate": "brief", "files": ["edit/brief.md"], "sha256": "80ff3de1310213aef4d0af2761414c3bf2a7a07814e6612000a8dfa1eb958dc0"}
 {"ts": "2026-12-17T17:32:49+00:00", "action": "approve", "msg": "concept: Client picked A — The Serration", "gate": "concept", "files": ["edit/concepts.json"], "sha256": "8452b6a7c3e002442043119fad9f4261b6a2a3ff05ef143d0d04e35f1b097be2"}
 {"ts": "2026-12-17T17:33:34+00:00", "action": "approve", "msg": "script: AR: كل عام وقطر بخير · EN: Happy Qatar National Day · no sign-off", "gate": "script", "files": ["edit/script.md"], "sha256": "b1e53154004b0c10286a54aa37f6aaa6ad5bd3dba559b771776ea24394c02655"}
+{"ts": "2026-12-17T17:43:12+00:00", "action": "note", "msg": "Sound: deliver silent, client adds music in Instagram", "reason": "client choice at design gate"}
