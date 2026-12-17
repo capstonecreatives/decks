@@ -1,0 +1,10 @@
+{
+  "_doc": "Platform UI overlays on a 1080x1920 frame, in px from each edge. Readable text/graphics stay inside; video may run underneath. 'reels' comes from a measured negative case in the director library (top>=270, bottom<=1530, right<=930); tiktok/shorts are conservative estimates from public UI layouts and must be treated as estimated. Scale linearly for other resolutions.",
+  "reference_size": [1080, 1920],
+  "platforms": {
+    "reels":  {"top": 270, "bottom": 390, "left": 60, "right": 150, "status": "measured"},
+    "tiktok": {"top": 240, "bottom": 420, "left": 60, "right": 160, "status": "estimated"},
+    "shorts": {"top": 230, "bottom": 380, "left": 60, "right": 140, "status": "estimated"},
+    "none":   {"top": 0, "bottom": 0, "left": 0, "right": 0, "status": "no overlay"}
+  }
+}

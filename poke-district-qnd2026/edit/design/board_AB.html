@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Poke District · QND 2026 · Design A / B</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body{margin:0;font:15px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:#16181c;color:#e9e6e1}
+  header{padding:28px 32px 8px} h1{margin:0;font-size:22px} header p{margin:6px 0 0;color:#a9a49c;max-width:900px}
+  .ctl{padding:10px 32px 4px;display:flex;gap:10px;align-items:center}
+  button{background:#2a2e35;color:#fff;border:1px solid #3a3f48;border-radius:8px;padding:7px 14px;cursor:pointer}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;padding:16px 32px 40px}
+  .col h2{margin:0 0 4px;font-size:18px} .col .sub{color:#a9a49c;margin:0 0 12px}
+  video{width:100%;max-width:420px;border-radius:14px;display:block;background:#000}
+  .stills{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .stills figure{margin:0} .stills img{width:100%;border-radius:8px;display:block}
+  figcaption{font-size:12.5px;color:#bdb8b0;margin-top:5px}
+  .sw{display:flex;gap:6px;margin:10px 0} .sw span{width:26px;height:26px;border-radius:6px;border:1px solid #0003}
+  ul{margin:8px 0 0 18px;padding:0;color:#cfcac2}
+</style></head><body>
+<header>
+  <h1>Design A / B: same film (Direction A, “The Serration”), two looks</h1>
+  <p>Both play on one clock. The opening (the Qatar flag edge drawn by a gold-tipped point, then distilled into one zigzag line) is the same in both. From the moment the canvas opens, the looks split.</p>
+</header>
+<div class="ctl"><button id="pp">▶ Play both</button><button id="rs">⟲ Restart</button><button id="sl">0.5×</button></div>
+<div class="cols">
+  <section class="col">
+    <h2>A · Qatar canvas, Poke accent</h2>
+    <p class="sub">Cream #F2EEEA canvas, maroon calligraphy (Aref Ruqaa), Poke pattern tiles in petrol + maroon, a thin gold thread on the left edge, Poke logo in its petrol box.</p>
+    <div class="sw"><span style="background:#F2EEEA"></span><span style="background:#8E1537"></span><span style="background:#006597"></span><span style="background:#BC9653"></span><span style="background:#86704D"></span></div>
+    <video id="vA" src="lookA.mp4" poster="lookA_10.0.jpg" muted playsinline preload="auto"></video>
+    <div class="stills">
+      <figure><img src="lookA_1.0.jpg"><figcaption>1.0 s: a gold-tipped point races down, drawing the flag’s 9-point edge.</figcaption></figure>
+      <figure><img src="lookA_2.5.jpg"><figcaption>2.5 s: the white field distils into one zigzag line that swings flat; then a cream canvas opens.</figcaption></figure>
+      <figure><img src="lookA_4.6.jpg"><figcaption>4.6 s: each point becomes a Poke pattern tile; the Arabic greeting rises word by word.</figcaption></figure>
+      <figure><img src="lookA_10.0.jpg"><figcaption>10 s: the pattern has wrapped into a frame round the logo; slow drift + gold glint.</figcaption></figure>
+    </div>
+    <ul><li>Feels: ceremonial, elegant, closest to the official QND look &amp; feel.</li><li>Poke shows through the logo and the petrol tiles.</li></ul>
+  </section>
+  <section class="col">
+    <h2>B · Poke canvas, Qatar accent</h2>
+    <p class="sub">Deep petrol #006597 canvas, white Arabic (IBM Plex Sans Arabic Bold), tiles in white / aqua / salmon, gold rules, white-on-petrol logo.</p>
+    <div class="sw"><span style="background:#006597"></span><span style="background:#78CCD0"></span><span style="background:#F7AA9E"></span><span style="background:#FFFFFF"></span><span style="background:#BC9653"></span><span style="background:#8E1537"></span></div>
+    <video id="vB" src="lookB.mp4" poster="lookB_10.0.jpg" muted playsinline preload="auto"></video>
+    <div class="stills">
+      <figure><img src="lookB_1.0.jpg"><figcaption>1.0 s: identical opening on the maroon flag.</figcaption></figure>
+      <figure><img src="lookB_2.5.jpg"><figcaption>2.5 s: same zigzag line; a moment later the canvas opens in Poke petrol instead of cream.</figcaption></figure>
+      <figure><img src="lookB_4.6.jpg"><figcaption>4.6 s: bright aqua/salmon tiles, modern sans Arabic.</figcaption></figure>
+      <figure><img src="lookB_10.0.jpg"><figcaption>10 s: end card, white logo on petrol inside the tile frame.</figcaption></figure>
+    </div>
+    <ul><li>Feels: fresh, modern, unmistakably Poke District; Qatar lives in the opening and the maroon/gold.</li><li>Stands out more in a feed full of maroon national-day posts.</li></ul>
+  </section>
+</div>
+<script>
+  const a=document.getElementById('vA'), b=document.getElementById('vB'), pp=document.getElementById('pp');
+  let rate=1;
+  pp.onclick=()=>{ if(a.paused){ b.currentTime=a.currentTime; a.play(); b.play(); pp.textContent='❚❚ Pause'; } else { a.pause(); b.pause(); pp.textContent='▶ Play both'; } };
+  document.getElementById('rs').onclick=()=>{ a.currentTime=0; b.currentTime=0; };
+  document.getElementById('sl').onclick=(e)=>{ rate = rate===1?0.5:1; a.playbackRate=b.playbackRate=rate; e.target.textContent = rate===1?'0.5×':'1×'; };
+  a.onended=()=>{ pp.textContent='▶ Play both'; };
+</script>
+</body></html>

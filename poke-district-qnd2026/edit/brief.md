@@ -31,6 +31,7 @@ National Day rules (QND 2026 Brand Guidebook, qatar.qa):
 Reference: none supplied (client wants premium motion graphics, no reference given). Design DNA comes from the two brand guides: QND look & feel (p.24–30) and Poke District
   advertising layouts (p.24–25). No shipped director template fits a festive greeting card; flagged for the concept gate.
 Material: Poke District logo (vector, from guide) only. Pure motion graphics: no photos, no footage (client: "I just need premium motion graphics")
+Direction: A — The Serration (flag 9-point edge -> Poke pattern band -> logo frame)
 Style wishes: A/B. (A) Qatar canvas with a Poke accent · (B) Poke canvas with a Qatar accent
 Must: both languages, Poke District logo end card, Qatar maroon present, tasteful (national occasion)
 Never: QND logo or slogan artwork, emojis, stock clip-art fireworks, cheap synth SFX, logo misuse

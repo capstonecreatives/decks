@@ -23,12 +23,40 @@
    ]
   },
   "concept": {
-   "status": "pending",
-   "history": []
+   "at": "2026-12-17T17:32:49+00:00",
+   "note": "Client picked A — The Serration",
+   "status": "approved",
+   "by": "root",
+   "file": "edit/concepts.json",
+   "sha256": "8452b6a7c3e002442043119fad9f4261b6a2a3ff05ef143d0d04e35f1b097be2",
+   "history": [
+    {
+     "at": "2026-12-17T17:32:49+00:00",
+     "note": "Client picked A — The Serration",
+     "status": "approved",
+     "by": "root",
+     "file": "edit/concepts.json",
+     "sha256": "8452b6a7c3e002442043119fad9f4261b6a2a3ff05ef143d0d04e35f1b097be2"
+    }
+   ]
   },
   "script": {
-   "status": "pending",
-   "history": []
+   "at": "2026-12-17T17:33:34+00:00",
+   "note": "AR: كل عام وقطر بخير · EN: Happy Qatar National Day · no sign-off",
+   "status": "approved",
+   "by": "root",
+   "file": "edit/script.md",
+   "sha256": "b1e53154004b0c10286a54aa37f6aaa6ad5bd3dba559b771776ea24394c02655",
+   "history": [
+    {
+     "at": "2026-12-17T17:33:34+00:00",
+     "note": "AR: كل عام وقطر بخير · EN: Happy Qatar National Day · no sign-off",
+     "status": "approved",
+     "by": "root",
+     "file": "edit/script.md",
+     "sha256": "b1e53154004b0c10286a54aa37f6aaa6ad5bd3dba559b771776ea24394c02655"
+    }
+   ]
   },
   "design": {
    "status": "pending",
@@ -57,5 +85,5 @@
  },
  "todo": [],
  "next": null,
- "updated": "2026-12-17T17:31:15+00:00"
+ "updated": "2026-12-17T17:33:34+00:00"
 }
