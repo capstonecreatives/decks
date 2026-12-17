@@ -1,5 +1,6 @@
 # On-screen text (no voice-over)
-AR headline: كل عام وقطر بخير
-EN line: Happy Qatar National Day
-Date: 18 December · 18 ديسمبر
-Sign-off: none (logo + greeting + date only)
+AR: official QND 2026 slogan artwork «أنتم ذخر الوطن» + signature (unaltered, from the guide)
+EN line: HAPPY QATAR NATIONAL DAY
+Date: inside the official QND logo (18 ديسمبر)
+End card: Poke District logo
+Sign-off: none

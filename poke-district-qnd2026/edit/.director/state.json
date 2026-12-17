@@ -85,5 +85,17 @@
  },
  "todo": [],
  "next": null,
- "updated": "2026-12-17T17:33:34+00:00"
+ "updated": "2026-12-17T17:50:57+00:00",
+ "feedback": [
+  {
+   "id": "F01",
+   "at": "2026-12-17T17:46:03+00:00",
+   "said": "We shud follow the actual logo of qnd and message font",
+   "on": null,
+   "status": "done",
+   "lessons": [],
+   "one_off": "Client confirmed QND committee permission and wants the official QND 2026 template (logo, slogan artwork, cream + gold border) for this greeting; specific to this client/occasion",
+   "done_at": "2026-12-17T17:50:57+00:00"
+  }
+ ]
 }
