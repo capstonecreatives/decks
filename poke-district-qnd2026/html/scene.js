@@ -3,7 +3,7 @@
  * border lands; QND logo + official slogan are revealed; then a Poke District pattern band is stitched out of the gold
  * embroidery across the card and the Poke District logo rises out of it.
  * Material: linen-paper texture, warm moving light, vignette, soft letterpress shadows, embossed border with light
- * sweeps, drifting gold dust in depth, slow camera push (content only: parallax against the paper and border).
+ * one closing light pass, one slow camera push (content only: parallax against the paper and border).
  * Official artwork (QND logo, slogan, Poke logo) is used unaltered: only revealed, moved, scaled as a whole, shadowed.
  * Logical canvas 1080 x 1920. Every frame is a pure function of t.
  */
@@ -74,7 +74,7 @@
   function paper(ctx, t, env) {
     ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H);
     ctx.drawImage(paperTexture(env), 0, 0, W, H);
-    const lx = 860 + 70 * Math.sin(t * 0.32), ly = (300 + 90 * Math.sin(t * 0.21 + 1)) * H / 1920;
+    const lx = 860, ly = 300 * H / 1920;                 // fixed key light: nothing swims
     let g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 1050);
     g.addColorStop(0, 'rgba(255,252,243,0.62)'); g.addColorStop(0.55, 'rgba(255,250,240,0.18)'); g.addColorStop(1, 'rgba(255,250,240,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -103,7 +103,7 @@
   // ---------- hero: the flag's serrated edge sweeps off, leaving the cream card ----------
   function flagEdge(t) { return C.lerp(FLAG.e0, FLAG.e1, C.EXIT(C.prog(t, FLAG.t0, FLAG.dur))); }
   function flagPath(ctx, E, t) {
-    const th = H / 9, wob = (y) => 6 * Math.sin(y / 240 - t * 2.4);
+    const th = H / 9, wob = (y) => 3 * Math.sin(y / 300 - t * 1.6);
     ctx.beginPath(); ctx.moveTo(W + 400, -10); ctx.lineTo(E + wob(0), -10);
     for (let i = 0; i < 9; i++) {
       const y0 = i * th, ym = y0 + th / 2, y1 = y0 + th;
@@ -119,16 +119,16 @@
     }
     const z = 1 + 0.06 * (1 - C.easeOutCubic(C.prog(t, 0, 1.4)));          // slight settle-out zoom on the flag cloth
     ctx.save(); ctx.translate(540, H / 2); ctx.scale(z, z); ctx.translate(-540, -H / 2);
-    const N = 7, sh = 0.5 / 30;                                   // motion blur: trailing edge over a half-frame shutter
+    const N = 12, sh = 0.5 / 30;                                   // motion blur: trailing edge over a half-frame shutter
     for (let k = N; k >= 1; k--) {
       const Ek = flagEdge(t - sh * k / N); if (Math.abs(Ek - E) < 0.5) continue;
-      ctx.save(); ctx.globalAlpha = 0.16; flagPath(ctx, Ek, t); ctx.fillStyle = MAROON; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.globalAlpha = 0.09; flagPath(ctx, Ek, t); ctx.fillStyle = MAROON; ctx.fill(); ctx.restore();
     }
     ctx.save(); shadow(ctx, env, 0.38, 46, 0); ctx.shadowOffsetX = -14 * env.scale;
     flagPath(ctx, E, t); ctx.fillStyle = MAROON; ctx.fill(); noShadow(ctx);
     ctx.clip();                                                   // cloth folds travelling with the wind
     const g = ctx.createLinearGradient(E, 0, W + 200, 0);
-    for (let i = 0; i <= 16; i++) { const v = Math.sin(i * 1.35 - t * 3.4) * 0.5 + Math.sin(i * 0.6 + t * 1.3) * 0.5;
+    for (let i = 0; i <= 16; i++) { const v = Math.sin(i * 1.1 - t * 1.6) * 0.7 + Math.sin(i * 0.5 + t * 0.7) * 0.3;
       g.addColorStop(i / 16, v > 0 ? `rgba(255,220,225,${0.10 * v})` : `rgba(30,0,8,${-0.22 * v})`); }
     ctx.fillStyle = g; ctx.fillRect(E - 10, -10, W + 600, H + 20);
     ctx.restore();
@@ -144,7 +144,7 @@
     g.addColorStop(0, 'rgba(70,48,24,0.26)'); g.addColorStop(1, 'rgba(70,48,24,0)');
     ctx.fillStyle = g; ctx.fillRect(bw - 6, 0, 52, H);
     ctx.drawImage(img.band, 0, 0, bw, H);
-    for (const [t0, d, amp] of [[1.55, 1.7, 0.7], [7.3, 1.8, 0.5], [11.7, 1.8, 0.75]]) {   // light sweeps down the embroidery
+    for (const [t0, d, amp] of [[11.7, 1.8, 0.6]]) {   // light sweeps down the embroidery
       const sp = C.prog(t, t0, d); if (sp <= 0 || sp >= 1) continue;
       const y = C.lerp(-320, H + 320, C.easeInOutSine(sp)), a = Math.sin(Math.PI * sp) * amp;
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, bw - 4, H); ctx.clip();
@@ -168,11 +168,11 @@
     const s = env.scale, im = img.logo, h = LOGO_H, w = h * im.width / im.height;
     const [c, x] = canvas(env, 'logoMask', w * s, h * s);
     x.drawImage(im, 0, 0, w * s, h * s);
-    const feather = 140 * s, edge = C.lerp(h * s, -feather, C.INOUT(p));
+    const feather = 56 * s, edge = C.lerp(h * s, -feather, C.INOUT(p));
     const g = x.createLinearGradient(0, edge, 0, edge + feather);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
     x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
-    const dy = (1 - C.SETTLE_SOFT(C.prog(t, t0, T.logoDur - 0.1))) * 46;
+    const dy = (1 - C.SETTLE_SOFT(C.prog(t, t0, T.logoDur - 0.1))) * 22;
     ctx.save(); shadow(ctx, env, 0.2, 18, 8);
     ctx.translate(CX - w / 2, LOGO_TOP + dy); ctx.scale(1 / s, 1 / s); ctx.drawImage(c, 0, 0); ctx.restore();
   }
@@ -180,13 +180,13 @@
   function slogan(ctx, t, env) {
     const s = env.scale, w = SLOGAN_W, k = w / img.sloganFull.width, t0 = T.slogan;
     const h = img.slogan.height * k, fullH = img.sloganFull.height * k;
-    const drift = -Math.max(0, t - t0) * 1.5;
+    const drift = 0;
     const p = C.prog(t, t0, T.sloganDur);
     if (p > 0) {
       const mw = img.slogan.width * k;
       const [c, x] = canvas(env, 'sloganMask', mw * s, h * s);
       x.drawImage(img.slogan, 0, 0, mw * s, h * s);
-      const feather = 170 * s, edge = C.lerp(mw * s, -feather, C.easeInOutSine(p));
+      const feather = 80 * s, edge = C.lerp(mw * s, -feather, C.INOUT(p));
       const g = x.createLinearGradient(edge, 0, edge + feather, 0);
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
       x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
@@ -197,7 +197,7 @@
     if (a > 0.001) {
       const sw = img.signature.width * k, sh = img.signature.height * k;
       const sx = CX - w / 2 + sigOffsetX * k, sy = SLOGAN_TOP + fullH - sh;
-      const dy = (1 - C.SETTLE_SOFT(q)) * 22 + drift, blur = (1 - C.easeOutCubic(C.prog(t, ts, 0.5))) * 8;
+      const dy = (1 - C.easeOutCubic(q)) * 12, blur = 0;
       ctx.save(); ctx.globalAlpha = a; if (blur > 0.3) ctx.filter = `blur(${blur.toFixed(2)}px)`;
       ctx.drawImage(img.signature, sx, sy + dy, sw, sh); ctx.restore();
     }
@@ -211,7 +211,7 @@
     let x = CX - tot / 2;
     words.forEach((w, i) => {
       const t0 = T.en + i * 0.09, p = C.prog(t, t0, 0.75), a = C.easeOutCubic(C.prog(t, t0, 0.4));
-      const dy = (1 - C.SETTLE_SOFT(p)) * 34, blur = (1 - C.easeOutCubic(C.prog(t, t0, 0.45))) * 9;
+      const dy = (1 - C.easeOutCubic(p)) * 14, blur = 0;
       if (a > 0.001) { ctx.save(); ctx.globalAlpha = a; if (blur > 0.3) ctx.filter = `blur(${blur.toFixed(2)}px)`;
         shadow(ctx, env, 0.14, 6, 3); ctx.fillStyle = GOLDBROWN; ctx.fillText(w, x, EN_Y + dy); ctx.restore(); }
       x += ws[i] + sp;
@@ -255,7 +255,7 @@
     ctx.restore();
     const ps = C.prog(t, BAND.t0 + 0.2, T.needleDur); if (ps <= 0) return;
     const nx = C.lerp(bx - 60, W + 120, C.easeInOutSine(ps));   // the needle's position
-    const gp = goldPattern(env), off = -((t - BAND.t0) * 9);     // pattern creeps slowly, like fabric pulled through
+    const gp = goldPattern(env), off = 0;     // pattern creeps slowly, like fabric pulled through
     const bwid = W + 60 - bx;
     const [c, x] = canvas(env, 'bandMask', bwid * s, gp.ph * s);
     x.drawImage(gp.c, (off - 120) * s, 0);
@@ -286,8 +286,8 @@
     if (a <= 0.001) return;
     const lift = C.SETTLE_SOFT(p), sc = C.lerp(0.93, 1, lift);
     const w = POKE.w * sc, h = w * img.poke.height / img.poke.width;
-    const dy = (1 - lift) * 60 - Math.max(0, t - POKE.t0) * 1.2;
-    const blur = (1 - C.easeOutCubic(C.prog(t, POKE.t0, 0.5))) * 14;
+    const dy = (1 - lift) * 28;
+    const blur = 0;
     ctx.save(); ctx.globalAlpha = a; if (blur > 0.3) ctx.filter = `blur(${blur.toFixed(2)}px)`;
     const s = env.scale; ctx.shadowColor = `rgba(0,40,62,${0.32 * lift})`; ctx.shadowBlur = (8 + 26 * lift) * s; ctx.shadowOffsetY = (3 + 13 * lift) * s;
     ctx.drawImage(img.poke, CX - w / 2, POKE.cy - h / 2 + dy, w, h); ctx.restore();
@@ -307,8 +307,10 @@
     draw(ctx, t, env) {
       const s = env.scale;
       ctx.setTransform(s, 0, 0, s, 0, 0);
-      paper(ctx, t, env);
-      const cam = 1 + 0.025 * C.easeInOutSine(C.prog(t, 0, T.total)) + 0.02 * C.easeInOutSine(C.prog(t, T.band - 0.1, T.total - T.band + 0.1));
+      const cam = 1 + 0.03 * C.easeInOutSine(C.prog(t, 0, T.total));
+      ctx.save(); ctx.translate(CX, H / 2); ctx.scale(cam, cam); ctx.translate(-CX, -H / 2);
+      paper(ctx, t, env);                                          // the card is one object: paper moves with its print
+      ctx.restore();
       const e = C.INOUT(C.prog(t, END.t0, END.dur)), k = C.lerp(1, END.k, e);
       ctx.save();
       ctx.translate(CX, H / 2); ctx.scale(cam, cam); ctx.translate(-CX, -H / 2);
@@ -317,7 +319,6 @@
       ctx.restore();
       pokeBand(ctx, t, env);
       pokeLogo(ctx, t, env);
-      dust(ctx, t);
       ctx.restore();
       ctx.setTransform(s, 0, 0, s, 0, 0);
       flag(ctx, t, env);
