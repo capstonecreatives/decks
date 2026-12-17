@@ -7,3 +7,5 @@ logs/*.log
 __pycache__/
 # third-party reference PDFs (downloaded, not ours to redistribute)
 edit/ref/qnd/*.pdf
+html/out/
+html/node_modules/
