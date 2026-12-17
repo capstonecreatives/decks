@@ -28,10 +28,9 @@ National Day rules (QND 2026 Brand Guidebook, qatar.qa):
     official QND committee permission for promotional videos and online commercials, and forbids the logo on food items
   - Qatar flag: shown correctly per flag law (maroon with 9-point white serrated band), never distorted
 
-Reference: none supplied. Design DNA comes from the two brand guides: QND look & feel (p.24–30) and Poke District
+Reference: none supplied (client wants premium motion graphics, no reference given). Design DNA comes from the two brand guides: QND look & feel (p.24–30) and Poke District
   advertising layouts (p.24–25). No shipped director template fits a festive greeting card; flagged for the concept gate.
-Material: Poke District logo (vector, from guide) · bowl photos from the guide (low-res ~1000 px, usable small/blurred only)
-  → ask the client for one high-res hero bowl photo if they want food on screen
+Material: Poke District logo (vector, from guide) only. Pure motion graphics: no photos, no footage (client: "I just need premium motion graphics")
 Style wishes: A/B. (A) Qatar canvas with a Poke accent · (B) Poke canvas with a Qatar accent
 Must: both languages, Poke District logo end card, Qatar maroon present, tasteful (national occasion)
 Never: QND logo or slogan artwork, emojis, stock clip-art fireworks, cheap synth SFX, logo misuse
