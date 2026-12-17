@@ -44,7 +44,7 @@
   }
 
   async function init() {
-    const project = await getJSON('project.json');
+    const project = await getJSON(params.get('project') || 'project.json');
     const beatsRaw = project.beats ? await getJSON(project.beats) : { beats: [] };
     const transition = project.transition ? await getJSON(project.transition) : null;
     await loadFonts(project.fonts);

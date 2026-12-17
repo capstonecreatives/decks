@@ -1,4 +1,4 @@
-/* Poke District · Qatar National Day 2026 — v04 "premium" pass on the official QND look.
+/* Poke District · Qatar National Day 2026 — v06: 15 s, 9:16 Reel + 4:5 feed (layout picked from project height).
  * Story: the Qatar flag's 9-point serrated edge sweeps off and leaves the cream QND card behind; the gold embroidered
  * border lands; QND logo + official slogan are revealed; then a Poke District pattern band is stitched out of the gold
  * embroidery across the card and the Poke District logo rises out of it.
@@ -9,24 +9,35 @@
  */
 (function () {
   const C = Curves;
-  const W = 1080, H = 1920;
+  const W = 1080;
+  let H = 1920, L = null;
+  // two layouts, same story: 9:16 Reel and 4:5 feed post
+  const LAYOUTS = {
+    916: { CX: 575, LOGO_H: 470, LOGO_TOP: 330, SLOGAN_W: 600, SLOGAN_TOP: 880, EN_Y: 1250, EN_PX: 34,
+           END: { k: 0.8, ay: 300 }, BAND: { cy: 1300, h: 116 }, POKE: { w: 262, cy: 1300 } },
+    45:  { CX: 585, LOGO_H: 370, LOGO_TOP: 150, SLOGAN_W: 520, SLOGAN_TOP: 585, EN_Y: 900, EN_PX: 31,
+           END: { k: 0.74, ay: 110 }, BAND: { cy: 950, h: 104 }, POKE: { w: 226, cy: 950 } },
+  };
+  // 15 s timeline (seconds)
+  const T = { flag: 0.25, flagDur: 1.1, border: 0.7, logo: 1.4, logoDur: 2.0, slogan: 3.3, sloganDur: 2.0, sig: 5.1,
+              en: 5.8, rule: 6.25, end: 8.6, endDur: 1.6, band: 9.4, needleDur: 1.6, poke: 11.0, bandSheen: 12.2, total: 15 };
   const CREAM = '#F4F0EC';
   const MAROON = '#8E1537';
   const GOLDBROWN = '#86704D';
-  const CX = 575;
+  let CX = 575;
 
   const img = {};
-  const BS = 1920 / 4959;
-  const PIV = { x: 178 * BS, y: (3180 + 205) * BS };
-
-  const TS = 0.85;                                   // QND content starts after the flag sweep
-  const LOGO_H = 470, LOGO_TOP = 330;
-  const SLOGAN_W = 600, SLOGAN_TOP = 880;
-  const EN_Y = 1250;
-  const END = { t0: 7.2, dur: 1.55, k: 0.8, ay: 300 };
-  const BAND = { cy: 1300, h: 116, t0: 7.95 };       // Poke pattern band, stitched out of the border
-  const POKE = { w: 262, cy: 1300, t0: 9.35 };
-  const FLAG = { t0: 0.25, dur: 1.1, e0: 250, e1: 1130, D: 92 };
+  let BS = 1920 / 4959, PIV = null;
+  let LOGO_H, LOGO_TOP, SLOGAN_W, SLOGAN_TOP, EN_Y, END, BAND, POKE, FLAG;
+  function layout(h) {
+    H = h; L = LAYOUTS[h < 1600 ? 45 : 916];
+    CX = L.CX; BS = H / 4959; PIV = { x: 178 * BS, y: (3180 + 205) * BS };
+    LOGO_H = L.LOGO_H; LOGO_TOP = L.LOGO_TOP; SLOGAN_W = L.SLOGAN_W; SLOGAN_TOP = L.SLOGAN_TOP; EN_Y = L.EN_Y;
+    END = { t0: T.end, dur: T.endDur, k: L.END.k, ay: L.END.ay };
+    BAND = { cy: L.BAND.cy, h: L.BAND.h, t0: T.band };
+    POKE = { w: L.POKE.w, cy: L.POKE.cy, t0: T.poke };
+    FLAG = { t0: T.flag, dur: T.flagDur, e0: 250, e1: 1130, D: 92 * H / 1920 };
+  }
   let sigOffsetX = 0;
 
   // ---------- helpers ----------
@@ -63,18 +74,18 @@
   function paper(ctx, t, env) {
     ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H);
     ctx.drawImage(paperTexture(env), 0, 0, W, H);
-    const lx = 860 + 70 * Math.sin(t * 0.32), ly = 300 + 90 * Math.sin(t * 0.21 + 1);
+    const lx = 860 + 70 * Math.sin(t * 0.32), ly = (300 + 90 * Math.sin(t * 0.21 + 1)) * H / 1920;
     let g = ctx.createRadialGradient(lx, ly, 0, lx, ly, 1050);
     g.addColorStop(0, 'rgba(255,252,243,0.62)'); g.addColorStop(0.55, 'rgba(255,250,240,0.18)'); g.addColorStop(1, 'rgba(255,250,240,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    g = ctx.createRadialGradient(600, 900, 520, 600, 900, 1350);
+    g = ctx.createRadialGradient(600, H * 0.47, 520 * H / 1920, 600, H * 0.47, 1350 * H / 1920);
     g.addColorStop(0, 'rgba(110,80,52,0)'); g.addColorStop(1, 'rgba(110,80,52,0.16)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
   // ---------- gold dust drifting in depth ----------
   const DUST = (() => { const r = mulberry(1812); return Array.from({ length: 30 }, () => ({
-    x: 190 + r() * 860, y: r() * H, v: 6 + r() * 16, z: 0.25 + r() * 0.75, ph: r() * 6.28, sw: 8 + r() * 22 })); })();
+    x: 190 + r() * 860, y: r() * 1920, v: 6 + r() * 16, z: 0.25 + r() * 0.75, ph: r() * 6.28, sw: 8 + r() * 22 })); })();
   function dust(ctx, t) {
     const f = C.easeOutCubic(C.prog(t, 1.2, 1.6)); if (f <= 0) return;
     ctx.save();
@@ -107,7 +118,7 @@
       ctx.save(); ctx.fillStyle = `rgba(255,255,255,${wa * 0.9})`; ctx.fillRect(0, 0, Math.min(W, E + FLAG.D + 20), H); ctx.restore();
     }
     const z = 1 + 0.06 * (1 - C.easeOutCubic(C.prog(t, 0, 1.4)));          // slight settle-out zoom on the flag cloth
-    ctx.save(); ctx.translate(540, 960); ctx.scale(z, z); ctx.translate(-540, -960);
+    ctx.save(); ctx.translate(540, H / 2); ctx.scale(z, z); ctx.translate(-540, -H / 2);
     const N = 7, sh = 0.5 / 30;                                   // motion blur: trailing edge over a half-frame shutter
     for (let k = N; k >= 1; k--) {
       const Ek = flagEdge(t - sh * k / N); if (Math.abs(Ek - E) < 0.5) continue;
@@ -126,14 +137,14 @@
 
   // ---------- gold embroidered border ----------
   function border(ctx, t, env) {
-    const dx = -300 * (1 - C.LAND(C.prog(t, 0.7, 1.05)));
+    const dx = -300 * (1 - C.LAND(C.prog(t, T.border, 1.05)));
     const bw = img.band.width * BS;
     ctx.save(); ctx.translate(dx, 0);
     let g = ctx.createLinearGradient(bw - 6, 0, bw + 46, 0);     // the raised border casts onto the paper
     g.addColorStop(0, 'rgba(70,48,24,0.26)'); g.addColorStop(1, 'rgba(70,48,24,0)');
     ctx.fillStyle = g; ctx.fillRect(bw - 6, 0, 52, H);
     ctx.drawImage(img.band, 0, 0, bw, H);
-    for (const [t0, d, amp] of [[1.55, 1.7, 0.7], [10.05, 1.8, 0.75]]) {   // light sweeps down the embroidery
+    for (const [t0, d, amp] of [[1.55, 1.7, 0.7], [7.3, 1.8, 0.5], [11.7, 1.8, 0.75]]) {   // light sweeps down the embroidery
       const sp = C.prog(t, t0, d); if (sp <= 0 || sp >= 1) continue;
       const y = C.lerp(-320, H + 320, C.easeInOutSine(sp)), a = Math.sin(Math.PI * sp) * amp;
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, bw - 4, H); ctx.clip();
@@ -153,7 +164,7 @@
 
   // ---------- QND logo, slogan, English line ----------
   function qndLogo(ctx, t, env) {
-    const t0 = 0.55 + TS, p = C.prog(t, t0, 1.7); if (p <= 0) return;
+    const t0 = T.logo, p = C.prog(t, t0, T.logoDur); if (p <= 0) return;
     const s = env.scale, im = img.logo, h = LOGO_H, w = h * im.width / im.height;
     const [c, x] = canvas(env, 'logoMask', w * s, h * s);
     x.drawImage(im, 0, 0, w * s, h * s);
@@ -161,16 +172,16 @@
     const g = x.createLinearGradient(0, edge, 0, edge + feather);
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
     x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
-    const dy = (1 - C.SETTLE_SOFT(C.prog(t, t0, 1.6))) * 46;
+    const dy = (1 - C.SETTLE_SOFT(C.prog(t, t0, T.logoDur - 0.1))) * 46;
     ctx.save(); shadow(ctx, env, 0.2, 18, 8);
     ctx.translate(CX - w / 2, LOGO_TOP + dy); ctx.scale(1 / s, 1 / s); ctx.drawImage(c, 0, 0); ctx.restore();
   }
 
   function slogan(ctx, t, env) {
-    const s = env.scale, w = SLOGAN_W, k = w / img.sloganFull.width, t0 = 2.25 + TS;
+    const s = env.scale, w = SLOGAN_W, k = w / img.sloganFull.width, t0 = T.slogan;
     const h = img.slogan.height * k, fullH = img.sloganFull.height * k;
     const drift = -Math.max(0, t - t0) * 1.5;
-    const p = C.prog(t, t0, 1.75);
+    const p = C.prog(t, t0, T.sloganDur);
     if (p > 0) {
       const mw = img.slogan.width * k;
       const [c, x] = canvas(env, 'sloganMask', mw * s, h * s);
@@ -182,7 +193,7 @@
       ctx.save(); shadow(ctx, env, 0.2, 14, 6);
       ctx.translate(CX - w / 2, SLOGAN_TOP + drift); ctx.scale(1 / s, 1 / s); ctx.drawImage(c, 0, 0); ctx.restore();
     }
-    const ts = 3.75 + TS, q = C.prog(t, ts, 0.8), a = C.easeOutCubic(C.prog(t, ts, 0.5));
+    const ts = T.sig, q = C.prog(t, ts, 0.8), a = C.easeOutCubic(C.prog(t, ts, 0.5));
     if (a > 0.001) {
       const sw = img.signature.width * k, sh = img.signature.height * k;
       const sx = CX - w / 2 + sigOffsetX * k, sy = SLOGAN_TOP + fullH - sh;
@@ -195,19 +206,19 @@
   function english(ctx, t, env) {
     const words = ['HAPPY', 'QATAR', 'NATIONAL', 'DAY'];
     ctx.save(); ctx.direction = 'ltr'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-    ctx.font = `600 34px "PlexAr"`; if ('letterSpacing' in ctx) ctx.letterSpacing = '5px';
+    ctx.font = `600 ${L.EN_PX}px "PlexAr"`; if ('letterSpacing' in ctx) ctx.letterSpacing = '5px';
     const sp = 16, ws = words.map((w) => ctx.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0) + sp * 3;
     let x = CX - tot / 2;
     words.forEach((w, i) => {
-      const t0 = 4.35 + TS + i * 0.09, p = C.prog(t, t0, 0.75), a = C.easeOutCubic(C.prog(t, t0, 0.4));
+      const t0 = T.en + i * 0.09, p = C.prog(t, t0, 0.75), a = C.easeOutCubic(C.prog(t, t0, 0.4));
       const dy = (1 - C.SETTLE_SOFT(p)) * 34, blur = (1 - C.easeOutCubic(C.prog(t, t0, 0.45))) * 9;
       if (a > 0.001) { ctx.save(); ctx.globalAlpha = a; if (blur > 0.3) ctx.filter = `blur(${blur.toFixed(2)}px)`;
         shadow(ctx, env, 0.14, 6, 3); ctx.fillStyle = GOLDBROWN; ctx.fillText(w, x, EN_Y + dy); ctx.restore(); }
       x += ws[i] + sp;
     });
-    const r = C.easeOutCubic(C.prog(t, 4.75 + TS, 0.9));
+    const r = C.easeOutCubic(C.prog(t, T.rule, 0.9));
     if (r > 0) { ctx.strokeStyle = '#BC9653'; ctx.lineWidth = 2; ctx.beginPath();
-      ctx.moveTo(CX - 60 * r, EN_Y + 34); ctx.lineTo(CX + 60 * r, EN_Y + 34); ctx.stroke(); }
+      ctx.moveTo(CX - 60 * r, EN_Y + L.EN_PX); ctx.lineTo(CX + 60 * r, EN_Y + L.EN_PX); ctx.stroke(); }
     if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
     ctx.restore();
   }
@@ -242,7 +253,7 @@
     ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(188,150,83,0.7)';
     for (const y of [top + 7, bot - 7]) { ctx.beginPath(); ctx.moveTo(bx, y); ctx.lineTo(xr, y); ctx.stroke(); }
     ctx.restore();
-    const ps = C.prog(t, BAND.t0 + 0.2, 1.55); if (ps <= 0) return;
+    const ps = C.prog(t, BAND.t0 + 0.2, T.needleDur); if (ps <= 0) return;
     const nx = C.lerp(bx - 60, W + 120, C.easeInOutSine(ps));   // the needle's position
     const gp = goldPattern(env), off = -((t - BAND.t0) * 9);     // pattern creeps slowly, like fabric pulled through
     const bwid = W + 60 - bx;
@@ -260,7 +271,7 @@
       r.addColorStop(0, `rgba(255,244,210,${0.85 * na})`); r.addColorStop(0.25, `rgba(240,210,140,${0.35 * na})`); r.addColorStop(1, 'rgba(240,210,140,0)');
       ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = r; ctx.fillRect(nx - 90, BAND.cy - 90, 180, 180); ctx.restore();
     }
-    const sp = C.prog(t, 10.5, 1.3);                               // closing light sweep along the band
+    const sp = C.prog(t, T.bandSheen, 1.4);                               // closing light sweep along the band
     if (sp > 0 && sp < 1) {
       const lx = C.lerp(bx - 200, W + 200, C.easeInOutSine(sp)), a = Math.sin(Math.PI * sp) * 0.55;
       ctx.save(); ctx.beginPath(); ctx.rect(bx, top, W + 60 - bx, BAND.h); ctx.clip();
@@ -291,15 +302,16 @@
         load('img/qnd_slogan_maroon.png'), load('img/qnd_slogan_full_maroon.png'), load('img/qnd_slogan_signature_maroon.png'),
         load('img/poke_logo_petrol.png'), load('img/poke_pattern_row.png')]);
       sigOffsetX = env.project.signature_offset_x || 0;
+      layout(env.project.height);
     },
     draw(ctx, t, env) {
       const s = env.scale;
       ctx.setTransform(s, 0, 0, s, 0, 0);
       paper(ctx, t, env);
-      const cam = 1 + 0.025 * C.easeInOutSine(C.prog(t, 0, 12)) + 0.02 * C.easeInOutSine(C.prog(t, 7.9, 4.1));
+      const cam = 1 + 0.025 * C.easeInOutSine(C.prog(t, 0, T.total)) + 0.02 * C.easeInOutSine(C.prog(t, T.band - 0.1, T.total - T.band + 0.1));
       const e = C.INOUT(C.prog(t, END.t0, END.dur)), k = C.lerp(1, END.k, e);
       ctx.save();
-      ctx.translate(CX, 960); ctx.scale(cam, cam); ctx.translate(-CX, -960);
+      ctx.translate(CX, H / 2); ctx.scale(cam, cam); ctx.translate(-CX, -H / 2);
       ctx.save(); ctx.translate(CX, END.ay); ctx.scale(k, k); ctx.translate(-CX, -END.ay);
       qndLogo(ctx, t, env); slogan(ctx, t, env); english(ctx, t, env);
       ctx.restore();

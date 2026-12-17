@@ -3,7 +3,7 @@
  "height": 1920,
  "fps": 30,
  "platform": "reels",
- "duration_s": 12,
+ "duration_s": 15,
  "beats": "beats.json",
  "fonts": [
   {

@@ -204,7 +204,7 @@ async function main() {
   let ff = null, tmpOut = null;
   const t0wall = Date.now();
   try {
-    const url = `http://127.0.0.1:${port}/${path.relative(ROOT, pageFile).split(path.sep).join('/')}?scale=${o.scale}${o.safe ? '&safe=1' : ''}${process.env.LOOK ? '&look=' + process.env.LOOK : ''}`;
+    const url = `http://127.0.0.1:${port}/${path.relative(ROOT, pageFile).split(path.sep).join('/')}?scale=${o.scale}${o.safe ? '&safe=1' : ''}${process.env.LOOK ? '&look=' + process.env.LOOK : ''}${process.env.PROJECT ? '&project=' + process.env.PROJECT : ''}`;
     await b.goto(url);
     const info = await b.evaluate(async () => {
       if (!window.__director) return { error: 'page does not expose window.__director' };
