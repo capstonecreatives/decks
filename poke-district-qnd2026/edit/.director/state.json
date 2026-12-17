@@ -1,0 +1,47 @@
+{
+ "schema": "director.project/1",
+ "name": "Poke District QND 2026 greeting",
+ "kind": "motion",
+ "created": "2026-12-17T17:25:20+00:00",
+ "gates": {
+  "brief": {
+   "status": "pending",
+   "history": []
+  },
+  "concept": {
+   "status": "pending",
+   "history": []
+  },
+  "script": {
+   "status": "pending",
+   "history": []
+  },
+  "design": {
+   "status": "pending",
+   "history": []
+  },
+  "storyboard": {
+   "status": "pending",
+   "history": []
+  },
+  "animatic": {
+   "status": "pending",
+   "history": []
+  },
+  "rough": {
+   "status": "pending",
+   "history": []
+  },
+  "preview": {
+   "status": "pending",
+   "history": []
+  },
+  "final": {
+   "status": "pending",
+   "history": []
+  }
+ },
+ "todo": [],
+ "next": null,
+ "updated": "2026-12-17T17:25:20+00:00"
+}

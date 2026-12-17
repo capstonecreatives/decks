@@ -1,0 +1,3 @@
+{"ts": "2026-12-17T17:25:20+00:00", "action": "init", "msg": "project initialised (motion)", "files": ["edit/", "edit/.director/", "edit/ref/", "cache/", "preview/", "final/", "logs/", ".gitignore", "edit/.director/state.json", "edit/.director/style.lock.json"]}
+{"ts": "2026-12-17T17:25:20+00:00", "action": "lessons-recalled", "msg": "0 lessons + 0 profile rules + 181 shipped house rules -> edit/lessons.md"}
+{"ts": "2026-12-17T17:25:20+00:00", "action": "lessons-recalled", "msg": "0 lessons + 0 profile rules + 181 shipped house rules -> edit/lessons.md"}
