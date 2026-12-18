@@ -67,13 +67,15 @@ const V = [
 ];
 const verseOf = day => V[((day * 7) % V.length + V.length) % V.length];
 
-// dark mode only: the same dark leaf in light and dark mode
-const GROUND = "#000000", BAND = { linear: ["#B8432C", "#E07A3A", "#E8B65A"], from: "leading", to: "trailing" }, ON_BAND = "#FFFFFF";
+// dark mode only. Dawn sky: a night-blue sky that warms toward the bottom, where a low sun rises
+const SKY = { linear: ["#070D24", "#131C40", "#2A2242"], from: "top", to: "bottom" };
+const SUN = { linear: ["#E8B65A", "#D9683A"], from: "top", to: "bottom" };
 const INK = "#F5EDE3", GRAY = "#F5EDE3B3", REF = "#E8B65A";
+const ARC = { small: 14, medium: 14, large: 36, extraLarge: 40, extraWide: 36 };
 
 // each family's verse box: width, height, its sizes (largest first). The verse takes the largest size that holds it whole;
 // one too long for the smallest size is shown in parts that end at a pause, turned by a button.
-const BOX = { small: [122, 60, [15, 13]], medium: [302, 62, [17, 15]], large: [302, 256, [34, 28, 20, 17, 15]], extraLarge: [302, 176, [28, 20, 17, 15]], extraWide: [335, 248, [28, 20, 17, 15]] };
+const BOX = { small: [122, 60, [15, 13]], medium: [302, 62, [17, 15]], large: [302, 204, [34, 28, 20, 17, 15]], extraLarge: [302, 140, [28, 20, 17, 15]], extraWide: [335, 204, [28, 20, 17, 15]] };
 const lineH = font => font * 1.2 + 3;
 const perLine = (w, font) => Math.floor(w / (0.6 * font)) * 0.8;
 const most = (h, font) => Math.max(1, Math.floor((h + 3) / lineH(font)));
@@ -120,25 +122,30 @@ widget = {
     const { font, lines, parts } = fit(text, f), [boxW, boxH] = BOX[f] || BOX.large;
     const p = ctx.state.part && ctx.state.part.day === day ? ctx.state.part[f] || 0 : 0, k = Math.min(p, parts.length - 1);
     const last = k === parts.length - 1, more = parts.length > 1;
-    const small = f === "small", medium = f === "medium";
-    const heroFont = small ? 15 : 28;
+    const small = f === "small", medium = f === "medium", arc = ARC[f] || 36;
+    const refFont = small ? 15 : medium ? 20 : 28;
+    const tick = day * 100 + k;
     const button = VStack({ hidden: !more, margin: { trailing: -4 } },
       turn(last ? "Back to the start of the verse" : "Next part of the verse", last ? "arrow-counter-clockwise" : "caret-right", small, k));
-    // the calendar leaf: a brick strip across the top edge, the leaf under it
-    const strip = Rectangle({ fill: BAND, height: 10, maxWidth: "infinity" });
-    const heroRef = t(refFor(ref, heroFont, small ? boxW : boxW - 40), heroFont, "bold", REF, { height: Math.ceil(heroFont * 1.2), maxWidth: "infinity", frameAlign: "leading", minScale: 0.8, accentable: true, id: "ref" + day, transition: "push:bottom", animation: { curve: "smooth", duration: 0.6, value: day } });
-    const verse = Text(parts[k], { font, weight: "regular", color: INK, lineLimit: lines, ...(f === "extraLarge" ? { height: boxH } : { maxHeight: boxH }), maxWidth: "infinity", frameAlign: "topLeading", id: "verse" + day + "-" + k, transition: "push:trailing", animation: { curve: "snappy", duration: 0.5, value: day * 100 + k } });
-    const dateLine = t(sayDay(day, ctx.locale, { weekday: "long", month: "long", day: "numeric" }) + (more ? " · part " + (k + 1) + " of " + parts.length : ""), 15, "regular", GRAY, { height: 18, maxWidth: "infinity", frameAlign: "leading", minScale: 0.8, contentTransition: "numericText", animation: { curve: "smooth", duration: 0.4, value: day * 100 + k } });
-    const card = (body) => ZStack({ fullBleed: true, padding: 0, containerBackground: { linear: [GROUND, GROUND] }, tint: REF, color: INK, lineGap: 3, ...FULL },
-      VStack({ align: "leading", spacing: 0, ...FULL }, strip, body));
-    const pad = { top: 8, leading: 20, trailing: 20, bottom: 20 };
-    const top = HStack({ spacing: 8, height: 32, maxWidth: "infinity" }, heroRef, button);
+    // the low sun: half a disc on the bottom edge, in the middle
+    const sun = VStack({ spacing: 0, ...FULL }, Spacer(),
+      Path({ d: [["M", 0, 1], ["A", 0.5, 1, 1, 180, 360], ["Z"]], fill: SUN, width: arc * 2, height: arc }));
+    const heroRef = t(refFor(ref, refFont, boxW), refFont, "bold", REF, { height: Math.ceil(refFont * 1.2), maxWidth: "infinity", frameAlign: "center", minScale: 0.8, accentable: true, id: "ref" + day, transition: "push:bottom", animation: { curve: "smooth", duration: 0.6, value: day } });
+    const verse = Text(parts[k], { font, weight: "regular", color: INK, lineLimit: lines, textAlign: "center", height: boxH, maxWidth: "infinity", frameAlign: "center", id: "verse" + tick, transition: "push:trailing", animation: { curve: "snappy", duration: 0.5, value: tick } });
+    const dateLine = t(sayDay(day, ctx.locale, { weekday: "long", month: "long", day: "numeric" }) + (more ? " · " + (k + 1) + " of " + parts.length : ""), 15, "regular", GRAY, { maxWidth: "infinity", frameAlign: "leading", minScale: 0.8, contentTransition: "numericText", animation: { curve: "smooth", duration: 0.4, value: tick } });
+    const card = (body) => ZStack({ fullBleed: true, padding: 0, containerBackground: SKY, tint: REF, color: INK, lineGap: 3, ...FULL }, sun, body);
+    const pad = { top: 16, leading: 20, trailing: 20, bottom: arc >= 30 ? arc + 12 : 20 };
+    const top = HStack({ spacing: 8, height: 32, maxWidth: "infinity" }, dateLine, button);
 
-    if (small) return card(VStack({ align: "leading", spacing: 0, padding: pad, ...FULL }, heroRef, Spacer({ minLength: 8, maxHeight: 8 }), verse, Spacer({ minLength: 4 }),
+    if (small) return card(VStack({ align: "center", spacing: 0, padding: pad, ...FULL }, heroRef, Spacer({ minLength: 4, maxHeight: 4 }), verse, Spacer({ minLength: 0 }),
       HStack({ height: 32, maxWidth: "infinity" }, Spacer(), button)));
-    if (medium) return card(VStack({ align: "leading", spacing: 6, padding: pad, ...FULL }, top, verse, Spacer({ minLength: 0 }), dateLine));
-    const main = [top, verse, Spacer({ minLength: 0 }), dateLine];
-    const pitch = Math.max(32, Math.floor((ctx.height - 288 - 32) / 7));
+    if (medium) return card(VStack({ align: "center", spacing: 6, padding: pad, ...FULL },
+      HStack({ spacing: 8, height: 32, maxWidth: "infinity" }, t(refFor(ref, 20, 170), 20, "bold", REF, { maxWidth: "infinity", frameAlign: "leading", layoutPriority: 1, accentable: true, id: "ref" + day, transition: "push:bottom", animation: { curve: "smooth", duration: 0.6, value: day } }),
+        t(sayDay(day, ctx.locale) + (more ? " · " + (k + 1) + "/" + parts.length : ""), 15, "regular", GRAY, { fixedSize: true, contentTransition: "numericText", animation: { curve: "smooth", duration: 0.4, value: tick } }), button),
+      verse, Spacer({ minLength: 0 })));
+    const main = [top, verse, heroRef];
+    const used = 16 + 32 + 8 + boxH + 8 + 34 + 12, rest = ctx.height - used - pad.bottom;
+    const pitch = Math.max(32, Math.floor((rest - 32) / 7));
     const weekRow = d => HStack({ spacing: 12, height: f === "extraLarge" ? pitch : 32, maxWidth: "infinity" },
       t(sayDay(d, ctx.locale, { weekday: "short" }), 15, d === day ? "semibold" : "regular", d === day ? REF : GRAY, { width: 48, frameAlign: "leading" }),
       t(verseOf(d)[0], 15, d === day ? "semibold" : "regular", d === day ? INK : GRAY, { maxWidth: "infinity", frameAlign: "leading" }));
@@ -146,10 +153,10 @@ widget = {
       Header({ height: 32 }, t("This week", 17, "semibold", INK, { maxWidth: "infinity", frameAlign: "leading", minScale: 0.8 })),
       weekOf(day).map(weekRow));
     if (f === "extraWide") return card(HStack({ spacing: 32, align: "top", padding: pad, ...FULL },
-      VStack({ align: "leading", spacing: 8, ...FULL, frameAlign: "topLeading" }, ...main),
+      VStack({ align: "center", spacing: 8, ...FULL, frameAlign: "top" }, ...main),
       VStack({ align: "leading", spacing: 0, ...FULL, frameAlign: "topLeading" }, week)));
-    if (f === "extraLarge") return card(VStack({ align: "leading", spacing: 8, padding: pad, ...FULL }, top, verse, dateLine, week));
-    return card(VStack({ align: "leading", spacing: 8, padding: pad, ...FULL }, ...main));
+    if (f === "extraLarge") return card(VStack({ align: "center", spacing: 8, padding: pad, ...FULL }, ...main, Spacer({ minLength: 4, maxHeight: 4 }), week));
+    return card(VStack({ align: "center", spacing: 8, padding: pad, ...FULL }, ...main, Spacer({ minLength: 0 })));
   },
   extraWide: ctx => widget.render(ctx),
 };

@@ -51,9 +51,6 @@ const weekdayLabels = (locale, firstWeekday = 0, width = "narrow") => daysFrom(3
 const streak = (markOf, today) => { if (markOf(today) === false) return 0; let n = 0; for (let day = markOf(today) ? today : today - 1; markOf(day) && n < 3660; day--) n++; return n; };
 const bestStreak = (markOf, first, today) => { let best = 0, run = 0; for (let day = first; day <= today; day++) { run = markOf(day) ? run + 1 : 0; best = Math.max(best, run); } return best; };
 const share = (part, whole) => (!(whole > 0) || !(part > 0) ? 0 : part >= whole ? 100 : Math.min(Math.max(Math.round(part / whole * 100), 1), 99));   // the % for the words, rounded. 100 only when all is done, 0 only when nothing is. The bar takes part / whole
-// torn: the d of a sheet that fills its box and has 1 torn side with n jags. side: bottom | top | leading | trailing. depth: how deep the tear goes, as a share of the box. Keep words out of that share.
-const torn = (n = 14, seed = 5, side = "bottom", depth = 0.2) => { const r = dice(seed), m = Math.max(2, Math.min(90, Math.round(n))), p = Array.from({ length: m + 1 }, (_, i) => [(i + (i && i < m ? (r() - 0.5) * 0.6 : 0)) / m, 1 - r() * depth]).reverse();
-  const turn = { bottom: ([u, v]) => [u, v], top: ([u, v]) => [u, 1 - v], trailing: ([u, v]) => [v, u], leading: ([u, v]) => [1 - v, u] }[side] || (q => q); return [...[[0, 0], [1, 0], ...p].map(turn).map(([a, b], i) => [i ? "L" : "M", a, b]), ["Z"]]; };
 
 // 2. THE EXAMPLE for your build. Take its build and its finish (type, gaps, parts, calm), not its colors. For the very same subject keep its motif too.
 // EXAMPLE, level 4. Build: a word or a quote of the day. The request: "widget idea: spanish word of the day with translation and an example sentence, tap to see the next"
