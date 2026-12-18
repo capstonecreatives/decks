@@ -67,9 +67,9 @@ const V = [
 ];
 const verseOf = day => V[((day * 7) % V.length + V.length) % V.length];
 
-const P = (light, dark) => ({ light, dark });
-const GROUND = P("#FFFFFF", "#141414"), BAND = P("#B8432C", "#9C3926"), ON_BAND = "#FFFFFF";
-const INK = P("#2A1A14", "#F3ECE4"), GRAY = P("#2A1A14B3", "#F3ECE4B3"), REF = P("#A83A24", "#F0A27C");
+// dark mode only: the same dark leaf in light and dark mode
+const GROUND = "#141414", BAND = "#9C3926", ON_BAND = "#FFFFFF";
+const INK = "#F3ECE4", GRAY = "#F3ECE4B3", REF = "#F0A27C";
 
 // each family's verse box: width, height, its sizes (largest first). The verse takes the largest size that holds it whole;
 // one too long for the smallest size is shown in parts that end at a pause, turned by a button.
