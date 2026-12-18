@@ -1,1 +1,26 @@
-{"skill": "ac03dee0.6afa447d", "harness": "1.1", "name": "Verse of the Day", "prompt": "Create bible verse today widget, as a widget: a new King James Version verse each day with its reference", "look": {"level": 1, "style": "Calendar leaf", "idea": "Today's Bible verse and where it is from", "hero": "The verse text on a near black leaf under a brick date strip", "archetype": "headline", "palette": "dark mode only: near black leaf, deep brick strip, warm white ink, peach reference", "type": "default, reference semibold"}, "hosts": [], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": 1440}]}
+{
+ "skill": "ac03dee0.5ba3022a",
+ "harness": "1.1",
+ "name": "Verse of the Day",
+ "prompt": "Create bible verse today widget, as a widget: a new King James Version verse each day with its reference",
+ "look": {
+  "level": 1,
+  "style": "Calendar leaf",
+  "idea": "Today's Bible verse and where it is from",
+  "hero": "The verse text on a near black leaf under a brick date strip",
+  "archetype": "headline",
+  "palette": "dark mode only: near black leaf, deep brick strip, warm white ink, peach reference",
+  "type": "default, reference semibold"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}

@@ -85,7 +85,7 @@
  },
  "todo": [],
  "next": null,
- "updated": "2026-12-17T18:30:30+00:00",
+ "updated": "2026-12-18T08:14:31+00:00",
  "feedback": [
   {
    "id": "F01",
@@ -130,6 +130,16 @@
    ],
    "one_off": null,
    "done_at": "2026-12-17T18:30:30+00:00"
+  },
+  {
+   "id": "F05",
+   "at": "2026-12-18T08:13:52+00:00",
+   "said": "Add some effect animation using /director",
+   "on": "preview/v14",
+   "status": "done",
+   "lessons": [],
+   "one_off": "User meant the Bible verse widget, not this reel; no change to the reel",
+   "done_at": "2026-12-18T08:14:31+00:00"
   }
  ]
 }

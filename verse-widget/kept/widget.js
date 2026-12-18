@@ -101,7 +101,7 @@ const SHORT = { "Psalm": "Ps.", "Lamentations": "Lam.", "Philippians": "Phil.", 
 const refFor = (ref, font, room) => { if (ref.length * 0.6 * font <= room * 0.9) return ref; const book = ref.replace(/ [\d:–-]+$/, ""); return SHORT[book] ? SHORT[book] + ref.slice(book.length) : ref; };
 
 const t = (s, font, weight, color, o = {}) => Text(String(s), { font, weight, color, lineLimit: 1, ...o });
-const turn = (label, icon, low) => Button({ action: "next" }, Icon(icon, { label, font: 17, weight: "semibold", color: REF, width: 32, height: 32, ...(low ? { frameAlign: "bottom" } : {}) }));
+const turn = (label, icon, low, tap) => Button({ action: "next" }, Icon(icon, { label, font: 17, weight: "semibold", color: REF, width: 32, height: 32, effect: { value: tap }, ...(low ? { frameAlign: "bottom" } : {}) }));
 
 widget = {
   layout: 2,
@@ -123,12 +123,12 @@ widget = {
     const small = f === "small", medium = f === "medium";
     const heroFont = small ? 15 : 28;
     const button = VStack({ hidden: !more, margin: { trailing: -4 } },
-      turn(last ? "Back to the start of the verse" : "Next part of the verse", last ? "arrow-counter-clockwise" : "caret-right", small));
+      turn(last ? "Back to the start of the verse" : "Next part of the verse", last ? "arrow-counter-clockwise" : "caret-right", small, k));
     // the calendar leaf: a brick strip across the top edge, the leaf under it
     const strip = Rectangle({ fill: BAND, height: 10, maxWidth: "infinity" });
-    const heroRef = t(refFor(ref, heroFont, small ? boxW : boxW - 40), heroFont, "bold", REF, { height: Math.ceil(heroFont * 1.2), maxWidth: "infinity", frameAlign: "leading", minScale: 0.8, accentable: true });
-    const verse = Text(parts[k], { font, weight: "regular", color: INK, lineLimit: lines, ...(f === "extraLarge" ? { height: boxH } : { maxHeight: boxH }), maxWidth: "infinity", frameAlign: "topLeading" });
-    const dateLine = t(sayDay(day, ctx.locale, { weekday: "long", month: "long", day: "numeric" }) + (more ? " · part " + (k + 1) + " of " + parts.length : ""), 15, "regular", GRAY, { height: 18, maxWidth: "infinity", frameAlign: "leading", minScale: 0.8 });
+    const heroRef = t(refFor(ref, heroFont, small ? boxW : boxW - 40), heroFont, "bold", REF, { height: Math.ceil(heroFont * 1.2), maxWidth: "infinity", frameAlign: "leading", minScale: 0.8, accentable: true, id: "ref" + day, transition: "push:bottom", animation: { curve: "smooth", duration: 0.6, value: day } });
+    const verse = Text(parts[k], { font, weight: "regular", color: INK, lineLimit: lines, ...(f === "extraLarge" ? { height: boxH } : { maxHeight: boxH }), maxWidth: "infinity", frameAlign: "topLeading", id: "verse" + day + "-" + k, transition: "push:trailing", animation: { curve: "snappy", duration: 0.5, value: day * 100 + k } });
+    const dateLine = t(sayDay(day, ctx.locale, { weekday: "long", month: "long", day: "numeric" }) + (more ? " · part " + (k + 1) + " of " + parts.length : ""), 15, "regular", GRAY, { height: 18, maxWidth: "infinity", frameAlign: "leading", minScale: 0.8, contentTransition: "numericText", animation: { curve: "smooth", duration: 0.4, value: day * 100 + k } });
     const card = (body) => ZStack({ fullBleed: true, padding: 0, containerBackground: { linear: [GROUND, GROUND] }, tint: REF, color: INK, lineGap: 3, ...FULL },
       VStack({ align: "leading", spacing: 0, ...FULL }, strip, body));
     const pad = { top: 8, leading: 20, trailing: 20, bottom: 20 };
