@@ -9,15 +9,7 @@ Photos are referenced as the original file placed in card/<slug>/ (never re-enco
 Run from anywhere:  python3 card/build.py
 """
 import json, os, html, base64, re, urllib.parse, io
-from pathlib import Path
-import segno, sys
-
-# Cards follow the Capstone brand (Style Guide v5) and are deliberately NOT given the site-wide Aura style.
-REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.dont_write_bytecode = True  # keep tools/aura free of __pycache__
-sys.path.insert(0, os.path.join(REPO, "tools", "aura"))
-import apply as aura
-AURA_MAP = open(os.path.join(REPO, "tools", "aura", "maps", "cards.css"), encoding="utf-8").read()
+import segno
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = json.load(open(os.path.join(HERE, "agents.json"), encoding="utf-8"))
@@ -168,13 +160,8 @@ def page(a, c, url, qr_svg):
         + '</nav>')
     desc = f"{a['name']} · {a.get('title','')}" + ("" if personal else f" at {c['name']}")
     org = "" if personal else f" · {E(c['name'])}"
-    nm_inner = (f'<span class="rule"></span><h1 data-en="{E(a["name"])}" data-ar="{E(a.get("name_ar") or a["name"])}">{E(a["name"])}</h1>'
-                f'<p class="ttl" data-en="{E(a.get("title",""))}" data-ar="{E(a.get("title_ar") or a.get("title",""))}">{E(a.get("title",""))}</p><span class="rule"></span>')
-    name_block = f'<div class="nm">{nm_inner}</div>'
-    bars = "" if personal else ('<svg class="bars" viewBox="0 0 200 230" aria-hidden="true">'
-        + "".join(f'<polygon points="{x},0 {x+30},0 {x+30-h*.36:.1f},{h} {x-h*.36:.1f},{h-22}" fill="#45828C" fill-opacity="{o}"/>'
-                  for x, h, o in ((78, 150, .95), (116, 214, .82), (154, 196, .95), (192, 128, .82)))
-        + '</svg>')
+    name_block = (f'<h1 data-en="{E(a["name"])}" data-ar="{E(a.get("name_ar") or a["name"])}">{E(a["name"])}</h1>\n'
+                  f'  <p class="ttl" data-en="{E(a.get("title",""))}" data-ar="{E(a.get("title_ar") or a.get("title",""))}">{E(a.get("title",""))}</p>')
     fr = a.get("photo_frame")
     if a.get("photo") and fr:
         st = f'--z:{fr["zoom"]};--fx:{fr["fx"]};--fy:{fr["fy"]};--t:{fr["top"]};--ar:{fr.get("ar",1)}'
@@ -185,112 +172,108 @@ def page(a, c, url, qr_svg):
         photo_hero = f'<img class="hp" src="{E(a["photo"])}" alt="{E(a["name"])}"{pos}>'
     else:
         # no photo: no initials, the name and position sit centred in the hero instead
-        photo_hero = f'<div class="hn"><div class="nm">{nm_inner}</div></div>'
+        photo_hero = ('<div class="hn">'
+        f'<h1 data-en="{E(a["name"])}" data-ar="{E(a.get("name_ar") or a["name"])}">{E(a["name"])}</h1>'
+        f'<p class="ttl" data-en="{E(a.get("title",""))}" data-ar="{E(a.get("title_ar") or a.get("title",""))}">{E(a.get("title",""))}</p>'
+        '</div>')
     return f'''<!doctype html>
-<html lang="en" dir="ltr"{' class="personal"' if personal else ""}>
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{E(a["name"])}{org}</title>
 <meta name="description" content="{E(desc)}">
-<meta name="theme-color" content="{"#1E2124" if personal else "#003850"}">{'<meta name="robots" content="noindex, nofollow">' if a.get("unlisted") else ""}
+<meta name="theme-color" content="#071A26">{'<meta name="robots" content="noindex, nofollow">' if a.get("unlisted") else ""}
 <meta property="og:title" content="{E(a["name"])}">
 <meta property="og:description" content="{E(a.get("title",""))}{org}">
 <meta property="og:url" content="{E(url)}">
 {f'<meta property="og:image" content="{E(DATA["base_url"] + a["slug"] + "/" + a["photo"])}">' if a.get("photo") else ""}
 {"" if personal else '<link rel="icon" href="../../favicon.ico">'}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-/* Capstone brand (Style Guide v5): Navy #003850, Light Teal #45828C, Earthly Gray #212721, Gray #C0C2CB;
-   Proxima Nova for English, Tajawal for Arabic. Layout follows the printed business card. */
-@font-face{{font-family:"Proxima Nova";font-weight:400;font-display:swap;src:url(/decks/brand/assets/fonts/ProximaNova/ProximaNova-Regular.otf) format("opentype")}}
-@font-face{{font-family:"Proxima Nova";font-weight:600;font-display:swap;src:url(/decks/brand/assets/fonts/ProximaNova/ProximaNova-Semibold.otf) format("opentype")}}
-@font-face{{font-family:"Proxima Nova";font-weight:700;font-display:swap;src:url(/decks/brand/assets/fonts/ProximaNova/ProximaNova-Bold.otf) format("opentype")}}
-@font-face{{font-family:"Tajawal";font-weight:500;font-display:swap;src:url(/decks/brand/assets/fonts/Tajawal/Tajawal-Medium.ttf) format("truetype")}}
-@font-face{{font-family:"Tajawal";font-weight:700;font-display:swap;src:url(/decks/brand/assets/fonts/Tajawal/Tajawal-Bold.ttf) format("truetype")}}
-:root{{--navy:#003850;--teal:#45828C;--earth:#212721;--gray:#C0C2CB;--bg:var(--navy);--deep:#002A3C;--line:rgba(255,255,255,.26);--txt:#fff;--sub:rgba(255,255,255,.72);--acc:var(--teal);
- --f:"Proxima Nova","Helvetica Neue",Arial,system-ui,sans-serif;--fa:"Tajawal","Geeza Pro","Segoe UI",Tahoma,sans-serif}}
-html.personal{{--navy:#1E2124;--bg:#1E2124;--deep:#141618;--acc:#3A3F45;--line:rgba(255,255,255,.22);--f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
+:root{{--bg:#071A26;--bg2:#0C2533;--line:rgba(255,255,255,.12);--txt:#fff;--sub:rgba(255,255,255,.58);--gold:#C9A77C;--wa:#25D366;
+ --f:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;--fa:'IBM Plex Sans Arabic','Geeza Pro','Segoe UI',Tahoma,sans-serif}}
 *{{box-sizing:border-box;margin:0}}
-html{{background:var(--deep);-webkit-text-size-adjust:100%}}
-body{{min-height:100svh;font-family:var(--f);color:var(--txt);background:var(--deep);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0);-webkit-font-smoothing:antialiased}}
+html{{background:#040F17;-webkit-text-size-adjust:100%}}
+body{{min-height:100svh;font-family:var(--f);color:var(--txt);background:#040F17;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0)}}
 [dir=rtl] body,[dir=rtl] button{{font-family:var(--fa)}}
 .card{{width:100%;max-width:440px;height:100vh;height:100svh;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column}}
-@media (min-width:560px) and (min-height:700px){{body{{align-items:center}}.card{{height:min(900px,calc(100svh - 64px));border-radius:24px;box-shadow:0 40px 100px rgba(0,0,0,.45)}}}}
-.hero{{position:relative;flex:1 1 0;min-height:110px;background:var(--navy);overflow:hidden;container-type:inline-size}}
-.hp{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 12%)}}
-.hp.fr{{object-fit:fill;max-width:none;inset:auto;width:calc(var(--z) * 100cqw);height:calc(var(--z) * var(--ar,1) * 100cqw);left:calc(50cqw - var(--fx) * var(--z) * 100cqw);top:calc(var(--t) * 100% - var(--fy) * var(--z) * var(--ar,1) * 100cqw)}}
-.hb{{position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(30px) brightness(.7)}}
-.hero::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,56,80,.6) 0,rgba(0,56,80,0) 24%,rgba(0,56,80,0) 52%,var(--bg) 100%)}}
-.hero.lt::after{{background:linear-gradient(180deg,rgba(0,56,80,.88) 0,rgba(0,56,80,.4) 15%,rgba(0,56,80,0) 32%,rgba(0,56,80,0) 50%,var(--bg) 100%)}}
-html.personal .hero::after{{background:linear-gradient(180deg,rgba(30,33,36,.35) 0,rgba(30,33,36,0) 20%,rgba(30,33,36,0) 52%,var(--bg) 100%)}}
-/* the emblem's slanted bars, as on the printed card */
-.bars{{position:absolute;z-index:1;top:0;right:0;width:clamp(120px,40%,180px);height:auto;pointer-events:none}}
-.nophoto .bars{{width:clamp(170px,58%,250px)}}
-@media (max-height:720px){{.nophoto .bars{{width:clamp(110px,36%,150px)}}}}
-[dir=rtl] .bars{{right:auto;left:0;transform:scaleX(-1)}}
-.nophoto .hero{{background:var(--navy)}}
-.nophoto .hero::after{{display:none}}
+@media (min-width:560px) and (min-height:700px){{body{{align-items:center}}.card{{height:min(900px,calc(100svh - 64px));border-radius:32px;box-shadow:0 40px 100px rgba(0,0,0,.55)}}}}
+.hero{{position:relative;flex:1 1 0;min-height:110px;background:#0B3042;overflow:hidden}}
+.hp{{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50% 12%);transform:scale(var(--zoom,1));transform-origin:var(--pos,50% 12%)}}
+.hero{{container-type:inline-size}}
+.hp.fr{{object-fit:fill;max-width:none;inset:auto;width:calc(var(--z) * 100cqw);height:calc(var(--z) * var(--ar,1) * 100cqw);left:calc(50cqw - var(--fx) * var(--z) * 100cqw);top:calc(var(--t) * 100% - var(--fy) * var(--z) * var(--ar,1) * 100cqw);transform:none}}
+.hb{{position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(30px) brightness(.75)}}
+.hn{{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(56px + env(safe-area-inset-top,0px)) 26px 8px}}
+.hn h1{{font-size:clamp(30px,min(10vw,5.4svh),44px)}}
+.hn .ttl{{margin-top:clamp(8px,1.4svh,14px)}}
+.nophoto .hero{{background:radial-gradient(120% 80% at 50% 45%,#0F3A50 0,#0B3042 45%,var(--bg) 100%)}}
+.nophoto .hero::after{{background:linear-gradient(180deg,rgba(7,26,38,.35) 0,rgba(7,26,38,0) 30%,rgba(7,26,38,0) 70%,var(--bg) 100%)}}
 .nophoto .body{{margin-top:0}}
-.hn{{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:0 clamp(22px,7vw,30px) clamp(14px,3svh,30px)}}
+.hero::after{{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,26,38,.55) 0,rgba(7,26,38,0) 22%,rgba(7,26,38,0) 55%,var(--bg) 100%)}}
+.hero.lt::after{{background:linear-gradient(180deg,rgba(7,26,38,.85) 0,rgba(7,26,38,.35) 14%,rgba(7,26,38,0) 30%,rgba(7,26,38,0) 52%,var(--bg) 100%)}}
 .top{{position:absolute;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(20px + env(safe-area-inset-top,0px)) 22px 0}}
-.logo{{width:118px;aspect-ratio:640/171;background:#fff;-webkit-mask:url(data:image/png;base64,{LOGO}) left center/contain no-repeat;mask:url(data:image/png;base64,{LOGO}) left center/contain no-repeat}}
+.logo{{width:112px;aspect-ratio:640/171;background:#fff;-webkit-mask:url(data:image/png;base64,{LOGO}) left center/contain no-repeat;mask:url(data:image/png;base64,{LOGO}) left center/contain no-repeat}}
 [dir=rtl] .logo{{-webkit-mask-position:right center;mask-position:right center}}
-.nophoto .top{{align-items:flex-start}}
-.lang{{font:500 13px/1 var(--fa);color:#fff;background:rgba(0,40,58,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:8px 13px;cursor:pointer}}
+.lang{{font:400 13px/1 var(--fa);color:#fff;background:rgba(7,26,38,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:8px 14px;cursor:pointer}}
 [dir=rtl] .lang{{font-family:var(--f)}}
-.body{{position:relative;z-index:2;flex:none;margin-top:calc(-1 * clamp(52px,9svh,84px));padding:0 clamp(22px,7vw,30px) clamp(12px,2.2svh,24px);display:flex;flex-direction:column}}
-.nm{{display:flex;flex-direction:column;align-items:flex-start}}
-.rule{{display:block;width:min(62%,230px);height:1.5px;background:rgba(255,255,255,.9)}}
-.nm .rule:first-child{{margin-bottom:clamp(10px,1.8svh,16px)}}
-.nm .rule:last-child{{margin-top:clamp(10px,1.8svh,16px)}}
-html.personal .rule{{display:none}}
-h1{{font-weight:700;font-size:clamp(22px,min(7.6vw,3.9svh),32px);line-height:1.08;letter-spacing:.01em;text-transform:uppercase}}
-html.personal h1{{text-transform:none;letter-spacing:-.01em;font-weight:600;font-size:clamp(26px,min(8.6vw,4.4svh),36px)}}
-[dir=rtl] h1{{letter-spacing:0;line-height:1.3;text-transform:none}}
-.hn h1{{font-size:clamp(26px,min(8.8vw,4.8svh),36px)}}
-.ttl{{margin-top:clamp(4px,.9svh,8px);font-size:clamp(12px,1.65svh,14px);font-weight:600;color:#fff;letter-spacing:.06em;text-transform:uppercase}}
-html.personal .ttl{{text-transform:none;letter-spacing:.01em;font-weight:400;color:var(--sub);font-size:clamp(14px,1.9svh,16px)}}
-[dir=rtl] .ttl{{letter-spacing:0;text-transform:none}}
+.body{{position:relative;z-index:2;flex:none;margin-top:calc(-1 * clamp(48px,8svh,76px));padding:0 clamp(18px,6vw,26px) clamp(12px,2.2svh,24px);display:flex;flex-direction:column}}
+h1{{font-weight:400;font-size:clamp(26px,min(9vw,4.6svh),40px);line-height:1.04;letter-spacing:-.025em}}
+[dir=rtl] h1{{letter-spacing:0;line-height:1.3}}
+.ttl{{margin-top:clamp(4px,1svh,10px);font-size:clamp(13px,1.8svh,15px);font-weight:300;color:var(--gold);letter-spacing:.01em}}
 .meta{{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--sub)}}
-.cta{{margin-top:clamp(14px,2.8svh,28px);display:grid;gap:clamp(6px,1.1svh,10px)}}
-.btn{{display:flex;align-items:center;justify-content:center;gap:10px;height:clamp(42px,6.2svh,54px);border-radius:8px;font:600 clamp(14px,1.9svh,16px)/1 inherit;font-family:inherit;letter-spacing:.01em;text-decoration:none;color:#fff;border:1px solid var(--line);background:transparent;transition:background .2s,transform .15s}}
+.cta{{margin-top:clamp(12px,2.8svh,30px);display:grid;gap:clamp(6px,1.1svh,10px)}}
+.btn{{display:flex;align-items:center;justify-content:center;gap:10px;height:clamp(42px,6.4svh,56px);border-radius:99px;font:500 clamp(14px,1.9svh,16px)/1 inherit;font-family:inherit;text-decoration:none;color:#fff;border:1px solid var(--line);background:transparent;transition:background .2s,transform .15s}}
 .btn:active{{transform:scale(.985)}}
 .btn .ic{{width:20px;height:20px}}
-.btn.wa{{background:var(--teal);border-color:var(--teal);color:#fff}}
-html.personal .btn.wa{{background:#fff;border-color:#fff;color:#1E2124}}
-html.personal .btn.wa .ic{{color:#1DAA53}}
-@media (hover:hover){{.btn:hover{{background:rgba(255,255,255,.08)}}.btn.wa:hover{{background:#3B737C}}html.personal .btn.wa:hover{{background:#EDEEF0}}}}
+.btn.wa{{background:#fff;color:var(--bg);border-color:#fff}}
+.btn.wa .ic{{color:#1DAA53;width:22px;height:22px}}
+@media (hover:hover){{.btn:hover{{background:rgba(255,255,255,.06)}}.btn.wa:hover{{background:#EEF2F4}}}}
 .pair{{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:clamp(6px,1.1svh,10px)}}
-.icons{{margin-top:clamp(14px,2.8svh,28px);display:flex;justify-content:center;gap:12px}}
+.grp{{margin-top:clamp(10px,2.4svh,30px)}}
+.grp h2{{font-size:12px;font-weight:400;color:var(--sub);padding-bottom:clamp(0px,.5svh,6px)}}
+.row{{display:flex;align-items:center;gap:14px;padding:clamp(8px,1.6svh,15px) 0;color:#fff;text-decoration:none;border-bottom:1px solid var(--line)}}
+.row .ic{{width:20px;height:20px;flex:none;color:var(--gold)}}
+.rl{{flex:none;font-size:clamp(14px,1.9svh,15px)}}
+.rv{{margin-inline-start:auto;unicode-bidi:isolate;font-size:14px;color:var(--sub);text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}}
+@media (hover:hover){{.row:hover .rv{{color:#fff}}}}
+.icons{{margin-top:clamp(16px,3.2svh,32px);display:flex;justify-content:center;gap:14px}}
 .icons .sep{{width:1px;align-self:center;height:24px;background:var(--line);margin:0 4px}}
-.icb{{position:relative;background:transparent;cursor:pointer;padding:0;width:clamp(44px,6.2svh,52px);height:clamp(44px,6.2svh,52px);border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:#fff;transition:background .2s}}
-.icb .ic{{width:21px;height:21px}}
+.icb{{background:transparent;cursor:pointer;padding:0;width:clamp(46px,6.4svh,54px);height:clamp(46px,6.4svh,54px);border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--gold);transition:background .2s,color .2s}}
+.icb .ic{{width:22px;height:22px}}
+.icb{{position:relative}}
 .emb{{width:13px;height:24px;background:currentColor;-webkit-mask:url(data:image/png;base64,{LOGO}) left center/auto 100% no-repeat;mask:url(data:image/png;base64,{LOGO}) left center/auto 100% no-repeat}}
-.badge{{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--teal);border:2px solid var(--bg);display:grid;place-items:center;color:#fff}}
-.badge .ic{{width:11px;height:11px}}
-@media (hover:hover){{.icb:hover{{background:rgba(255,255,255,.08)}}}}
-.foot{{text-align:center;font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.04em;padding-top:clamp(4px,1svh,12px)}}
-@media (max-height:620px){{.foot{{display:none}}}}
+.badge{{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;color:#fff}}
+.badge .ic{{width:12px;height:12px}}
+@media (hover:hover){{.icb:hover{{background:rgba(255,255,255,.06);color:#fff}}}}
+.tools-unused{{padding-top:clamp(6px,1.6svh,22px);display:flex;justify-content:center;gap:8px}}
+.tool{{display:flex;align-items:center;gap:8px;padding:10px 16px;border:0;border-radius:99px;background:transparent;color:var(--sub);font:400 14px/1 var(--f);cursor:pointer;transition:color .2s,background .2s}}
+[dir=rtl] .tool{{font-family:var(--fa)}}
+.tool .ic{{width:18px;height:18px}}
+@media (hover:hover){{.tool:hover{{color:#fff;background:rgba(255,255,255,.06)}}}}
+.foot{{text-align:center;font-size:11px;color:rgba(255,255,255,.32);padding-top:clamp(2px,.8svh,10px)}}
+@media (max-height:620px){{.foot{{display:none}}.grp h2{{display:none}}.grp+.grp{{margin-top:0}}}}
 /* landscape phones: too short for one screen, fall back to scrolling */
 @media (max-height:480px){{.card{{height:auto;min-height:100svh}}.hero{{flex:none;height:260px}}.foot{{display:block}}}}
-a:focus-visible,button:focus-visible{{outline:2px solid #fff;outline-offset:3px}}
-.qr{{position:fixed;inset:0;z-index:10;background:rgba(0,30,44,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}}
+a:focus-visible,button:focus-visible{{outline:2px solid var(--gold);outline-offset:3px}}
+.qr{{position:fixed;inset:0;z-index:10;background:rgba(4,15,23,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;padding:24px;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}}
 .qr.on{{opacity:1;visibility:visible;transition:opacity .2s}}
-.qrbox{{position:relative;background:#fff;color:var(--navy);border-radius:16px;padding:52px 28px 24px;width:min(330px,100%);text-align:center;transform:translateY(12px);transition:transform .25s}}
+.qrbox{{position:relative;background:#fff;color:var(--bg);border-radius:28px;padding:52px 28px 24px;width:min(330px,100%);text-align:center;transform:translateY(12px);transition:transform .25s}}
 .qr.on .qrbox{{transform:none}}
 .qrbox svg.code{{width:100%;height:auto;display:block}}
-.qrbox b{{display:block;margin-top:16px;font-size:18px;font-weight:700}}
-.qrbox small{{display:block;margin-top:4px;color:#5B6770;font-size:13px}}
-.x{{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border-radius:50%;border:0;background:#EEF1F3;color:var(--navy);display:grid;place-items:center;cursor:pointer}}
+.qrbox b{{display:block;margin-top:16px;font-size:18px;font-weight:500}}
+.qrbox small{{display:block;margin-top:4px;color:#5C6B7A;font-size:13px}}
+.x{{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border-radius:50%;border:0;background:#F1F4F6;color:var(--bg);display:grid;place-items:center;cursor:pointer}}
 .x .ic{{width:18px;height:18px}}
-.toast{{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#fff;color:var(--navy);padding:11px 18px;border-radius:8px;font-size:14px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:11}}
+.toast{{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#fff;color:var(--bg);padding:11px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;z-index:11}}
 .toast.on{{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){{*{{transition:none!important}}}}
 </style>
 </head>
 <body>
 <main class="card{"" if a.get("photo") else " nophoto"}">
- <div class="hero{" lt" if a.get("light_bg") else ""}">{photo_hero}{bars}
+ <div class="hero{" lt" if a.get("light_bg") else ""}">{photo_hero}
   <div class="top">{"<span></span>" if personal else f'<span class="logo" role="img" aria-label="{E(c["name"])}"></span>'}<button class="lang" id="lang" type="button" lang="ar">عربي</button></div>
  </div>
  <div class="body">
