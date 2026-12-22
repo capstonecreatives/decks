@@ -127,6 +127,6 @@ $('dlg').addEventListener('close',function(){$('stage').textContent='';if(locati
 $('dlg').addEventListener('click',function(e){if(e.target===$('dlg'))$('dlg').close()});
 addEventListener('hashchange',route);$('q').oninput=draw;
 document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){f=t.dataset.f;document.querySelectorAll('.tab').forEach(function(o){o.setAttribute('aria-pressed',o===t)});draw()}});
-fetch('posts.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){P=d.posts;$('sum').textContent=P.length+' posts since '+day(P[P.length-1].date).replace(/^\d+ /,'')+'.';draw();route()}).catch(function(){$('grid').appendChild(el('p','none','Couldn’t load the posts. Refresh to try again.'))});
+fetch('posts.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var c=new Date(Date.now()-30*864e5).toISOString().slice(0,10);P=d.posts.filter(function(p){return p.date>=c});$('sum').textContent=P.length+(P.length===1?' post':' posts')+' in the last 30 days.';draw();route()}).catch(function(){$('grid').appendChild(el('p','none','Couldn’t load the posts. Refresh to try again.'))});
 })();
 </script></body></html>
