@@ -1,13 +1,13 @@
 [
  {
-  "fetched": "2026-12-20",
+  "fetched": "2026-12-23",
   "source_url": "https://www.aqarat.gov.qa/en/",
   "rent": {
    "year": 2026,
    "quarter": 3,
    "label": "Q3 2026",
-   "contracts": 35827,
-   "value_qar": 276600000,
+   "contracts": 35871,
+   "value_qar": 277600000,
    "source": "Ministry of Municipality (via Aqarat)"
   },
   "sales": {
@@ -22,7 +22,7 @@
    "year": 2026,
    "quarter": 3,
    "label": "Q3 2026",
-   "building_permits": 1459,
+   "building_permits": 1464,
    "completion_certificates": 995
   }
  }
