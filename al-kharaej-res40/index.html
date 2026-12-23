@@ -121,6 +121,9 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--red)}
 #vw .l{text-align:right}#vw .r{text-align:left}#vw .v{writing-mode:vertical-rl;text-align:center}#vw .l.v{rotate:180deg}
 @keyframes seen{from{opacity:0}}
 #info .views{margin:0;padding:0;list-style:none}#info .views li{padding:5px 0}
+#vw3{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+#vw3 span{position:absolute;left:0;top:0;width:max-content;padding:4px 8px 5px;border-radius:3px;background:#2947a3;color:#fff;font-weight:650;font-size:14px;line-height:1.15;text-align:center;opacity:0;transition:opacity .25s}
+@media(max-width:760px){#vw3 span{font-size:12px;padding:3px 6px 4px}}
 #info h3{font-size:34px;line-height:1.05;font-weight:750;letter-spacing:-.01em}#info>p{margin:6px 0 18px}#info h4{margin:24px 0 8px;font-size:17px}
 #info .row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;width:100%;min-height:44px;align-items:center;text-align:left}
 #info .row:hover span{text-decoration:underline;text-underline-offset:4px}#info .row b{font-variant-numeric:tabular-nums}#info .row b:first-child{font-size:20px;color:var(--red)}
@@ -155,6 +158,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--red)}
 <main>
   <div id="stage" class="night">
     <div id="load">Loading floor plans…</div>
+    <div id="vw3" aria-hidden="true" hidden></div>
     <div id="top">
       <div><h1>Al Huda Tower Lusail</h1><p>Residential tower</p></div>
       <div id="modes" role="group" aria-label="View">
@@ -195,6 +199,7 @@ input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--red)}
         <label class="out">Surroundings<input type="checkbox" id="c-ctx" checked></label>
         <label class="out">Evening lights<input type="checkbox" id="c-night"></label>
         <label class="in">Room names<input type="checkbox" id="c-lab" checked></label>
+        <label class="in" id="l-vn">View names<input type="checkbox" id="c-vn" checked></label>
         <label class="in">Furniture and parking<input type="checkbox" id="c-fix" checked></label>
         <label class="in">Basements<input type="checkbox" id="c-base" checked></label>
         <label class="in">Plot and setback lines<input type="checkbox" id="c-site" checked></label>
@@ -354,7 +359,10 @@ const PLANS=(()=>{
   const tap=e=>{const b=e.target.closest('[data-u]');if(!b||b.id=='fp'||!J)return;e.preventDefault();const id=b.closest('#nos')?b.dataset.u:null;show(fl,+b.dataset.u);if(id!=null)document.querySelector(`#nos [data-u="${id}"]`).focus({preventScroll:true});};
   ['nos','fp','info'].forEach(i=>$(i).addEventListener('click',tap));
   $('f-typ').onclick=()=>J&&show('TYP',0);$('f-ph').onclick=()=>J&&show('PH1',0);
-  return {path,floor:f=>show(f,0),show,start(){show('TYP',0,true);new ResizeObserver(()=>zoom(true)).observe($('fp'));}};
+  /* the same view labels as points around the floor, in the model's own coordinates */
+  const around=()=>{const T=FLATS.TYP,P=T.flatMap(u=>u.c.flat()),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),y01=Math.min(...T[0].c.flat().map(p=>p[1])),o=5;
+    return VIEWS[0].map(([k,at,w,in01])=>{const X=k=='l'?x0-o-1.5:k=='r'?x1+o:x0+(x1-x0)*at,Y=k=='t'?(in01?y01:y0)-o:k=='b'?y1+o:y0+(y1-y0)*at;return {x:c*X-s*Y,y:-s*X-c*Y,w};});};
+  return {around,path,floor:f=>show(f,0),show,start(){show('TYP',0,true);new ResizeObserver(()=>zoom(true)).observe($('fp'));}};
 })();
 
 
@@ -782,7 +790,7 @@ function layout(){
   if(extras)extras.visible=st.inside;
   const deep=st.inside&&L[sel].base;
   const solid=!st.inside&&st.expT==0&&st.exp==0;gMat.opacity=st.base&&!solid?(deep?.22:.5):1;gMat.depthWrite=!st.base||solid;
-  finish();
+  finish();V3.set();
 }
 
 /* sun */
@@ -875,11 +883,25 @@ const BL={ok:renderer.capabilities.isWebGL2&&!!renderer.getContext().getExtensio
     let src=this.M;this.L.forEach(([a,b],i)=>{if(!i){this.br.uniforms.t.value=src.texture;this.pass(this.br,a);}else{this.bl.uniforms.t.value=src.texture;this.bl.uniforms.d.value.set(0,0);this.pass(this.bl,a);}
       for(let r=0;r<2;r++){this.bl.uniforms.t.value=a.texture;this.bl.uniforms.d.value.set(1/a.width,0);this.pass(this.bl,b);this.bl.uniforms.t.value=b.texture;this.bl.uniforms.d.value.set(0,1/a.height);this.pass(this.bl,a);}src=a;});
     const U=this.co.uniforms;U.t.value=this.M.texture;[U.a,U.b,U.c,U.d].forEach((x,i)=>x.value=this.L[i][0].texture);U.e.value=renderer.toneMappingExposure*1.15;this.pass(this.co,null);renderer.shadowMap.autoUpdate=as;}};
+/* view labels standing around a typical floor in the cutaway */
+const V3={on:false,want:true,el:[],pt:[],top:90,bot:120,v:new THREE.Vector3(),
+  set(){const typ=L[sel].d=='TYP';$('l-vn').style.display=typ?'':'none';this.on=st.inside&&typ&&this.want;
+    if(this.on&&!this.el.length){this.pt=PLANS.around();$('vw3').innerHTML=this.pt.map(p=>`<span>${p.w.split('|').join('<br>')}</span>`).join('');this.el=[...$('vw3').children];}
+    $('vw3').hidden=!this.on;if(this.on)this.size();},
+  size(){const s=stage.getBoundingClientRect();this.W=s.width;this.H=s.height;this.top=$('top').getBoundingClientRect().bottom-s.top+4;this.bot=Math.min(...['hint','views'].map(i=>$(i).getBoundingClientRect()).filter(r=>r.height).map(r=>r.top))-s.top-6;this.el.forEach((e,i)=>{this.pt[i].bw=e.offsetWidth;this.pt[i].bh=e.offsetHeight;});},
+  /* follow the camera; where two would collide, the one further away steps back */
+  draw(){if(!this.on)return;const y=L[sel].ffl+1,kept=[];
+    this.pt.map((p,i)=>{const v=this.v.set(p.x,y,-p.y).project(cam);return {p,i,x:v.x,y:v.y,z:v.z};}).sort((m,n)=>Math.abs(m.z-n.z)<1e-5?m.i-n.i:m.z-n.z).forEach(({p,i,x,y,z})=>{const a=p.bw/2,b=p.bh/2;let X=(x+1)/2*this.W,Y=(1-y)/2*this.H;
+      let ok=z<1&&X>-a*.4&&X<this.W+a*.4&&Y-b>this.top&&Y+b<this.bot;X=Math.max(a+8,Math.min(this.W-a-8,X));
+      if(ok)for(const q of kept)if(Math.abs(q[0]-X)<q[2]+a+4&&Math.abs(q[1]-Y)<q[3]+b+2){ok=false;break;}
+      if(ok)kept.push([X,Y,a,b]);const e=this.el[i];e.style.transform=`translate(${(X-a).toFixed(1)}px,${(Y-b).toFixed(1)}px)`;e.style.opacity=ok?1:0;});}};
+$('c-vn').addEventListener('change',e=>{V3.want=e.target.checked;V3.set();});
+new ResizeObserver(()=>V3.on&&V3.size()).observe(stage);document.fonts&&document.fonts.ready.then(()=>V3.on&&V3.size());
 function loop(){
   requestAnimationFrame(loop);
   if(st.exp!=st.expT){st.exp=reduce?st.expT:st.exp+(st.expT-st.exp)*.15;if(Math.abs(st.exp-st.expT)<.002)st.exp=st.expT;layout();}
   if(fly){fly.t=Math.min(1,(performance.now()-fly.s)/(fly.d||1100));const q=fly.t,k=q<.5?4*q*q*q:1-(-2*q+2)**3/2;cam.position.lerpVectors(fly.a,fly.b,k);ctl.target.lerpVectors(fly.ta,fly.tb,k);if(fly.t>=1)fly=null;}
-  ctl.update();if(!st.inside&&cam.position.y<2.2){cam.position.y=2.2;cam.lookAt(ctl.target);}if(CTX.g){CTX.day.position.copy(cam.position);CTX.night.position.copy(cam.position);}if(X.night&&X.on&&BL.ok)BL.draw();else renderer.render(scene,cam);
+  ctl.update();V3.draw();if(!st.inside&&cam.position.y<2.2){cam.position.y=2.2;cam.lookAt(ctl.target);}if(CTX.g){CTX.day.position.copy(cam.position);CTX.night.position.copy(cam.position);}if(X.night&&X.on&&BL.ok)BL.draw();else renderer.render(scene,cam);
 }
 getData().then(d=>{
   J=d;$('load').remove();
