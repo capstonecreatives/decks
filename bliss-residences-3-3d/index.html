@@ -330,7 +330,7 @@ async function to(v,l=null,n=0){
       else{const a=A.cam,f0=A.fo;if(n&&S.nf&&S.nf!=n){await run(180,k=>A.fo=f0*(1-k));}const f1=A.fo;if(n)S.nf=n;ui();await run(1000,k=>{A.cam=glide(a,c,io(k));A.fo=n?lerp(f1,1,sm(.4,1,k)):f0*(1-cl(k*2));});}
       if(!n)S.nf=0;}
     else{ui();if(!TT.want){TT.want=TT.on=1;TT.a=0;TT.z=1;await turnTo(HOME);homeT();}}
-  }finally{busy=false;tone();if(S.v=='tower'?TT.ready:T3.api)$('turn').textContent=S.v=='tower'?'Drag to turn the building':'Drag to turn it in 3D';hintT();if(T3.api&&S.l)T3.api.show(S.l,S.kt>.6,S.v=='flat'?S.n:0);dirty=true;$('info').classList.remove('wait');marks();if(next){const q=next;next=null;to(...q);}}
+  }finally{busy=false;tone();if(S.v=='tower'?TT.ready:T3.api)$('turn').textContent=S.v=='tower'?'Drag any way to turn the building':'Drag to turn it in 3D';hintT();if(T3.api&&S.l)T3.api.show(S.l,S.kt>.6,S.v=='flat'?S.n:0);dirty=true;$('info').classList.remove('wait');marks();if(next){const q=next;next=null;to(...q);}}
 }
 
 /* ---- live 3D: takes over from the picture, at the same angle, as soon as you drag ---- */
@@ -350,7 +350,7 @@ function aim(){const o=T3.o,ar=S.v=='arrival';o.el=cl(o.el,S.l?.3:ar?-.03:.05,1.
 function tone(){if(!T3.api)return;const n=S.kt>.6;if(T3.night!==n||!S.l){T3.night=n;T3.api.show(S.l||null,n,S.v=='flat'?S.n:0);}const w=S.l?0:DUSK();$('w1').style.opacity=.75*w;$('w2').style.opacity=.5*w;}
 function wake(){ /* false while the 3D is still loading */
   if(S.v=='tower')return wakeT();if(!T3.api||busy)return false;if(T3.want)return true;$('live').style.visibility='visible';T3.o=orbit(pose());T3.api.show(S.l,S.kt>.6,S.v=='flat'?S.n:0);const f=S.v=='flat'&&flat(S.l,S.n);T3.api.focus(S.l,f?[f.p,...f.b]:null);aim();tone();T3.api.render();T3.want=1;$('home').hidden=false;$('turn').hidden=true;hover(null);return true;}
-function spin(dx,dy){if(TT.want)return spinT(dx);const o=T3.o;o.az-=dx*.0052;o.el+=dy*.0042;aim();dirty=true;}
+function spin(dx,dy){if(TT.want)return spinT(dx,dy);const o=T3.o;o.az-=dx*.0052;o.el+=dy*.0042;aim();dirty=true;}
 function near3(k){if(TT.want)return zoomT(k);T3.o.d/=k;aim();dirty=true;}
 function shove(dx,dy){if(TT.want)return spinT(dx);const o=T3.o,s=o.d/o.f,a=o.az,e=Math.sin(o.el);o.t[0]+=(dx*Math.sin(a)-dy*-Math.cos(a)*-1*(1/Math.max(.35,e)))*s;o.t[1]+=(-dx*Math.cos(a)-dy*Math.sin(a)*(1/Math.max(.35,e)))*s;const L=S.l?20:45;o.t[0]=cl(o.t[0],-L,L);o.t[1]=cl(o.t[1],-L,L);aim();dirty=true;}
 async function settle(){ /* turn back to the picture's own angle, then let the picture return */
@@ -1145,12 +1145,12 @@ getData().then(d=>{J=d;const cl=p=>p.concat([p[0]]);
 });return {start,get on(){return boot;}};})();
 
 /* ---- the outside turn: 180 finished pictures (90 on phones) round the building, by day and in the evening ---- */
-const TT={want:0,on:0,o:0,out:0,a:0,z:1,ready:0,still:0,to:null},FULL=180,FOOT=[[-18.77, -20.1], [18.77, -20.1], [19.58, -19.3], [19.58, 19.3], [18.77, 20.1], [-18.77, 20.1], [-19.58, 19.3], [-19.58, -19.3]];
+const TT={want:0,on:0,o:0,out:0,a:0,t:0,z:1,ready:0,still:0,to:null},FULL=180,FOOT=[[-18.77, -20.1], [18.77, -20.1], [19.58, -19.3], [19.58, 19.3], [18.77, 20.1], [-18.77, 20.1], [-19.58, 19.3], [-19.58, -19.3]];
 const TS={},HOME=264,OPEN=160,openO=()=>pic(wide()?'turn/open-w.webp':'turn/open-p.webp');   /* the page opens wide, in the evening, towards the stadium; the building itself is first seen with the Plaza towers */
 /* round that view the camera pulls back so that all four towers fit (same path as the renders) */
 const pullT=()=>{const d=Math.abs((((TT.a-HOME+180)%360)+360)%360-180),u=Math.max(0,1-d/48);return u*u*(3-2*u);};
 let FN=180,STEP=2;                                   /* phones take every other picture */
-const sizeT=()=>{FN=wide()?FULL:FULL/2;STEP=360/FN;},nameF=i=>String(i*FULL/FN).padStart(3,'0');
+const sizeT=()=>{FN=wide()?FULL:FULL/2;STEP=360/FN;},nameF=i=>String(i*STEP/2).padStart(3,'0');
 const wrapF=i=>((i%FN)+FN)%FN,ringOf=n=>{const o=[],s=new Set();for(const g of [30,15,6,3,2,1])for(let i=0;i<n;i+=g)if(!s.has(i)){s.add(i);o.push((i+n*HOME/360)%n);}return o;};
 /* files are kept packed; only the ones near the angle on screen are unpacked, so a phone does not run out of memory */
 function bank(k){let b=TS[k];if(!b){b=TS[k]={blob:new Array(k[0]=='w'?FULL:FULL/2),img:new Map(),wait:new Set(),n:0,run:0};}return b;}
@@ -1158,14 +1158,14 @@ function bank(k){let b=TS[k];if(!b){b=TS[k]={blob:new Array(k[0]=='w'?FULL:FULL/
 const PACK=12,bytes=t=>new Blob([Uint8Array.from(atob(t),c=>c.charCodeAt(0))],{type:'image/webp'});
 function fill(set,m){const b=bank(set+m);if(b.run)return;b.run=1;const n=b.blob.length,o=ringOf(n),q=[];for(let i=0;i<n;i+=PACK)q.push(i/PACK);
   const next=async()=>{const k=q.shift();if(k==null)return;for(let t=0;t<4;t++)try{const r=await fetch(`turn/${m[1]?'far/':''}${set}${m[0]}-${k}.json`);if(!r.ok)throw 0;const d=await r.json();for(const i of o.slice(k*PACK,k*PACK+PACK)){const x=d[i*FULL/n];if(x){b.blob[i]=bytes(x);b.n++;}}break;}catch(e){await new Promise(r=>setTimeout(r,600*(t+1)));}
-    if(!TT.ready&&!!m[1]==!!TT.out&&b.n>=PACK){TT.ready=1;$('turn').textContent='Drag to turn the building';if(!TT.out)hintT();}if(TT.want)dirty=true;return next();};return next().then(()=>Promise.all([next(),next(),next()]));}
+    if(!TT.ready&&!!m[1]==!!TT.out&&b.n>=PACK){TT.ready=1;$('turn').textContent='Drag any way to turn the building';if(!TT.out)hintT();}if(TT.want)dirty=true;return next();};return next().then(()=>Promise.all([next(),next(),next()]));}
 const KEEP=()=>wide()?40:16;
 function unpack(b,i){if(b.img.has(i)||b.wait.has(i)||!b.blob[i]||b.wait.size>5)return;b.wait.add(i);createImageBitmap(b.blob[i]).then(p=>{b.img.set(i,p);if(b.img.size>KEEP()){const c=TT.a/STEP,far=[...b.img.keys()].sort((x,y)=>gapF(y,c)-gapF(x,c))[0];b.img.get(far).close();b.img.delete(far);}dirty=true;}).catch(()=>{b.blob[i]=null;}).finally(()=>b.wait.delete(i));}
 const gapF=(i,c)=>{const d=Math.abs(wrapF(i-c));return Math.min(d,FN-d);};
 const nearest=(b,c)=>{let r=null,d=99;for(const i of b.img.keys()){const q=gapF(i,c);if(q<d){d=q;r=i;}}return r;};
 const sharpF={k:'',img:null,al:0};
 function crisp(){ /* standing still on a large screen: the full size picture */
-  if(!wide()||TT.still<.14)return;const m=S.k>.5?'n':'d',i=wrapF(2*Math.round(TT.a/STEP/2)),k=m+i+(TT.out?'o':'');if(sharpF.k==k)return;sharpF.k=k;sharpF.img=null;sharpF.al=0;if(TT.out&&m=='n'&&i*STEP==OPEN&&openO().img){sharpF.img=openO().img;sharpF.al=TT.moved?0:1;dirty=true;return;}const p=new Image();p.src=`turn/${TT.out?'farfull':'full'}/${m}${nameF(i)}.webp`;new Promise((ok,no)=>{p.onload=ok;p.onerror=no;}).then(()=>ripe(p)).then(()=>{if(sharpF.k==k){sharpF.img=p;dirty=true;}}).catch(()=>{if(sharpF.k==k)sharpF.k='';});}
+  if(!wide()||TT.still<.14)return;const m=S.k>.5?'n':'d',i=wrapF(Math.round(TT.a/4)*4/STEP),k=m+i+(TT.out?'o':'');if(sharpF.k==k)return;sharpF.k=k;sharpF.img=null;sharpF.al=0;if(TT.out&&m=='n'&&i*STEP==OPEN&&openO().img){sharpF.img=openO().img;sharpF.al=TT.moved?0:1;dirty=true;return;}const p=new Image();p.src=`turn/${TT.out?'farfull':'full'}/${m}${nameF(i)}.webp`;new Promise((ok,no)=>{p.onload=ok;p.onerror=no;}).then(()=>ripe(p)).then(()=>{if(sharpF.k==k){sharpF.img=p;dirty=true;}}).catch(()=>{if(sharpF.k==k)sharpF.k='';});}
 const cover=()=>wide()?.6:1;   /* below 1 the frame opens up to the whole picture; a phone already shows its full width */
 const turnM=()=>{let h=heroFit();
   if(wide()){const a=((TT.a%360)+360)%360,v=Math.min(1,Math.min(a,360-a)/90),w0=1-(1-.6*v*v*(3-2*v))*(1-pullT()),w=1-(1-w0)*Math.min(1,(TT.z-.6)/.4);
@@ -1174,11 +1174,12 @@ const turnM=()=>{let h=heroFit();
 function drawTurn(a){if(TT.o>0&&TT.o<1)return drawOut(a);const F=TT.out?'o':'',M0=F?baseM(1):turnM(),B=frameBox(),c=TT.a/STEP,ci=Math.round(c),near0=Math.abs(c-ci)<.006,paint=(p,al)=>{if(al<=.003)return;g.globalAlpha=al;set(M0);g.drawImage(p,B[0],B[1],B[2],B[3]);flatM();};
   const k=sm(.36,.95,S.k),still=m=>F?(m=='n'&&Math.abs(((TT.a%360)+360)%360-OPEN)<.02?openO().img:null):Math.abs(TT.a-HOME)<.04?pic(openF(m,1)).img:null,bk=m=>bank(setName()+m+F),has=m=>bk(m).img.size||still(m)?1:0,dn=has('d'),nn=has('n'),D=dn&&(k<.995||!nn),N=nn&&(k>.005||!dn),top=m=>{if(TT.still>.14&&sharpF.img&&sharpF.k==m+wrapF(ci)+F&&near0)return sharpF.img;return null;};
   const U=[D&&bk('d'),N&&bk('n')].filter(Boolean);let L=null,H1=null;
-  if(!near0||!U.every(b=>b.img.has(wrapF(ci)))){const have=i=>U.length&&U.every(b=>b.img.has(wrapF(i)));for(let j=Math.floor(c+1e-4),n=0;n<9;n++,j--)if(have(j)){L=j;break;}for(let j=Math.floor(c+1e-4)+1,n=0;n<9;n++,j++)if(have(j)){H1=j;break;}if(L==null)L=H1;if(H1==null)H1=L;}
-  const st=near0&&(!D||still('d'))&&(!N||still('n'))&&(D||N);
-  if(L!=null&&!st&&FLY.up()){const T=m=>[texT(bk(m),wrapF(L)),texT(bk(m),wrapF(H1))],d=D?T('d'):null,n=N?T('n'):null;g.globalAlpha=a;g.drawImage(FLY.turn(F?1:0,TT.a,L*STEP,H1*STEP,M0,d,n,L==H1?0:cl((c-L)/(H1-L)),d&&n?k:n?1:0),0,0,W,H);g.globalAlpha=1;}
+  if(TT.t||!near0||!U.every(b=>b.img.has(wrapF(ci)))){const have=i=>U.length&&U.every(b=>b.img.has(wrapF(i)));const q=GEO.on&&STEP<4?2:1,j0=Math.floor((c+1e-4)/q)*q;for(let j=j0,n=0;n<9;n++,j-=q)if(have(j)){L=j;break;}for(let j=j0+q,n=0;n<9;n++,j+=q)if(have(j)){H1=j;break;}if(L==null)L=H1;if(H1==null)H1=L;}
+  const st=!TT.t&&near0&&(!D||still('d'))&&(!N||still('n'))&&(D||N);
+  if(!st&&GEO.on&&(L!=null||TT.t)){const R=picsT([D&&'d',N&&'n'].filter(Boolean),L,H1,L==H1?0:cl((c-L)/(H1-L)));if(R.length){g.globalAlpha=a;g.drawImage(FLY.geo(viewC(),M0,R,D&&N?k:N?1:0,houseA()),0,0,W,H);g.globalAlpha=1;}}
+  else if(L!=null&&!st&&FLY.up()){const T=m=>[texT(bk(m),wrapF(L)),texT(bk(m),wrapF(H1))],d=D?T('d'):null,n=N?T('n'):null;g.globalAlpha=a;g.drawImage(FLY.turn(F?1:0,TT.a,L*STEP,H1*STEP,M0,d,n,L==H1?0:cl((c-L)/(H1-L)),d&&n?k:n?1:0),0,0,W,H);g.globalAlpha=1;}
   else{const one=(m,al)=>{const b=bk(m),n=b.img.has(wrapF(ci))?wrapF(ci):nearest(b,c),o=near0&&still(m);if(o)paint(o,al);else if(n!=null)paint(b.img.get(n),al);};if(D)one('d',a);if(N)one('n',D?a*k:a);}
-  const t=D&&!N?top('d'):N&&!D?top('n'):k>.5?top('n'):top('d');if(t&&(!(D&&N)||k>.9||k<.1))paint(t,a*sharpF.al);g.globalAlpha=1;}
+  const t=D&&!N?top('d'):N&&!D?top('n'):k>.5?top('n'):top('d');if(t&&!TT.t&&(!(D&&N)||k>.9||k<.1))paint(t,a*sharpF.al);g.globalAlpha=1;}
 /* the first use of the graphics card takes a moment, so it happens before the first drag */
 function warmT(){const b=Object.values(TS).find(b=>b.img.size>1);if(!b)return;if(!TT.warm&&FLY.up()){TT.warm=1;const t=[...b.img.keys()].slice(0,2).map(i=>texT(b,i));const c=FLY.turn(TT.out?1:0,TT.a,TT.a,TT.a+STEP,baseM(1),t,null,.5,0);g.globalAlpha=.004;g.drawImage(c,0,0,W,H);g.globalAlpha=1;dirty=true;}}
 /* pictures handed to the graphics card, only the few in use */
@@ -1186,9 +1187,11 @@ function texT(b,i){const T=b.tex=b.tex||new Map();let t=T.get(i);if(!t){t=FLY.lo
 function wakeT(){if(!TT.ready||busy)return false;TT.moved=1;if(TT.out){hover(null);return true;}if(!TT.want){TT.want=1;TT.a=0;TT.z=1;TT.still=0;}if(!TT.away){TT.away=1;$('home').hidden=false;$('turn').hidden=true;hover(null);}return true;}
 /* on a phone the line under the title already says it, and the towers need the room */
 const hintT=()=>{$('turn').hidden=!$('home').hidden||(S.v=='tower'&&!!TT.ready&&narrow());};
-function openT(){TT.seen=TT.want=TT.on=TT.out=TT.o=1;TT.a=OPEN;TT.z=1;TT.g=TT.gz=null;TT.moving=TT.away=0;$('home').hidden=$('turn').hidden=true;$('lands').classList.add('on');openO();dirty=true;}
-function homeT(){TT.seen=1;TT.g=TT.gz=null;if(TT.out||TT.o){TT.out=TT.o=0;ui();}TT.want=TT.on=1;TT.a=HOME;TT.z=1;TT.moving=TT.away=0;$('home').hidden=true;hintT();dirty=true;}
-function spinT(dx){TT.g=(TT.g??TT.a)-dx*cl(330/W,.2,.62);TT.hold=1;TT.still=0;dirty=true;}
+function openT(){TT.t=0;TT.gt=null;TT.seen=TT.want=TT.on=TT.out=TT.o=1;TT.a=OPEN;TT.z=1;TT.g=TT.gz=null;TT.moving=TT.away=0;$('home').hidden=$('turn').hidden=true;$('lands').classList.add('on');openO();dirty=true;}
+function homeT(){TT.t=0;TT.gt=null;TT.seen=1;TT.g=TT.gz=null;if(TT.out||TT.o){TT.out=TT.o=0;ui();}TT.want=TT.on=1;TT.a=HOME;TT.z=1;TT.moving=TT.away=0;$('home').hidden=true;hintT();dirty=true;}
+function spinT(dx,dy=0){TT.g=(TT.g??TT.a)-dx*cl(330/W,.2,.62);TT.hold=1;TT.still=0;dirty=true;
+  if(!GEO.on)return;TT.sx=(TT.sx||0)+Math.abs(dx);TT.sy=(TT.sy||0)+dy;if(!TT.lift){if(Math.abs(TT.sy)<12||Math.abs(TT.sy)<TT.sx*.45)return;TT.lift=1;dy=Math.sign(TT.sy)*2;}
+  const o=TT.out?1:0,p=phiO(o,TT.a),t=TT.gt??TT.t,d=dy*cl(150/H,.12,.3);TT.gt=cl(t+d/(t+d*.01>0?86-p:Math.max(6,p-LV[0][0])),o||p<LV[0][0]+4?0:-1,1);}
 const zoomT=k=>{const c=cover();const z=TT.gz??TT.z;if(TT.out){if(k>1&&(TT.pin=(TT.pin||1)*k)>1.12)pull(0);return;}if(k<1&&z<=(wide()&&pullT()>.97?1:c)+.001){if((TT.pin=(TT.pin||1)*k)<.89)pull(1);return;}TT.pin=1;TT.gz=cl(z*k,c,c*1.9);dirty=true;};
 /* ---- pulling away over the district: nine finished steps between the near and the far ring, matched on the building ---- */
 const OUTS={};
@@ -1203,8 +1206,9 @@ function camO(o,deg,big=wide()){const c=C3[5],k=2200/2400,[D,Z,PI,LE]=big?[340,1
   const x=(c[0]*Math.cos(R)-c[1]*Math.sin(R))*m,y=(c[0]*Math.sin(R)+c[1]*Math.cos(R))*m,z=lerp(c[2],31,u),r=Math.hypot(x,y),az=Math.atan2(y,x),q=r*(D/r)**o,T=2*Math.PI,w0=c[3]+R,dw=((az+Math.PI-w0+Math.PI)%T+T)%T-Math.PI,w=w0+dw*o,e=lerp(lerp(c[4],-.128,u),PI*Math.PI/180,o),f0=c[5]*k*(1+((big?.56:.85)-1)*v),f=f0*(c[5]*LE*k/f0)**o;
   const F=[Math.cos(w)*Math.cos(e),Math.sin(w)*Math.cos(e),Math.sin(e)],X=[Math.sin(w),-Math.cos(w),0];return {p:[q*Math.cos(az),q*Math.sin(az),z*(Z/z)**o],F,X,U:cross(X,F),f,cx:hw/2+(c[6]*k-1100)*(1-o),cy:hh/2+((c[7]+(big?335:500)*v)*k-857*k-(big?0:250))*(1-o),hw,hh};}
 /* between two steps every point is looked up in both pictures through a simple stand-in for the scene (ground, building, far skyline), so nothing doubles while the camera flies */
-const FLY=(()=>{let c,gl,U,tex,bad=0;const H3=['p','F','X','U'];
-  function init(){c=document.createElement('canvas');gl=c.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true});if(!gl){bad=1;return;}
+const NS=10;   /* pictures on the way out */
+const FLY=(()=>{let c,gl,U,PF,bad=0;const H3=['p','F','X','U'];
+  function init(){c=document.createElement('canvas');{const q={alpha:false,antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'};gl=c.getContext('webgl2',q)||c.getContext('webgl',q);}if(!gl){bad=1;return;}
     const S=(t,x)=>{const h=gl.createShader(t);gl.shaderSource(h,x);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));return h;},P=gl.createProgram(),cam=n=>H3.map(k=>`uniform vec3 ${n}${k};`).join('')+`uniform vec3 ${n}l;`;
     gl.attachShader(P,S(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}'));
     gl.attachShader(P,S(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D d0,d1,n0,n1;uniform vec2 sz;uniform vec4 M;uniform vec3 mix3;uniform float even;${cam('c')}${cam('a')}${cam('b')}
@@ -1221,27 +1225,116 @@ void main(){vec2 s=vec2((v.x-M.x)*M.z,((1.-v.y)-M.y)*M.w);vec3 r=normalize(cF+cX
  float i=(1.-f)*mix(e.x*e.y,1.,mix3.z)*max(ga,.002),j=f*mix(1.,h.x*h.y,even)*max(gb,.002),k=i+j>1e-6?i/(i+j):1.-f;if(even<.5)k=min(k,mix(e.x*e.y,1.,mix3.z));
  vec3 D=mix(texture2D(d1,y).rgb,texture2D(d0,x).rgb,k),N=mix(texture2D(n1,y).rgb,texture2D(n0,x).rgb,k);gl_FragColor=vec4(mix(D,N,mix3.y),1.);}`));
     gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(P,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    U=new Proxy({},{get:(o,k)=>o[k]=o[k]||gl.getUniformLocation(P,k)});['d0','d1','n0','n1'].forEach((k,i)=>gl.uniform1i(U[k],i));c.addEventListener('webglcontextlost',()=>{bad=1;});}
+    PF=P;U=new Proxy({},{get:(o,k)=>o[k]=o[k]||gl.getUniformLocation(P,k)});['d0','d1','n0','n1'].forEach((k,i)=>gl.uniform1i(U[k],i));c.addEventListener('webglcontextlost',()=>{bad=1;GEO.off();TT.t=0;dirty=true;});if(gl.texStorage2D)GEO.load(gl).then(()=>{dirty=true;}).catch(e=>console.warn('shapes',e));}
   const put=p=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,p);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;};
   const cam=(n,q)=>{H3.forEach(k=>gl.uniform3fv(U[n+k],q[k]));gl.uniform3f(U[n+'l'],q.f,q.cx,q.cy);};
   const up=()=>{if(!c&&!bad)try{init();}catch(e){console.warn('flight',e);bad=1;}return !bad&&!!c;};
-  function go(P,ca,cb,M,x4,mx,even){const s=Math.min(1,1800/cv.width),w=Math.round(cv.width*s),h=Math.round(cv.height*s);if(c.width!=w||c.height!=h){c.width=w;c.height=h;}gl.viewport(0,0,w,h);const B=frameBox(),q=M[0];
+  function go(P,ca,cb,M,x4,mx,even){const s=Math.min(1,1800/cv.width),w=Math.round(cv.width*s),h=Math.round(cv.height*s);if(c.width!=w||c.height!=h){c.width=w;c.height=h;}gl.viewport(0,0,w,h);gl.useProgram(PF);const B=frameBox(),q=M[0];
     x4.forEach((t,j)=>{gl.activeTexture(gl.TEXTURE0+j);gl.bindTexture(gl.TEXTURE_2D,t);});gl.uniform2f(U.sz,P.hw,P.hh);gl.uniform4f(U.M,(M[4]+B[0]*q)/W,(M[5]+B[1]*q)/H,W/q,H/q);gl.uniform3f(U.mix3,...mx);gl.uniform1f(U.even,even);cam('c',P);cam('a',ca);cam('b',cb);gl.drawArrays(gl.TRIANGLES,0,3);return c;}
-  return {up,load:p=>up()?put(p):null,free(t){if(t&&gl)gl.deleteTexture(t);},get ok(){return !bad&&!!c;},
-    draw(o,A,V,M,d,n,k){const i=Math.min(9,Math.floor(o*10)),f=o*10-i;d=d||n;n=n||d;return go(camO(o,V),camO(i/10,A),camO((i+1)/10,A),M,[d[i].t,d[i+1].t,n[i].t,n[i+1].t],[sm(.1,.9,f),k,Math.max(0,1-f*7)],0);},
+  /* the same view on the real shapes */
+  function geo(V,M,S,k,al){const s=Math.min(1,(narrow()?1300:1920)/cv.width),w=Math.round(cv.width*s),h=Math.round(cv.height*s);if(c.width!=w||c.height!=h){c.width=w;c.height=h;}const B=frameBox(),q=M[0];return GEO.draw(c,V,[(M[4]+B[0]*q)/W,(M[5]+B[1]*q)/H,W/q,H/q],S,k,al);}
+  return {up,geo,load:p=>up()?put(p):null,free(t){if(t&&gl)gl.deleteTexture(t);},get ok(){return !bad&&!!c;},
+    draw(o,A,V,M,d,n,k){const i=Math.min(NS-1,Math.floor(o*NS)),f=o*NS-i,lv=j=>j*10/NS;d=d||n;n=n||d;return go(camO(o,V),camO(i/NS,A),camO((i+1)/NS,A),M,[d[lv(i)].t,d[lv(i+1)].t,n[lv(i)].t,n[lv(i+1)].t],[sm(.1,.9,f),k,Math.max(0,1-f*7)],0);},
     turn(o,V,a0,a1,M,d,n,f,k){d=d||n;n=n||d;return go(camO(o,V),camO(o,a0),camO(o,a1),M,[...d,...n],[sm(.08,.92,f),k,0],1);}};})();
+/* up and over: the same camera carried from near the street to straight above the roof. ph = its height as an angle, null = the usual path */
+const LV={0:[2.5,30,50,68,86],1:[40,62,86]},LN={0:[30,30,24,18,8],1:[18,12,6]};
+function phiO(o,az,big=wide()){const p=camO(o,az,big).p;return Math.atan2(p[2]-11,Math.hypot(p[0],p[1]))*180/Math.PI;}
+function camE(o,az,ph,big=wide()){const B=camO(o,az,big);if(ph==null)return B;const D=Math.PI/180,p0=phiO(o,az,big),t=Math.min(1,Math.abs(ph-p0)/16),k=t*t*(3-2*t);if(k<1e-6)return B;
+  const th=Math.atan2(B.p[1],B.p[0]),r0=Math.hypot(B.p[0],B.p[1],B.p[2]-11),R=lerp(r0,o?345:126,k),f=B.f*((o?(big?2300:2700):big?2950:2900)/B.f)**k,cx=lerp(B.cx,B.hw/2,k),cy=lerp(B.cy,B.hh/2,k);
+  const dv=[-B.p[0],-B.p[1],11-B.p[2]],dt=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2],zz=dt(dv,B.F),x0=B.cx+B.f*dt(dv,B.X)/zz,y0=B.cy-B.f*dt(dv,B.U)/zz,w0=Math.atan2(B.F[1],B.F[0]),e0=Math.asin(B.F[2]);
+  const ang=(x,y,F,X,Y,q)=>[th+Math.PI+Math.atan((x-X)/F),-q*D+Math.atan((y-Y)/F)],b=ang(x0,y0,B.f,B.cx,B.cy,p0),n=ang(lerp(x0,B.hw*.5,k),lerp(y0,B.hh*(big?.52:.47),k),f,cx,cy,ph),wr=(a)=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  const w=n[0]+wr(w0-b[0])*(1-k),e=Math.max(-1.5706,n[1]+(e0-b[1])*(1-k)),F=[Math.cos(w)*Math.cos(e),Math.sin(w)*Math.cos(e),Math.sin(e)],X=[Math.sin(w),-Math.cos(w),0];
+  return {p:[R*Math.cos(ph*D)*Math.cos(th),R*Math.cos(ph*D)*Math.sin(th),11+R*Math.sin(ph*D)],F,X,U:cross(X,F),f,cx,cy,hw:B.hw,hh:B.hh};}
+/* ---- the real shapes of the building and the district: every picture is laid back onto them, so a view between two pictures is true from any side ---- */
+const GEO=(()=>{let gl,PZ,PF,PM,PG,vao,quad,ix,N1=0,ND=0,on=0;const Z=new Map(),NEAR=2,FARZ=12000;
+  const H='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n',CAM='uniform vec3 cp,cF,cX,cU,cl;uniform vec2 csz;uniform vec4 M;\n';
+  const COL=`uniform vec3 sp[4],sF[4],sX[4],sU[4],sl[4];uniform vec2 ssz;uniform float sw[4];uniform float night;uniform sampler2D D0,D1,D2,D3,N0,N1,N2,N3,Z0,Z1,Z2,Z3;out vec4 O;
+float lin(float z){return z>.999999?1e9:${(2*FARZ*NEAR).toFixed(1)}/(${(FARZ+NEAR).toFixed(1)}-(z*2.-1.)*${(FARZ-NEAR).toFixed(1)});}
+float seen(sampler2D z,vec2 t,float d){vec2 e=1./vec2(textureSize(z,0));float b=d-.22-.004*d,s=0.;for(int i=0;i<4;i++)s+=step(b,lin(texture(z,t+e*vec2(float(i&1)*1.8-.9,float(i>>1)*1.8-.9)).r));s*=.25;if(s==0.)return 0.;
+ /* leaves and edges reach a little past the shape: what lies well behind them is not taken from right beside them */
+ b=min(d-1.6-.006*d,1e8);float m=1.;for(int i=0;i<10;i++){float w=float(i)*2.3999+.4;m*=mix(.12,1.,step(b,lin(texture(z,t+e*(i<5?3.6:min(16.,3.+420./d))*vec2(cos(w),sin(w))).r)));}return s*s*m;}
+#define ADD(i,D,N,Z) sh=sw[i]>.05||i==0?1.:1.-smoothstep(.12,.4,S.a);if(sw[i]>0.&&sh>0.){vec3 r=q-sp[i];float d=dot(r,sF[i]);if(d>.5){vec2 t=vec2(sl[i].y+sl[i].x*dot(r,sX[i])/d,sl[i].z-sl[i].x*dot(r,sU[i])/d)/ssz;vec2 e=smoothstep(vec2(-.002),vec2(.04),t)*smoothstep(vec2(-.002),vec2(.04),1.-t);float w=sh*sw[i]*(e.x*e.y+1e-4)*(seen(Z,t,d)+.00002);vec3 c=night<=0.?texture(D,t).rgb:night>=1.?texture(N,t).rgb:mix(texture(D,t).rgb,texture(N,t).rgb,night);S+=vec4(c,1.)*w;}}
+/* open sky: where a roof or a tree stands in that picture, take the sky just above it */
+int clear(sampler2D z,vec2 t){vec2 e=1./vec2(textureSize(z,0));for(int i=0;i<8;i++){float w=float(i)*.7854;if(lin(texture(z,t+e*(i%2==0?12.:6.)*vec2(cos(w),sin(w))).r)<300.)return 0;}for(int i=1;i<5;i++)if(lin(texture(z,t+e*vec2(0.,float(i)*11.)).r)<300.)return 0;for(int i=0;i<5;i++)if(lin(texture(z,t+e*2.5*vec2(i==1?1.:i==2?-1.:0.,i==3?1.:i==4?-1.:0.)).r)<1e8)return 1;return 2;}
+#define SKY(i,D,N,Z) if(sw[i]>0.){float d=dot(r,sF[i]);if(d>.02){vec2 t=vec2(sl[i].y+sl[i].x*dot(r,sX[i])/d,sl[i].z-sl[i].x*dot(r,sU[i])/d)/ssz;vec2 e=smoothstep(vec2(-.002),vec2(.04),t)*smoothstep(vec2(-.002),vec2(.04),1.-t);float w=sw[i]*(e.x*e.y+1e-4);float x0=t.x,n=0.;for(int k=0;k<18;k++){int h=clear(Z,t);if(h==2)break;w*=.7;if(h==0)t.y-=.022;else{n+=1.;t.x=x0+(mod(n,2.)<.5?-.011:.011)*n;}}if(t.y<.004){t.y=.004;w*=.1;}S+=vec4(mix(texture(D,t).rgb,texture(N,t).rgb,night),1.)*w;}}
+vec3 sky(vec3 r){vec4 S=vec4(0.);SKY(0,D0,N0,Z0) SKY(1,D1,N1,Z1) SKY(2,D2,N2,Z2) SKY(3,D3,N3,Z3) return S.rgb/max(S.a,1e-9);}
+vec3 look(vec3 q){vec4 S=vec4(0.);float sh;ADD(0,D0,N0,Z0) ADD(1,D1,N1,Z1) ADD(2,D2,N2,Z2) ADD(3,D3,N3,Z3) return S.rgb/max(S.a,1e-9);}
+`;
+  const mk=(v,f)=>{const P=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,H+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(P,h);}gl.bindAttribLocation(P,0,'a');gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));const U={};return {P,U:k=>k in U?U[k]:U[k]=gl.getUniformLocation(P,k)};};
+  const PR=`vec4 pr(vec3 a){vec3 r=a-cp;float d=dot(r,cF);vec2 n=vec2(cl.y*d+cl.x*dot(r,cX),cl.z*d-cl.x*dot(r,cU))/M.zw+M.xy*d;return vec4((n*2.-d)FL,(d*${(FARZ+NEAR).toFixed(1)}-${(2*FARZ*NEAR).toFixed(1)})/${(FARZ-NEAR).toFixed(1)},d);}`;
+  async function load(g0){gl=g0;const r=await fetch('turn/shape.json');if(!r.ok)throw Error('shape');const b=await(await fetch('data:application/octet-stream;base64,'+(await r.json()).b)).arrayBuffer(),n=new DataView(b).getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let p=4+n,nv=0,nt=0;
+    for(const h of J){nv+=h.n*(h.p||1);nt+=h.t*(h.p||1);}const V=new Float32Array(nv*3),I=new Uint32Array(nt*3);let v=0,t=0;const take=(T,c)=>{const a=new T(b,p,c);p+=Math.ceil(a.byteLength/4)*4;return a;},late=[];
+    const put=(P,T,f)=>{const v0=v/3;for(let i=0;i<P.length;i+=3){const q=f?f(P[i],P[i+1],P[i+2]):[P[i],P[i+1],P[i+2]];V[v++]=q[0];V[v++]=q[1];V[v++]=q[2];}for(let i=0;i<T.length;i++)I[t++]=T[i]+v0;};
+    for(const h of J){const q=take(Uint16Array,h.n*3),T=take(h.big?Uint32Array:Uint16Array,h.t*3),P=new Float32Array(h.n*3);for(let i=0;i<P.length;i++)P[i]=q[i]*h.s+h.lo[i%3];if(h.k=='D'){late.push([P,T]);continue;}
+      if(!h.p){put(P,T);continue;}const L=take(Float32Array,h.p*5);for(let j=0;j<h.p;j++){const [x,y,z,a,s]=L.subarray(j*5,j*5+5),c=Math.cos(a)*s,d=Math.sin(a)*s;put(P,T,(X,Y,Z)=>[x+c*X-d*Y,y+d*X+c*Y,z+s*Z]);}if(j5++%6==5)await new Promise(r=>setTimeout(r));}
+    N1=t;late.forEach(a=>put(...a));ND=t-N1;
+    PZ=mk(CAM+'in vec3 a;'+PR.replace('FL','')+'void main(){gl_Position=pr(a);}','void main(){}');PF=mk(CAM+'invariant gl_Position;in vec3 a;centroid out vec3 q;'+PR.replace('FL','*vec2(1.,-1.)')+'void main(){q=a;gl_Position=pr(a);}','centroid in vec3 q;void main(){if(q.z<-.06)discard;}');
+    PM=mk(CAM+'invariant gl_Position;in vec3 a;centroid out vec3 q;'+PR.replace('FL','*vec2(1.,-1.)')+'void main(){q=a;gl_Position=pr(a);}',COL+'centroid in vec3 q;uniform float al;void main(){if(q.z<-.06)discard;O=vec4(look(q),al);}');
+    PG=mk('in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,1.,1.);}',CAM+COL+'in vec2 v;void main(){vec2 s=(vec2(v.x,1.-v.y)-M.xy)*M.zw;vec3 r=normalize(cF+cX*(s.x-cl.y)/cl.x-cU*(s.y-cl.z)/cl.x);O=vec4(r.z<-.0008?look(cp+r*min(-cp.z/r.z,3e5)):sky(r),1.);}');
+    for(const P of [PM,PG]){gl.useProgram(P.P);['D0','D1','D2','D3','N0','N1','N2','N3','Z0','Z1','Z2','Z3'].forEach((k,i)=>gl.uniform1i(P.U(k),i));}
+    const buf=(T,d)=>{gl.bindBuffer(T,gl.createBuffer());gl.bufferData(T,d,gl.STATIC_DRAW);};
+    vao=gl.createVertexArray();gl.bindVertexArray(vao);buf(gl.ARRAY_BUFFER,V);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);buf(gl.ELEMENT_ARRAY_BUFFER,I);
+    quad=gl.createVertexArray();gl.bindVertexArray(quad);buf(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);on=1;}
+  let j5=0;
+  const cam=(P,c,M)=>{gl.uniform3fv(P.U('cp'),c.p);gl.uniform3fv(P.U('cF'),c.F);gl.uniform3fv(P.U('cX'),c.X);gl.uniform3fv(P.U('cU'),c.U);gl.uniform3f(P.U('cl'),c.f,c.cx,c.cy);gl.uniform4fv(P.U('M'),M);};
+  /* how far everything is, seen from the camera of a picture: worked out once per picture */
+  function depth(s){let z=Z.get(s.key);if(z){Z.delete(s.key);Z.set(s.key,z);return z.t;}const big=s.c.hw>s.c.hh,w=big?1536:720,h=Math.round(w*s.c.hh/s.c.hw);
+    if(Z.size>23){const k=Z.keys().next().value;z=Z.get(k);Z.delete(k);if(z.w!=w){gl.deleteTexture(z.t);gl.deleteFramebuffer(z.f);z=null;}}
+    if(!z){z={t:gl.createTexture(),f:gl.createFramebuffer(),w};gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,z.t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,w,h);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,z.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,z.t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);}
+    gl.bindFramebuffer(gl.FRAMEBUFFER,z.f);gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PZ.P);cam(PZ,s.c,[0,0,s.c.hw,s.c.hh]);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,N1+(s.drop?0:ND),gl.UNSIGNED_INT,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);Z.set(s.key,z);return z.t;}
+  /* c: the view, M: where its picture lies on the screen, S: pictures with their cameras and shares, k: evening share, al: the house some pictures leave out */
+  function draw(cn,c,M,S,k,al){S=S.filter(s=>s.w>.0002).sort((a,b)=>b.w-a.w).slice(0,4);let nd=2;S=S.filter((s,i)=>Z.has(s.key)||(s.w>.2||nd==2)&&nd-->0||(dirty=true,!i));const zs=S.map(depth),any=S[0].d||S[0].n;gl.viewport(0,0,cn.width,cn.height);
+    for(let i=0;i<4;i++){const s=S[i]||S[0];[[i,s.d||s.n],[4+i,s.n||s.d],[8+i,zs[i]||zs[0]]].forEach(([u,t])=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t||any);});}
+    const f=(n,g)=>new Float32Array([0,1,2,3].flatMap(i=>g((S[i]||S[0]).c)));const use=P=>{gl.useProgram(P.P);cam(P,c,M);for(const [k2,g] of [['sp',a=>a.p],['sF',a=>a.F],['sX',a=>a.X],['sU',a=>a.U],['sl',a=>[a.f,a.cx,a.cy]]])gl.uniform3fv(P.U(k2+'[0]'),f(4,g));gl.uniform2f(P.U('ssz'),S[0].c.hw,S[0].c.hh);gl.uniform1fv(P.U('sw[0]'),[0,1,2,3].map(i=>S[i]?S[i].w:0));gl.uniform1f(P.U('night'),k);};
+    const nI=N1+(al>=1?ND:0);gl.disable(gl.BLEND);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.colorMask(false,false,false,false);gl.useProgram(PF.P);cam(PF,c,M);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,nI,gl.UNSIGNED_INT,0);
+    gl.colorMask(true,true,true,true);gl.depthMask(false);use(PM);gl.uniform1f(PM.U('al'),1);gl.drawElements(gl.TRIANGLES,nI,gl.UNSIGNED_INT,0);
+    use(PG);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.bindVertexArray(vao);
+    if(al>0&&al<1){use(PM);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.uniform1f(PM.U('al'),al);gl.drawElements(gl.TRIANGLES,ND,gl.UNSIGNED_INT,N1*4);gl.disable(gl.BLEND);}
+    gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);return cn;}
+  return {load,draw,get on(){return on;},off(){on=0;}};})();
+/* ---- pictures from other heights ---- */
+const UPS={};
+function upBank(m,o,l){const k=setName()+m+'-'+o+l;return UPS[k]=UPS[k]||{k,blob:null,tex:new Map(),wait:new Set(),run:0};}
+function upLoad(m,o,l){const b=upBank(m,o,l);if(b.run||!GEO.on)return b;b.run=1;fetch(`turn/up/${b.k}.json`).then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{b.blob=[];for(const i in d)b.blob[i]=d[i];dirty=true;}).catch(()=>{setTimeout(()=>b.run=0,3000);});return b;}
+const UPT=[];
+function upTex(b,i){const t=b.tex.get(i);if(t){const j=UPT.findIndex(e=>e[0]==b&&e[1]==i);if(j>=0)UPT.push(...UPT.splice(j,1));return t;}if(!b.blob||!b.blob[i]||b.wait.has(i)||b.wait.size>3)return null;b.wait.add(i);
+  createImageBitmap(bytes(b.blob[i])).then(p=>{const t=FLY.load(p);p.close();b.tex.set(i,t);UPT.push([b,i]);while(UPT.length>(wide()?16:14)){const [c,j]=UPT.shift();FLY.free(c.tex.get(j));c.tex.delete(j);}dirty=true;}).catch(()=>{b.blob[i]=null;}).finally(()=>b.wait.delete(i));return null;}
+const DROP=a=>{a=((a%360)+360)%360;return a>=176&&a<=216;};
+/* the height the visitor has chosen, as an angle; null on the usual path */
+const phT=(t=TT.t)=>{if(!t)return null;const p=phiO(TT.out,TT.a);return t>0?lerp(p,86,t):lerp(p,Math.min(p,LV[0][0]),-t);};
+const viewC=()=>camE(TT.out?1:0,TT.a,GEO.on?phT():null);
+const cast=p=>{const c=viewC(),r=p.map((v,i)=>v-c.p[i]),d=dot3(r,c.F),B=frameBox();return d<1?null:at(TT.out?baseM(1):turnM(),B[0]+c.cx+c.f*dot3(r,c.X)/d,B[1]+c.cy-c.f*dot3(r,c.U)/d);};
+/* which finished pictures a view is made of, and how much of each */
+const wideB=ms=>ms.map(m=>{const b=bank(setName()+m+'o'),q=Math.round(8/STEP),k=Math.round(TT.a/STEP/q);for(const d of [0,1,-1]){const i=wrapF((k+d)*q);if(b.blob[i])unpack(b,i);}return b;});
+function picsT(ms,L,H1,f){const o=TT.out?1:0,F=o?'o':'',c=TT.a,ph=phT(),R=[],s8=x=>.03+.94*sm(.28,.72,x);const base=w=>{if(L==null||w<=0)return;for(const [i,q] of L==H1?[[L,1]]:[[L,1-s8(f)],[H1,s8(f)]])if(q>0){const j=wrapF(i),e={key:setName()+o+'b'+j,c:camO(o,i*STEP),drop:!o&&DROP(j*STEP),w:w*q};for(const m of ms)e[m]=texT(bank(setName()+m+F),j);R.push(e);}};
+  /* what stands behind the house in all of them: from the wide picture taken over it */
+  const wideP=()=>{if(o)return R;R.sort((a,b)=>b.w-a.w);const B=wideB(ms);let j=null;for(let n=0;n<=16&&j==null;n++){const z=wrapF(Math.round(c/STEP)+(n&1?1:-1)*((n+1)>>1));if(B.every(b=>b.img.has(z)))j=z;}if(j==null)return R;R.length=Math.min(3,R.length);const e={key:setName()+'1b'+j,c:camO(1,j*STEP),w:.004};ms.forEach((m,i)=>e[m]=texT(B[i],j));R.push(e);return R;};
+  if(ph==null){base(1);return wideP();}
+  const p0=phiO(o,c),lv=[[p0,-1],...LV[o].map((p,l)=>[p,l]).filter(e=>e[0]>p0+5||(e[0]<p0-2&&!o&&e[1]==0))].sort((a,b)=>a[0]-b[0]);let a=lv[0],b=lv.at(-1);for(const e of lv){if(e[0]<=ph&&e[0]>=a[0])a=e;}for(const e of [...lv].reverse())if(e[0]>=ph&&e[0]<=b[0])b=e;
+  const t=a==b?0:s8((ph-a[0])/(b[0]-a[0]));let miss=0;const ring=(l,w)=>{if(l<0)return base(w);const n=LN[o][l],x=((c%360)+360)%360/360*n,i=Math.floor(x),g=s8(x-i);let got=0;for(const [j,q] of [[i%n,1-g],[(i+1)%n,g]]){for(const m of ms)upTex(upLoad(m,o,l),j);
+      /* not unpacked yet: the closest one that is */
+      let u=null;for(const k of [0,1,-1,2,-2,3,-3]){const z=(j+k+n)%n;if(ms.every(m=>upBank(m,o,l).tex.has(z))){u=z;break;}}if(u==null)continue;got+=q;if(q<=0)continue;const key=setName()+o+l+'_'+u,h=R.find(e=>e.key==key);if(h){h.w+=w*q;continue;}const e={key,c:camE(o,u*360/n,LV[o][l]),drop:!o&&l==0&&DROP(u*360/n),w:w*q};for(const m of ms)e[m]=upTex(upBank(m,o,l),u);R.push(e);}if(got<.999)miss+=w*(1-got);};
+  ring(a[1],1-t);if(b!=a)ring(b[1],t);if(!R.length||miss>.02)base(R.length?miss*.6:1);return wideP();}
+const houseA=()=>{if(TT.out)return 1;const a=((TT.a%360)+360)%360,d=Math.max(0,176-a,a-216),x=sm(0,2.5,d);return TT.t>0?Math.max(x,sm(.1,.4,TT.t)):x;};
+/* the camera goes only where its pictures have arrived */
+function reachT(t){if(!t)return t;const o=TT.out?1:0,p=phiO(o,TT.a),ms=['d','n'].filter(m=>m=='d'?S.k<.995:S.k>.005),ok=l=>ms.every(m=>{const b=upLoad(m,o,l),n=LN[o][l],i=Math.round(((TT.a%360)+360)%360/360*n)%n;if(!b.blob)return false;upTex(b,i);for(const k of [0,1,-1,2,-2])if(b.tex.has((i+k+n)%n))return true;return false;});if(t<0)return ok(0)?t:Math.max(t,Math.min(TT.t,-.25));let top=p+6,all=1;for(let l=0;l<LV[o].length;l++){const q=LV[o][l];if(q<=p+5)continue;if(!ok(l)){top=Math.max(p+6,l&&LV[o][l-1]>p+5?LV[o][l-1]+3:p+6);all=0;break;}}return all?t:Math.min(t,Math.max(TT.t,(top-p)/(86-p)));}
+/* pictures for the heights around the present one arrive before they are needed */
+function tiltT(){if(!GEO.on||!TT.ready||TT.moving)return;const o=TT.out?1:0,ms=['d','n'].filter(m=>m=='d'?S.k<.97||S.kt<.97:S.k>.33||S.kt>.33);if(!o)wideB(ms);if(TT.still>1||TT.t)for(const m of ms){const q=LV[o].map((p,l)=>l).sort((a,b)=>Math.abs(LV[o][a]-(phT()??30))-Math.abs(LV[o][b]-(phT()??30)));for(const l of q){const b=upLoad(m,o,l);if(!b.blob)break;}}
+  if(TT.t)for(const m of ms){const ph=phT();LV[o].forEach((p,l)=>{if(Math.abs(p-ph)<24){const n=LN[o][l],i=Math.round(((TT.a%360)+360)%360/360*n);for(const j of [0,1,-1])upTex(upBank(m,o,l),(i+j+n)%n);}});}}
 let STEPS=null;
 async function openOut(a){const o={a,s:setName()},ms=['d','n'].filter(m=>m=='d'?S.k<.97||S.kt<.97:S.k>.33||S.kt>.33);await Promise.all(ms.map(async m=>{const d=await outPack(m,a),L=o[m]=[];await Promise.all(Object.keys(d).map(async l=>{const p=await createImageBitmap(bytes(d[l]));L[l]={p,t:FLY.load(p)};}));}));return o;}
 const freeT=k=>{const b=TS[k];if(b){if(b.tex){b.tex.forEach(t=>FLY.free(t));b.tex.clear();}b.img.forEach(p=>p.close());b.img.clear();}};
-function drawOut(al){if(!STEPS)return;const o=TT.o,A=STEPS.a,h=sm(0,.6,o),M=turnM().map((x,i)=>lerp(x,baseM(o)[i],h)),k=sm(.36,.95,S.k),d=k<.995||!STEPS.n?STEPS.d:null,n=k>.005||!STEPS.d?STEPS.n:null,i=Math.min(9,Math.floor(o*10));flatM();
-  if(FLY.ok&&[d,n].every(L=>!L||L[i]&&L[i+1])){g.globalAlpha=al;g.drawImage(FLY.draw(o,A,TT.a,M,d,n,d&&n?k:n?1:0),0,0,W,H);g.globalAlpha=1;return;}
+function drawOut(al){if(!STEPS)return;const o=TT.o,A=STEPS.a,h=sm(0,.6,o),M=turnM().map((x,i)=>lerp(x,baseM(o)[i],h)),k=sm(.36,.95,S.k),d=k<.995||!STEPS.n?STEPS.d:null,n=k>.005||!STEPS.d?STEPS.n:null,i=Math.min(NS-1,Math.floor(o*NS)),lv=j=>j*10/NS;flatM();
+  if(GEO.on&&[d,n].every(L=>!L||L[lv(i)]&&L[lv(i+1)])){const f=sm(.1,.9,o*NS-i),R=[i,i+1].map((j,q)=>({key:setName()+'x'+A+'_'+j,c:camO(j/NS,A),drop:!j&&DROP(A),w:q?f:1-f,d:d&&d[lv(j)].t,n:n&&n[lv(j)].t}));g.globalAlpha=al;g.drawImage(FLY.geo(camO(o,TT.a),M,R,d&&n?k:n?1:0,DROP(A)?sm(0,.09,o):1),0,0,W,H);g.globalAlpha=1;return;}
+  if(FLY.ok&&[d,n].every(L=>!L||L[lv(i)]&&L[lv(i+1)])){g.globalAlpha=al;g.drawImage(FLY.draw(o,A,TT.a,M,d,n,d&&n?k:n?1:0),0,0,W,H);g.globalAlpha=1;return;}
   /* without WebGL the steps simply follow each other */
-  const B=frameBox(),q=M[0],f=o*10-i;for(const [L,a] of [[d,al],[n,d?al*k:al]])if(L)for(const [j,b] of [[i,1],[i+1,sm(.3,.7,f)]])if(L[j]&&b>0){g.globalAlpha=a*b;g.drawImage(L[j].p,M[4]+B[0]*q,M[5]+B[1]*q,B[2]*q,B[3]*q);}g.globalAlpha=1;}
+  const B=frameBox(),q=M[0],f=o*NS-i;for(const [L,a] of [[d,al],[n,d?al*k:al]])if(L)for(const [j,b] of [[i,1],[i+1,sm(.3,.7,f)]])if(L[lv(j)]&&b>0){g.globalAlpha=a*b;g.drawImage(L[lv(j)].p,M[4]+B[0]*q,M[5]+B[1]*q,B[2]*q,B[3]*q);}g.globalAlpha=1;}
 /* the near picture the move starts from (or ends on) */
 async function nearF(m,a){const b=bank(setName()+m),i=wrapF(Math.round(a/STEP));if(a==HOME){const p=pic(openF(m,1));await p.done;if(p.img)return p.img;}
   for(let t=0;t<60&&!b.blob[i];t++){fill(setName(),m);await new Promise(r=>setTimeout(r,50));}if(b.blob[i])return createImageBitmap(b.blob[i]);const n=nearest(b,i);return n==null?null:b.img.get(n);}
 async function farF(){for(const m of 'dn')if(STEPS&&STEPS[m]&&STEPS[m][10]){const b=bank(setName()+m+'o'),i=wrapF(Math.round(STEPS.a/STEP));if(!b.img.has(i))b.img.set(i,await createImageBitmap(STEPS[m][10].p));}}
-async function pullRun(out,q=1){const a=outA();T3.va=0;TT.g=TT.gz=null;TT.hold=0;TT.moved=1;hover(null);$('lands').classList.remove('on');$('home').hidden=true;$('turn').hidden=true;
+async function pullRun(out,q=1){TT.gt=null;if(TT.t){const t0=TT.t;$('lands').classList.remove('on');TT.moving=1;await run((350+650*Math.abs(t0))*q,k=>{TT.t=t0*(1-io(k));TT.still=0;});TT.t=0;TT.moving=0;}const a=outA();T3.va=0;TT.g=TT.gz=null;TT.hold=0;TT.moved=1;hover(null);$('lands').classList.remove('on');$('home').hidden=true;$('turn').hidden=true;
   const wait=setTimeout(()=>$('info').classList.add('wait'),300);let st;try{st=await openOut(a);for(const m of 'dn')if(st[m]){const p=await nearF(m,a);if(p)st[m][0]={p,t:FLY.load(p)};}}finally{clearTimeout(wait);$('info').classList.remove('wait');}
   const d=((a-TT.a+180)%360+360)%360-180,a0=TT.a;let turn=null;TT.moving=1;if(!out)TT.z=1;
   if(Math.abs(d)>.05){const F=TT.out?'o':'',T=Math.min(900,420+Math.abs(d)*40)*q;turn=run(T,k=>{TT.a=a0+d*io(k);TT.still=0;if(!(TT.o>0&&TT.o<1))for(const m of 'dn')if(st[m])for(let j=0;j<7;j++)unpack(bank(setName()+m+F),wrapF(Math.round(TT.a/STEP)+j*Math.sign(d)));});await run(T*.62,()=>{});}
@@ -1253,36 +1346,35 @@ async function pullRun(out,q=1){const a=outA();T3.va=0;TT.g=TT.gz=null;TT.hold=0
   if(out)TT.z=cover();else{TT.away=TT.a==HOME?0:1;$('home').hidden=!TT.away;hintT();}}
 async function pull(out){if(busy||!TT.ready||S.v!='tower'||!TT.want||!!TT.out==!!out)return;busy=true;TT.fly=1;try{await pullRun(out?1:0);}catch(e){console.warn('surroundings',e);TT.moving=0;STEPS=null;TT.o=TT.out;if(!out)homeT();else{say('The surroundings did not load. Check the connection, then try again.',1);setTimeout(()=>{if(S.v=='tower'&&!busy)ui();},3500);}}finally{TT.fly=0;busy=false;dirty=true;if(next){const q=next;next=null;to(...q);}}}
 /* names of real places, at their real positions, seen from the far camera */
-const LAND=[['Bliss Residences 3',[0,0,27]],['Lusail Stadium',[51,1039,82]],['Lusail Plaza Towers',[-626,-437,325]],['Crescent Park',[20,118,16]]];
+const LAND=[['Bliss Residences 3',[0,0,27]],['Lusail Stadium',[51,1039,82]],['Lusail Plaza Towers',[-626,-437,325]],['Lusail Boulevard',[-690,470,14]],['Crescent Park',[20,118,16]]];
 $('lands').innerHTML=LAND.map(l=>`<span>${l[0]}</span>`).join('');
-function castF(p){const c=C3[5],n=!wide(),R=340,Z=122,e=(n?-15:-9)*Math.PI/180,f=c[5]*(n?.62:.54)*2200/2400,az=Math.atan2(c[1],c[0])+TT.a*Math.PI/180,x=p[0]-R*Math.cos(az),y=p[1]-R*Math.sin(az),z=p[2]-Z,w=az+Math.PI,s=Math.sin(w),k=Math.cos(w),E=Math.sin(e),Q=Math.cos(e),d=x*k*Q+y*s*Q+z*E,B=frameBox();return d<1?null:at(baseM(1),B[0]+B[2]/2+f*(x*s-y*k)/d,B[1]+B[3]/2-f*(-x*k*E-y*s*E+z*Q)/d);}
+const castF=p=>cast(p);
 const onBliss=(x,y)=>{const p=castF([0,0,11]);return p&&Math.hypot(x-p[0],y-p[1])<Math.max(44,castF([0,0,0])[1]-castF([0,0,24])[1]);};
-function landT(){if(!TT.out||TT.o<1)return;const b=$('lands').children,put=[];LAND.forEach((l,i)=>{const p=castF(l[1]),e=b[i],w=e.offsetWidth/2,top=narrow()?176:86,on=p&&p[0]>w+8&&p[0]<W-w-8&&p[1]>-H*.1&&p[1]<H-(narrow()?230:150);e.style.opacity=on?1:0;if(!on){e.up=null;return;}
+function landT(){if(!TT.out||TT.o<1)return;const b=$('lands').children,put=[];LAND.forEach((l,i)=>{const p=castF(l[1]),e=b[i],w=e.offsetWidth/2,top=narrow()?176:86,on=p&&p[0]>w+8&&p[0]<W-w-8&&p[1]>(TT.t?70:-H*.1)&&p[1]<H-(narrow()?230:150);e.style.opacity=on?1:0;if(!on){e.up=null;return;}
   /* two names never lie on top of each other: the later one steps up */
   const y=Math.max(top,p[1]-48);let up=0;for(let n=0;n<3;n++)for(const q of put)if(Math.abs(q.x-p[0])<q.w+w+6&&Math.abs(q.y-(y-up))<36)up=y-q.y+36;put.push({x:p[0],y:y-up,w});
   e.up=e.up==null||calm?up:Math.abs(up-e.up)<.4?up:e.up+(up-e.up)*.16;if(e.up!=up)dirty=true;e.style.setProperty('--h',18+e.up+'px');e.style.transform=`translate(${(p[0]-w).toFixed(1)}px,${(y-e.up).toFixed(1)}px)`;});}
 /* turn to an angle the short way round, unpacking the pictures ahead */
-async function turnTo(to){T3.va=0;TT.g=TT.gz=null;TT.hold=0;hover(null);$('home').hidden=true;const a0=TT.a,d=(((to-a0+180)%360)+360)%360-180,z0=TT.z,w=Math.sign(d);TT.moving=1;await run(Math.min(1100,260+Math.abs(d)*7),k=>{const e=io(k);TT.a=a0+d*e;TT.z=lerp(z0,1,e);TT.still=0;for(const m of ['d','n'])if(m=='d'?S.k<.97:S.k>.33)for(let j=1;j<9;j++)unpack(bank(setName()+m),wrapF(Math.round(TT.a/STEP)+j*w));});TT.moving=0;}
+async function turnTo(to){T3.va=0;const t0=TT.t;TT.gt=null;TT.g=TT.gz=null;TT.hold=0;hover(null);$('home').hidden=true;const a0=TT.a,d=(((to-a0+180)%360)+360)%360-180,z0=TT.z,w=Math.sign(d);TT.moving=1;await run(Math.max(t0?700:0,Math.min(1100,260+Math.abs(d)*7)),k=>{const e=io(k);TT.a=a0+d*e;TT.t=t0*(1-e);TT.z=lerp(z0,1,e);TT.still=0;for(const m of ['d','n'])if(m=='d'?S.k<.97:S.k>.33)for(let j=1;j<9;j++)unpack(bank(setName()+m),wrapF(Math.round(TT.a/STEP)+j*w));});TT.moving=0;}
 async function settleT(){await turnTo(0);TT.want=0;if(calm)TT.on=0;else await run(260,()=>{});}
 function tickT(dt){sizeT();
   if(S.v!='tower'&&!TT.want&&!TT.on)return;const s=setName();
   if(TT.on!=TT.want){TT.on=calm?TT.want:cl(TT.on+Math.sign(TT.want-TT.on)*dt*5);dirty=true;}
   const F=TT.out?'o':'';if(S.k>.3||S.kt>.3)fill(s,'n'+F);if(S.k<.98||S.kt<.98)fill(s,'d'+F);
-  const c=TT.a/STEP,v=Math.sign((TT.g??TT.a)-TT.a);for(const m of ['d','n'])if(m=='d'?S.k<.97:S.k>.33){const b=bank(s+m+F),i=Math.round(c);for(const j of [0,1,-1,2*v,3*v,4*v,5*v,2,-2,3,-3])unpack(b,wrapF(i+j));if(b.n<FN&&!b.img.size)unpack(b,b.blob.findIndex(Boolean));if(b.img.size&&gapF(nearest(b,c),c)>3){let q=null,d=99;b.blob.forEach((x,j)=>{const e=gapF(j,c);if(x&&e<d){d=e;q=j;}});if(q!=null)unpack(b,q);}}
+  const c=TT.a/STEP,v=Math.sign((TT.g??TT.a)-TT.a);for(const m of ['d','n'])if(m=='d'?S.k<.97:S.k>.33){const b=bank(s+m+F),q2=GEO.on&&STEP<4?2:1,i=Math.round(c/q2)*q2;for(const j of [0,1,-1,2*v,3*v,4*v,5*v,2,-2,3,-3])unpack(b,wrapF(i+j*q2));if(b.n<FN&&!b.img.size)unpack(b,b.blob.findIndex(Boolean));if(b.img.size&&gapF(nearest(b,c),c)>3){let q=null,d=99;b.blob.forEach((x,j)=>{const e=gapF(j,c);if(x&&e<d){d=e;q=j;}});if(q!=null)unpack(b,q);}}
   if(!TT.want||TT.moving)return;if(!TT.warm&&TT.ready)warmT();if(TT.ready&&TT.still>.4&&bank(s+(S.k>.5?'n':'d')+F).n>=FN){outPack(S.k>.5?'n':'d',outA()).catch(()=>{});if(F)fill(s,S.k>.5?'n':'d');}const z=cover();if(TT.z<z){TT.z=Math.min(z,TT.z+(z-1)*dt*5+.0004);dirty=true;}
   if(TT.gz!=null){const d=TT.gz-TT.z;TT.z=calm||Math.abs(d)<.0008?TT.gz:TT.z+d*(1-Math.exp(-dt*11));if(TT.z==TT.gz)TT.gz=null;dirty=true;}
-  const R=wide()?STEP*2:STEP;T3.va=0;
-  if(TT.hold&&!down.size){TT.hold=0;const q=(TT.g??TT.a)-TT.a;TT.g=Math.round((TT.a+cl(calm?q:q+TT.v/4.2,-75,75))/R)*R;TT.r=4.2;}
+  tiltT();const R=TT.t?.01:wide()?4:STEP;T3.va=0;
+  if(TT.gt!=null){const d=reachT(TT.gt)-TT.t;TT.t=calm||Math.abs(d)<.0006?TT.t+d:TT.t+d*(1-Math.exp(-dt*(TT.hold?15:5)));if(TT.t==TT.gt&&!TT.hold)TT.gt=null;if(Math.abs(d)>1e-6){TT.still=0;dirty=true;}}
+  if(TT.hold&&!down.size){if(TT.gt!=null){const t=cl(TT.gt+(calm?0:(TT.vy||0)*.012),TT.out?0:-1,1);TT.gt=Math.abs(t)<.05?0:t;}TT.vy=0;TT.sx=TT.sy=TT.lift=0;TT.hold=0;const q=(TT.g??TT.a)-TT.a;TT.g=Math.round((TT.a+cl(calm?q:q+TT.v/4.2,-75,75))/R)*R;TT.r=4.2;}
   else if(TT.hold)TT.r=17;
   if(TT.g==null)TT.g=Math.round(TT.a/R)*R;
   const e=TT.g-TT.a,a0=TT.a;TT.r=lerp(TT.r||9,TT.hold?17:Math.abs(e)<1?7:TT.r||9,1-Math.exp(-dt*6));
-  if(Math.abs(e)>.012){TT.a=calm?TT.g:TT.a+e*(1-Math.exp(-dt*TT.r));TT.still=0;dirty=true;}else{if(!TT.hold)TT.a=TT.g;TT.still+=dt;if(!TT.hold)crisp();}
+  if(Math.abs(e)>.012){TT.a=calm?TT.g:TT.a+e*(1-Math.exp(-dt*TT.r));TT.still=0;dirty=true;}else{if(!TT.hold)TT.a=TT.g;TT.still+=dt;if(!TT.hold&&!TT.t)crisp();}
   TT.v=lerp(TT.v||0,dt?(TT.a-a0)/dt:0,.5);
   if(sharpF.img&&sharpF.al<1&&TT.still>.14){sharpF.al=calm?1:Math.min(1,sharpF.al+dt*3.5);dirty=true;}}
 /* which floor is under the pointer: outlines worked out from the same camera */
-/* the camera swings low towards the skyline once it leaves the opening view (same path as the renders) */
-function camT(){const c=C3[5],a=((TT.a%360)+360)%360;let u=Math.min(1,Math.min(a,360-a)/60);u=u*u*(3-2*u);const m=1+.2*u;return [c[0]*m,c[1]*m,lerp(c[2],31,u),c[3],lerp(c[4],-.128,u),c[5]*(1+((wide()?.56:.85)-1)*pullT()),c[6],c[7]+(wide()?335:500)*pullT()];}
-function castT(p){const c=camT(),t=-TT.a*Math.PI/180,x=p[0]*Math.cos(t)-p[1]*Math.sin(t)-c[0],y=p[0]*Math.sin(t)+p[1]*Math.cos(t)-c[1],z=p[2]-c[2],s=Math.sin(c[3]),k=Math.cos(c[3]),e=Math.sin(c[4]),q=Math.cos(c[4]),w=x*k*q+y*s*q+z*e;return at(turnM(),(c[6]+c[5]*(x*s-y*k)/w)*2200/2400,(c[7]-c[5]*(-x*k*e-y*s*e+z*q)/w)*2200/2400);}
+const castT=p=>cast(p)||[-9e3,-9e3];
 const hull=P=>{P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=Q=>{const o=[];for(const p of Q){while(o.length>1&&(o.at(-1)[0]-o.at(-2)[0])*(p[1]-o.at(-2)[1])-(o.at(-1)[1]-o.at(-2)[1])*(p[0]-o.at(-2)[0])<=0)o.pop();o.push(p);}o.pop();return o;};return h(P).concat(h(P.reverse()));};
 const TOPS={GF:[1.2,4.93],L1:[4.93,8.66],L2:[8.66,12.39],L3:[12.39,16.12],L4:[16.12,20],LR:[20,21.6]},band=id=>hull(TOPS[id].flatMap(z=>FOOT.map(p=>castT([p[0],p[1],z]))));
 const floorT=(x,y)=>[...M.L].reverse().map(l=>l.id).find(id=>inside(x,y,band(id)))||null;
@@ -1300,8 +1392,8 @@ function ui(){
     :f?`<h2>Flat ${no(f.n)}</h2><p>${f.t}, ${low(l.n)}</p><dl><div><dt>Inside</dt><dd>${m2(f.a[0])}</dd></div>${f.a[1]>0?`<div><dt>${porch(l,f)}</dt><dd>${m2(f.a[1])}</dd></div>`:''}<div><dt>Total</dt><dd>${m2(f.a[2])}</dd></div></dl><div class="row"><button class="ivory" data-go="walk">Walk through in 360</button><button class="ghost" data-go="plan" aria-expanded="false">Plan and sizes</button></div><button class="back" data-go="floor">Back to the ${low(l.n)}</button>`
     :S.l=='LR'?`<h2>Roof</h2><p>Pool, kids’ pool, cabana, bar and gym. Pick a number to stand there.</p><button class="back" data-go="tower">Back to the building</button>`
     :l?`<h2>${l.n}</h2><p>${words[cutOf(l.id).f.length]} flats. Pick one to step inside.</p><button class="back" data-go="tower">Back to the building</button>`
-    :TT.out?`<h1>Around the building</h1><p>Drag to look around Lusail.</p><div class="row"><button class="ivory" data-go="near">Go to the building</button></div>`
-    :`<h1>Choose your floor</h1><p>${matchMedia('(hover:none)').matches?'Drag to turn the building. Tap a floor to open it.':'Drag to turn the building. Click a floor to open it.'}</p><div class="row"><button class="ghost" data-go="far">See the surroundings</button></div>`;
+    :TT.out?`<h1>Around the building</h1><p>Drag any way to look around Lusail.</p><div class="row"><button class="ivory" data-go="near">Go to the building</button></div>`
+    :`<h1>Choose your floor</h1><p>${matchMedia('(hover:none)').matches?'Drag any way to turn the building. Tap a floor to open it.':'Drag any way to turn the building. Click a floor to open it.'}</p><div class="row"><button class="ghost" data-go="far">See the surroundings</button></div>`;
   document.querySelectorAll('#list [data-l]').forEach(b=>b.setAttribute('aria-current',b.dataset.l==S.l&&+b.dataset.n==S.n));
   if($('place').textContent!=said){said=$('place').textContent;$('say').textContent=said;}
   document.title=(S.v=='tower'?'':said+', ')+'Bliss Residences 3';
@@ -1362,7 +1454,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{T3.va=T3.ve=0;touch=e.pointerType=='touch';down.set(e.pointerId,[e.clientX,e.clientY]);moved=0;if(down.size==2){const [a,b]=[...down.values()];gap=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=99;}try{cv.setPointerCapture(e.pointerId);}catch(x){}});
 cv.addEventListener('pointermove',e=>{const d=down.get(e.pointerId);touch=e.pointerType=='touch';
   if(d){const dx=e.clientX-d[0],dy=e.clientY-d[1];if(moved+Math.hypot(dx,dy)<6&&down.size<2)return;moved+=Math.hypot(dx,dy);down.set(e.pointerId,[e.clientX,e.clientY]);if(busy)return;hover(null);
-    if(wake()){if(down.size==2){const [a,b]=[...down.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)near3(q/gap);gap=q;shove(dx/2,dy/2);}else if(e.shiftKey||e.buttons==2)shove(dx,dy);else{spin(dx,dy);T3.va=calm?0:cl(lerp(T3.va,dx,.5),-9,9);T3.ve=calm?0:cl(lerp(T3.ve,dy,.5),-6,6);T3.at=performance.now();}return;}
+    if(wake()){if(down.size==2){const [a,b]=[...down.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)near3(q/gap);gap=q;shove(dx/2,dy/2);}else if(e.shiftKey||e.buttons==2)shove(dx,dy);else{spin(dx,dy);TT.vy=lerp(TT.vy||0,dy,.4);T3.va=calm?0:cl(lerp(T3.va,dx,.5),-9,9);T3.ve=calm?0:cl(lerp(T3.ve,dy,.5),-6,6);T3.at=performance.now();}return;}
     $('turn').textContent='The 3D is still loading';if(!S.l||A.t<1)return;
     if(down.size==2){const [a,b]=[...down.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,q/gap);gap=q;}else{A.cam={...A.cam,x:A.cam.x+dx,y:A.cam.y+dy};keep();}return;}
   if(!touch)hover(under(e.clientX,e.clientY));});
@@ -1406,7 +1498,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1).split('-');if(
   ['d','n'].forEach(m=>pic(openF(m)));const h=HASH0.slice(1).split('-');if(h[0]&&(h[0]=='arrival'||M.L.some(l=>l.id==h[0])))drop();else if(h[0])homeT();if(h[0]=='arrival')to('arrival');else if(M.L.some(l=>l.id==h[0]))+h[1]&&h[0]!='LR'&&flat(h[0],+h[1])?to('flat',h[0],+h[1]):to('floor',h[0]);
   fill(setName(),(S.k>.5?'n':'d')+(TT.out?'o':''));setTimeout(load3,2600);
   setTimeout(()=>READY.reduce((p,d)=>p.then(()=>small(d)),Promise.resolve()),1500);})();
-window.__b={homeT,sharpF,FLY,turnM,TT,TS,floorT,T3,wake,spin,settle,S,A,M,to,hover,under,TOUR,enter,pull,camO,castF,get R(){return R;},get busy(){return busy;},best};
+window.__b={GEO,UPS,phT,homeT,sharpF,FLY,turnM,TT,TS,floorT,T3,wake,spin,settle,S,A,M,to,hover,under,TOUR,enter,pull,camO,castF,get R(){return R;},get busy(){return busy;},best};
 
 </script>
 </body>
