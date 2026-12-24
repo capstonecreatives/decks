@@ -1,0 +1,145 @@
+{
+ "schema": "director.project/1",
+ "name": "Poke District QND 2026 greeting",
+ "kind": "motion",
+ "created": "2026-12-17T17:25:20+00:00",
+ "gates": {
+  "brief": {
+   "at": "2026-12-17T17:31:15+00:00",
+   "note": "Client answered: 'I just need premium motion graphics' (no photos, no reference)",
+   "status": "approved",
+   "by": "root",
+   "file": "edit/brief.md",
+   "sha256": "80ff3de1310213aef4d0af2761414c3bf2a7a07814e6612000a8dfa1eb958dc0",
+   "history": [
+    {
+     "at": "2026-12-17T17:31:15+00:00",
+     "note": "Client answered: 'I just need premium motion graphics' (no photos, no reference)",
+     "status": "approved",
+     "by": "root",
+     "file": "edit/brief.md",
+     "sha256": "80ff3de1310213aef4d0af2761414c3bf2a7a07814e6612000a8dfa1eb958dc0"
+    }
+   ]
+  },
+  "concept": {
+   "at": "2026-12-17T17:32:49+00:00",
+   "note": "Client picked A — The Serration",
+   "status": "approved",
+   "by": "root",
+   "file": "edit/concepts.json",
+   "sha256": "8452b6a7c3e002442043119fad9f4261b6a2a3ff05ef143d0d04e35f1b097be2",
+   "history": [
+    {
+     "at": "2026-12-17T17:32:49+00:00",
+     "note": "Client picked A — The Serration",
+     "status": "approved",
+     "by": "root",
+     "file": "edit/concepts.json",
+     "sha256": "8452b6a7c3e002442043119fad9f4261b6a2a3ff05ef143d0d04e35f1b097be2"
+    }
+   ]
+  },
+  "script": {
+   "at": "2026-12-17T17:33:34+00:00",
+   "note": "AR: كل عام وقطر بخير · EN: Happy Qatar National Day · no sign-off",
+   "status": "approved",
+   "by": "root",
+   "file": "edit/script.md",
+   "sha256": "b1e53154004b0c10286a54aa37f6aaa6ad5bd3dba559b771776ea24394c02655",
+   "history": [
+    {
+     "at": "2026-12-17T17:33:34+00:00",
+     "note": "AR: كل عام وقطر بخير · EN: Happy Qatar National Day · no sign-off",
+     "status": "approved",
+     "by": "root",
+     "file": "edit/script.md",
+     "sha256": "b1e53154004b0c10286a54aa37f6aaa6ad5bd3dba559b771776ea24394c02655"
+    }
+   ]
+  },
+  "design": {
+   "status": "pending",
+   "history": []
+  },
+  "storyboard": {
+   "status": "pending",
+   "history": []
+  },
+  "animatic": {
+   "status": "pending",
+   "history": []
+  },
+  "rough": {
+   "status": "pending",
+   "history": []
+  },
+  "preview": {
+   "status": "pending",
+   "history": []
+  },
+  "final": {
+   "status": "pending",
+   "history": []
+  }
+ },
+ "todo": [],
+ "next": null,
+ "updated": "2026-12-18T08:14:31+00:00",
+ "feedback": [
+  {
+   "id": "F01",
+   "at": "2026-12-17T17:46:03+00:00",
+   "said": "We shud follow the actual logo of qnd and message font",
+   "on": null,
+   "status": "done",
+   "lessons": [],
+   "one_off": "Client confirmed QND committee permission and wants the official QND 2026 template (logo, slogan artwork, cream + gold border) for this greeting; specific to this client/occasion",
+   "done_at": "2026-12-17T17:50:57+00:00"
+  },
+  {
+   "id": "F02",
+   "at": "2026-12-17T18:04:33+00:00",
+   "said": "Why its basic",
+   "on": "preview/v04",
+   "status": "done",
+   "lessons": [
+    "L0001"
+   ],
+   "one_off": null,
+   "done_at": "2026-12-17T18:13:13+00:00"
+  },
+  {
+   "id": "F03",
+   "at": "2026-12-17T18:17:01+00:00",
+   "said": "Make it 15 seconds and give me a 4:5",
+   "on": "preview/v06",
+   "status": "done",
+   "lessons": [],
+   "one_off": "format/length request for this delivery",
+   "done_at": "2026-12-17T18:20:26+00:00"
+  },
+  {
+   "id": "F04",
+   "at": "2026-12-17T18:27:57+00:00",
+   "said": "Unslob the motion",
+   "on": "preview/v09",
+   "status": "done",
+   "lessons": [
+    "L0002"
+   ],
+   "one_off": null,
+   "done_at": "2026-12-17T18:30:30+00:00"
+  },
+  {
+   "id": "F05",
+   "at": "2026-12-18T08:13:52+00:00",
+   "said": "Add some effect animation using /director",
+   "on": "preview/v14",
+   "status": "done",
+   "lessons": [],
+   "one_off": "User meant the Bible verse widget, not this reel; no change to the reel",
+   "done_at": "2026-12-18T08:14:31+00:00"
+  }
+ ]
+}

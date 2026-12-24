@@ -1,0 +1,140 @@
+{
+ "engine": "video",
+ "range_s": [
+  0.0,
+  15.0
+ ],
+ "scale": 0.5,
+ "fps": 30.0,
+ "frames": 450,
+ "render_s": 2.8,
+ "total_s": 15.7,
+ "has_audio": false,
+ "seams": [
+  0.033,
+  3.067,
+  5.267,
+  5.933,
+  8.7,
+  10.1,
+  11.133
+ ],
+ "seams_auto": true,
+ "cuts_s": [],
+ "findings": [
+  {
+   "kind": "object-overshoot",
+   "t": 1.067,
+   "frame": 32,
+   "value": 6.9,
+   "severity": "INFO",
+   "negative": "landung-ohne-nachfedern",
+   "at_seam": false,
+   "note": "object y move overshoots 6.9% (objects: 3-8 % is the library target; changes span only 50% of the frame)"
+  },
+  {
+   "kind": "velocity-jump",
+   "t": 1.167,
+   "frame": 35,
+   "value": 0.75,
+   "severity": "WARN",
+   "negative": "geschwindigkeitssprung-an-rampen-naht",
+   "at_seam": false,
+   "note": "speed changes by 75% of peak between two frames (9.5 -> 49.2 px/f)"
+  },
+  {
+   "kind": "velocity-jump",
+   "t": 1.233,
+   "frame": 37,
+   "value": 0.87,
+   "severity": "WARN",
+   "negative": "geschwindigkeitssprung-an-rampen-naht",
+   "at_seam": false,
+   "note": "speed changes by 87% of peak between two frames (53.2 -> 7.0 px/f)"
+  }
+ ],
+ "transition_checks": [],
+ "motion_segments": [
+  {
+   "channel": "x",
+   "start_s": 0.233,
+   "dur_s": 1.333,
+   "amount": 534.248,
+   "overshoot_pct": 0.0,
+   "authored": {
+    "curve": "easeInCubic",
+    "dur_s": 1.193,
+    "rmse": 0.0176,
+    "start_s": 0.049
+   }
+  },
+  {
+   "channel": "y",
+   "start_s": 1.067,
+   "dur_s": 1.467,
+   "amount": -26.501,
+   "overshoot_pct": 6.9,
+   "authored": {
+    "curve": "SETTLE_SOFT",
+    "dur_s": 1.888,
+    "rmse": 0.0292,
+    "start_s": 1.054
+   }
+  },
+  {
+   "channel": "y",
+   "start_s": 8.667,
+   "dur_s": 1.4,
+   "amount": -113.755,
+   "overshoot_pct": 0.0,
+   "authored": {
+    "curve": "WHIP",
+    "dur_s": 1.716,
+    "rmse": 0.0026,
+    "start_s": 8.56
+   }
+  },
+  {
+   "channel": "scale",
+   "start_s": 8.833,
+   "dur_s": 0.767,
+   "amount": 0.94,
+   "overshoot_pct": 0.0,
+   "authored": {
+    "curve": "SWIPE",
+    "dur_s": 1.021,
+    "rmse": 0.0145,
+    "start_s": 8.635
+   }
+  },
+  {
+   "channel": "rot",
+   "start_s": 1.0,
+   "dur_s": 1.567,
+   "amount": -2.169,
+   "overshoot_pct": 13.2,
+   "authored": {
+    "curve": "settle(0.132)",
+    "dur_s": 2.585,
+    "rmse": 0.0287,
+    "start_s": 1.038
+   }
+  },
+  {
+   "channel": "rot",
+   "start_s": 8.667,
+   "dur_s": 1.4,
+   "amount": -7.194,
+   "overshoot_pct": 0.0,
+   "authored": {
+    "curve": "WHIP",
+    "dur_s": 1.758,
+    "rmse": 0.0036,
+    "start_s": 8.556
+   }
+  }
+ ],
+ "input": "/home/user/decks/poke-district-qnd2026/preview/v07/PokeDistrict_QND2026_4x5_v07.mp4",
+ "input_mtime": 1797531626.6774151,
+ "input_size": 4836755
+}

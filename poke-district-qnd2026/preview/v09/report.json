@@ -1,0 +1,129 @@
+{
+ "engine": "video",
+ "range_s": [
+  0.0,
+  15.0
+ ],
+ "scale": 0.5,
+ "fps": 30.0,
+ "frames": 450,
+ "render_s": 3.5,
+ "total_s": 19.4,
+ "has_audio": false,
+ "seams": [
+  0.033,
+  0.433,
+  0.467,
+  1.867,
+  1.967,
+  3.0,
+  3.067,
+  3.467,
+  5.267,
+  5.933,
+  6.0,
+  6.1,
+  8.7,
+  11.133
+ ],
+ "seams_auto": true,
+ "cuts_s": [
+  0.433
+ ],
+ "findings": [
+  {
+   "kind": "camera-overshoot",
+   "t": 0.933,
+   "frame": 28,
+   "value": 6.6,
+   "severity": "WARN",
+   "negative": "landung-ohne-nachfedern",
+   "at_seam": false,
+   "note": "whole-frame y move overshoots 6.6% (camera never overshoots; changes span 60% of the frame)"
+  }
+ ],
+ "transition_checks": [],
+ "motion_segments": [
+  {
+   "channel": "x",
+   "start_s": 0.1,
+   "dur_s": 0.3,
+   "amount": 10.527,
+   "overshoot_pct": 0.0,
+   "authored": {
+    "curve": "DIVE",
+    "dur_s": 0.393,
+    "rmse": 0.0155,
+    "start_s": -0.002
+   }
+  },
+  {
+   "channel": "x",
+   "start_s": 0.433,
+   "dur_s": 1.2,
+   "amount": 376.368,
+   "overshoot_pct": 0.0,
+   "authored": {
+    "curve": "easeInOutCubic",
+    "dur_s": 1.456,
+    "rmse": 0.0153,
+    "start_s": 0.201
+   }
+  },
+  {
+   "channel": "y",
+   "start_s": 0.933,
+   "dur_s": 1.5,
+   "amount": -24.605,
+   "overshoot_pct": 6.6,
+   "authored": {
+    "curve": "SETTLE_SOFT",
+    "dur_s": 1.604,
+    "rmse": 0.0395,
+    "start_s": 1.056
+   }
+  },
+  {
+   "channel": "y",
+   "start_s": 8.667,
+   "dur_s": 1.367,
+   "amount": -77.65,
+   "overshoot_pct": 0.0,
+   "authored": {
+    "curve": "INOUT",
+    "dur_s": 1.637,
+    "rmse": 0.0039,
+    "start_s": 8.585
+   }
+  },
+  {
+   "channel": "rot",
+   "start_s": 0.9,
+   "dur_s": 1.033,
+   "amount": -0.891,
+   "overshoot_pct": 0.0,
+   "authored": {
+    "curve": "easeOutCubic",
+    "dur_s": 0.661,
+    "rmse": 0.635,
+    "start_s": 1.393
+   }
+  },
+  {
+   "channel": "rot",
+   "start_s": 8.667,
+   "dur_s": 1.367,
+   "amount": -3.753,
+   "overshoot_pct": 0.0,
+   "authored": {
+    "curve": "INOUT",
+    "dur_s": 1.578,
+    "rmse": 0.004,
+    "start_s": 8.609
+   }
+  }
+ ],
+ "input": "/home/user/decks/poke-district-qnd2026/preview/v07/PokeDistrict_QND2026_9x16_v07.mp4",
+ "input_mtime": 1797531626.673142,
+ "input_size": 6132056
+}

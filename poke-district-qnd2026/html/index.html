@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Director HTML Starter</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  canvas#stage { display: block; }
+  #err { position: fixed; inset: 0; color: #f66; font: 16px/1.4 monospace; padding: 24px; white-space: pre-wrap; display: none; }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="err"></div>
+<!-- Every frame is a pure function of t. No requestAnimationFrame, no Date, no Math.random in drawing code.
+     Open in a browser with ?play=1 to watch a (non-deterministic, preview-only) realtime loop. -->
+<script src="lib/curves.js"></script>
+<script src="lib/transition.js"></script>
+<script src="lib/runtime.js"></script>
+<script src="scene.js"></script>
+</body>
+</html>

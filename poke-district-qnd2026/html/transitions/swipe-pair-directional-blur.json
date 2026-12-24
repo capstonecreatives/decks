@@ -1,0 +1,94 @@
+{
+ "id": "swipe-pair-directional-blur",
+ "name": "Swipe-Paar mit Richtungsunschaerfe",
+ "family": "swipe",
+ "summary": "Altes und neues Bild haengen nebeneinander und schieben gemeinsam um eine volle Bildbreite nach links; die Unschaerfe kommt aus der Geschwindigkeit und ist nur in der Mitte da.",
+ "use_when": "Kapitelwechsel zwischen zwei flachen UI-Szenen im Keynote-Stil, wenn kein Objekt die Naht tragen kann.",
+ "styles": [
+  "keynote-ui"
+ ],
+ "duration_s": 0.4,
+ "phases": [
+  {
+   "role": "out",
+   "target": "scene",
+   "start_s": 0,
+   "dur_s": 0.4,
+   "curve": {
+    "type": "named",
+    "name": "SWIPE"
+   },
+   "props": {
+    "x": [
+     0,
+     -1080
+    ]
+   }
+  },
+  {
+   "role": "in",
+   "target": "scene",
+   "start_s": 0,
+   "dur_s": 0.4,
+   "curve": {
+    "type": "named",
+    "name": "SWIPE"
+   },
+   "props": {
+    "x": [
+     1080,
+     0
+    ]
+   }
+  }
+ ],
+ "overlap_s": 0.4,
+ "handoff": "Beide Szenen sitzen an einer gemeinsamen Achse (x_neu = Bildbreite + x_alt): eine Kurve, eine Geschwindigkeit, keine Naht.",
+ "overshoot": {
+  "pct": 0,
+  "applies_to": "none"
+ },
+ "motion_blur": {
+  "type": "directional",
+  "max_px": 27.0,
+  "follows_velocity": true
+ },
+ "sfx": [
+  {
+   "kind": "whoosh",
+   "offset_s": 0.2,
+   "anchor": "start",
+   "gain_db": -17
+  }
+ ],
+ "measured": {
+  "is_measured": true,
+  "fps_source": 60,
+  "method": "aus dem Code gelesen (g = 60stel Sekunden), px von 1920 auf 1080 Breite umgerechnet",
+  "raw": "swipeX = -W*run(q, 496, 24, SWIPE); swipeBlur = min(48, |dx/Frame|*0.12) bei 1920; Peak bei 46% der Dauer = 403 px/60stel; SFX whoosh_swipe gp 508 mit Ton-Spitze ausgerichtet, -17 dB"
+ },
+ "rules": [
+  "Bei zwei Elementen, die EINE Bewegung sein sollen, haengt der Nachfolger an der Kurve des Vorgaengers (Fortschritt des Ausgangs als Eingang benutzen); gleicher Startframe allein reicht nicht.",
+  "Kraeftigen Blur nur bei Zoom-Uebergaengen; bei Swipes traegt die Verschiebung, Blur halbieren, sonst wird es matschig.",
+  "Zwischen zwei Grafiken nie hart schneiden: Push-through-Z oder ein Element, das weitermorpht, traegt die Naht."
+ ],
+ "verdict": "approved",
+ "shareable": true,
+ "source": {
+  "kind": "own-project",
+  "ref": "own project"
+ },
+ "implementation": [
+  {
+   "lang": "html",
+   "path": "templates/html-starter/lib/transition.js",
+   "symbol": "Transition.drawCanvas"
+  },
+  {
+   "lang": "remotion",
+   "path": "templates/remotion-starter/src/lib/LibraryTransition.tsx",
+   "symbol": "LibraryTransition"
+  }
+ ],
+ "license_note": "measured values from the director library; code in this starter is original"
+}

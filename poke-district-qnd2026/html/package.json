@@ -1,0 +1,15 @@
+{
+  "name": "director-html-starter",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Deterministic HTML/canvas renderer: every frame is a pure function of t, captured frame by frame into ffmpeg.",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs --out out/render.mp4",
+    "preview": "node render.mjs --out out/preview.mp4 --scale 0.5 --force",
+    "verify": "node render.mjs --out out/verify.mp4 --from 0 --to 1 --scale 0.25 --verify-seek --force"
+  },
+  "dependencies": {
+    "puppeteer-core": "25.13.0"
+  }
+}

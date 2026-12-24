@@ -1,0 +1,41 @@
+{
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "platform": "reels",
+ "duration_s": 15,
+ "beats": "beats.json",
+ "fonts": [
+  {
+   "family": "Inter Tight",
+   "url": "fonts/InterTight-VF.ttf",
+   "weight": "800",
+   "style": "normal"
+  },
+  {
+   "family": "Inter Tight",
+   "url": "fonts/InterTight-VF.ttf",
+   "weight": "600",
+   "style": "normal"
+  },
+  {
+   "family": "Ruqaa",
+   "url": "fonts/ArefRuqaa-Bold.ttf",
+   "weight": "700",
+   "style": "normal"
+  },
+  {
+   "family": "PlexAr",
+   "url": "fonts/IBMPlexSansArabic-Bold.ttf",
+   "weight": "700",
+   "style": "normal"
+  },
+  {
+   "family": "PlexAr",
+   "url": "fonts/IBMPlexSansArabic-SemiBold.ttf",
+   "weight": "600",
+   "style": "normal"
+  }
+ ],
+ "signature_offset_x": 1255
+}

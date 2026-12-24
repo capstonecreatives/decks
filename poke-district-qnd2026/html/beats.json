@@ -1,0 +1,3 @@
+{"fps": 30, "duration_s": 15, "beats": [
+ {"id": "draw", "t_s": 0.0}, {"id": "morph", "t_s": 1.85}, {"id": "tiles", "t_s": 3.2}, {"id": "arabic", "t_s": 3.45},
+ {"id": "wrap", "t_s": 5.05}, {"id": "logo", "t_s": 6.25}, {"id": "english", "t_s": 6.85}, {"id": "date", "t_s": 7.15}]}
