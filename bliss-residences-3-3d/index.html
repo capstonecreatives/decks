@@ -1356,11 +1356,11 @@ async function pullRun(out,q=1){TT.gt=null;if(TT.t){const t0=TT.t;$('lands').cla
   if(out)TT.z=cover();else{TT.away=TT.a==HOME?0:1;$('home').hidden=!TT.away;hintT();}}
 async function pull(out){if(busy||!TT.ready||S.v!='tower'||!TT.want||!!TT.out==!!out)return;busy=true;TT.fly=1;try{await pullRun(out?1:0);}catch(e){console.warn('surroundings',e);TT.moving=0;STEPS=null;TT.o=TT.out;if(!out)homeT();else{say('The surroundings did not load. Check the connection, then try again.',1);setTimeout(()=>{if(S.v=='tower'&&!busy)ui();},3500);}}finally{TT.fly=0;busy=false;dirty=true;if(next){const q=next;next=null;to(...q);}}}
 /* names of real places, at their real positions, seen from the far camera */
-const LAND=[['Bliss Residences 3',[0,0,27]],['Lusail Stadium',[51,1039,82]],['Lusail Plaza Towers',[-626,-437,325]],['Lusail Boulevard',[-690,470,14]],['Crescent Park',[20,118,16]]];
+const LAND=[['Bliss Residences 3',[0,0,27]],['Lusail Stadium',[51,1039,82]],['Lusail Plaza Towers',[-626,-437,325]],['Lusail Boulevard',[-690,470,14]],['Crescent Park',[20,118,16]],['Lusail Expressway',[-186,-525,2]],['Lusail Expressway',[207,-809,2]],['Seef Lusail',[162,-1293,8]],['Waterfront District',[-375,-650,8]],['Qetaifan Island',[-268,-1758,4]],['Qetaifan Island',[-944,-1611,4]],['Qetaifan Island',[271,-3023,4]]];
 $('lands').innerHTML=LAND.map(l=>`<span>${l[0]}</span>`).join('');
 const castF=p=>cast(p);
 const onBliss=(x,y)=>{const p=castF([0,0,11]);return p&&Math.hypot(x-p[0],y-p[1])<Math.max(44,castF([0,0,0])[1]-castF([0,0,24])[1]);};
-function landT(){if(!TT.out||TT.o<1)return;const b=$('lands').children,put=[];LAND.forEach((l,i)=>{const p=castF(l[1]),e=b[i],w=e.offsetWidth/2,top=narrow()?176:86,on=p&&p[0]>w+8&&p[0]<W-w-8&&p[1]>(TT.t?70:-H*.1)&&p[1]<H-(narrow()?230:150);e.style.opacity=on?1:0;if(!on){e.up=null;return;}
+function landT(){if(!TT.out||TT.o<1)return;const b=$('lands').children,put=[],seen={};LAND.forEach((l,i)=>{const p=castF(l[1]),e=b[i],w=e.offsetWidth/2,top=narrow()?176:86,on=p&&!seen[l[0]]&&p[0]>w+8&&p[0]<W-w-8&&p[1]>(TT.t?70:-H*.1)&&p[1]<H-(narrow()?230:150);e.style.opacity=on?1:0;if(!on){e.up=null;return;}seen[l[0]]=1;
   /* two names never lie on top of each other: the later one steps up */
   const y=Math.max(top,p[1]-48);let up=0;for(let n=0;n<3;n++)for(const q of put)if(Math.abs(q.x-p[0])<q.w+w+6&&Math.abs(q.y-(y-up))<36)up=y-q.y+36;put.push({x:p[0],y:y-up,w});
   e.up=e.up==null||calm?up:Math.abs(up-e.up)<.4?up:e.up+(up-e.up)*.16;if(e.up!=up)dirty=true;e.style.setProperty('--h',18+e.up+'px');e.style.transform=`translate(${(p[0]-w).toFixed(1)}px,${(y-e.up).toFixed(1)}px)`;});}
