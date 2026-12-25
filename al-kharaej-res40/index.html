@@ -99,6 +99,8 @@ body.flying #load.off{transition:opacity .35s,visibility .35s}#fly{position:fixe
 body.flying>:not(#live,#scene,#fly,#load,#say){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important;animation:none!important}
 body.landed>#shade{animation:arrive .9s ease-out backwards}body.landed>#bar{animation:arrive .9s .1s ease-out backwards}body.landed>#info,body.landed>#time{animation:arrive .9s .35s ease-out backwards}body.landed>#lands,body.landed>#views,body.landed>#spots,body.landed>#turn,body.landed>#src,body.landed>#home{animation:arrive .9s .6s ease-out backwards}@keyframes arrive{from{opacity:0}}
 #info,#info *{pointer-events:none}#info button,#info a,#info button *,#info input,#info select{pointer-events:auto}
+#tags{position:fixed;left:calc(50% + 162px);bottom:26px;height:48px;border-radius:99px;padding:0 14px 0 18px;display:flex;align-items:center;gap:10px;font-weight:600;z-index:3;white-space:nowrap;cursor:pointer}#tags i{width:34px;height:20px;border-radius:99px;background:rgba(241,233,219,.24);position:relative;transition:background .2s}#tags i:after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--ivory);transition:transform .2s,background .2s}#tags[aria-checked=true] i{background:var(--ivory)}#tags[aria-checked=true] i:after{transform:translateX(14px);background:var(--ink)}body:not([data-v=tower]) #tags{display:none}
+@media(max-width:1040px){#tags{left:auto;right:20px;bottom:88px}}@media(max-width:760px){#tags{right:16px;bottom:auto;top:130px;height:44px}body[data-v=tower] #home{left:16px;transform:none}}@media(prefers-reduced-motion:reduce){#tags i,#tags i:after{transition:none}}body.landed>#tags{animation:arrive .9s .6s ease-out backwards}
 </style>
 </head>
 <body data-v="tower">
@@ -118,7 +120,7 @@ body.landed>#shade{animation:arrive .9s ease-out backwards}body.landed>#bar{anim
 <section id="info"></section>
 <div id="card" class="glass"></div>
 <div id="time" class="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><div><output id="tw" for="t"></output><input id="t" type="range" min="0" max="100" value="0" aria-label="Time of day"></div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></div>
-<p id="turn" class="glass">Loading the 3D</p><button id="home" class="glass" hidden>Reset the view</button>
+<button id="tags" class="glass" role="switch" aria-checked="true" aria-label="Landmark labels"><span>Labels</span><i></i></button><p id="turn" class="glass">Loading the 3D</p><button id="home" class="glass" hidden>Reset the view</button>
 <p id="src" hidden>Map: Centre for GIS, State of Qatar, © OpenStreetMap contributors</p>
 <aside id="plan" class="glass" aria-label="Plan and room sizes" hidden></aside>
 <p id="say" role="status"></p>
@@ -396,10 +398,10 @@ function wake(){ /* false while the 3D is still loading */
   if(S.v=='tower')return wakeT();return !busy&&S.l&&A.t>=1&&FT.ready();}
 function spin(dx,dy){if(TT.want)return spinT(dx,dy);FT.spin(dx,dy);dirty=true;}
 function near3(k,x,y,hand,fine){if(TT.want)return zoomT(k,x,y,hand,fine);zoomF(W/2,H/2,k);}
-function shove(dx,dy){if(TT.want){if(TT.mid)return;if(TT.z>1.01){TT.fx=W/2;TT.fy=H/2;TT.px=(TT.px||0)+dx;TT.py=(TT.py||0)+dy;panT(1);dirty=true;}else if(down.size<2)spinT(dx);return;}A.cam={...A.cam,x:A.cam.x+dx,y:A.cam.y+dy};keep();}
+function shove(dx,dy){if(TT.want){if(TT.z>1.01&&!TT.mid){TT.fx=W/2;TT.fy=H/2;TT.px=(TT.px||0)+dx;TT.py=(TT.py||0)+dy;panT(1);dirty=true;}else if(down.size<2)spinT(dx);return;}A.cam={...A.cam,x:A.cam.x+dx,y:A.cam.y+dy};keep();}
 async function settle(){if(S.l)await FT.back();}
 function drop(){TT.want=TT.on=0;TT.moving=0;T3.want=T3.on=0;T3.va=T3.ve=0;cv.style.opacity=1;$('live').style.visibility='hidden';$('home').hidden=true;}
-function live(dt){tickZ(dt);tickF2(dt);tickT(dt);tickF(dt);{const h=!!S.l;if($('src').hidden!=h)$('src').hidden=h;document.body.classList.toggle('street',!!T3.want&&S.v=='arrival');}
+function live(dt){tickZ(dt);tickH(dt);tickF2(dt);tickT(dt);tickF(dt);{const h=!!S.l;if($('src').hidden!=h)$('src').hidden=h;document.body.classList.toggle('street',!!T3.want&&S.v=='arrival');}
    /* once a frame */
   if(!T3.api)return;if(T3.on!=T3.want){T3.on=calm?T3.want:cl(T3.on+Math.sign(T3.want-T3.on)*dt*5);cv.style.opacity=1-T3.on;if(!T3.on)$('live').style.visibility='hidden';}
   if(T3.want&&!down.size&&(Math.abs(T3.va)>.02||Math.abs(T3.ve)>.02)){spin(T3.va,T3.ve);const q=Math.exp(-dt*5);T3.va*=q;T3.ve*=q;}
@@ -426,7 +428,7 @@ function crisp(){ /* standing still on a large screen: the full size picture */
   if(!wide()||TT.still<.14)return;const m=S.k>.5?'n':'d',i=wrapF(Math.round(TT.a/4)*4/STEP),k=m+i+(TT.out?'o':'');if(sharpF.k==k)return;sharpF.k=k;sharpF.img=null;sharpF.al=0;const p=new Image();p.src=`turn/${TT.out?'farfull':'full'}/${m}${nameF(i)}.webp`;new Promise((ok,no)=>{p.onload=ok;p.onerror=no;}).then(()=>ripe(p)).then(()=>{if(sharpF.k==k){sharpF.img=p;dirty=true;}}).catch(()=>{if(sharpF.k==k)sharpF.k='';});}
 const cover=()=>1;
 const turnM=()=>{const h=baseM(0),s=Math.max(1,TT.z),x=W/2,y=H*.5;return panC([h[0]*s,0,0,h[0]*s,x+(h[4]-x)*s,y+(h[5]-y)*s],[x,y],1);};
-function drawTurn(a){if(TT.o>0&&TT.o<1)return drawOut(a);const F=TT.out?'o':'',M0=F?baseM(1):turnM(),B=frameBox(),c=TT.a/STEP,ci=Math.round(c),near0=Math.abs(c-ci)<.006,paint=(p,al)=>{if(al<=.003)return;g.globalAlpha=al;set(M0);g.drawImage(p,B[0],B[1],B[2],B[3]);flatM();};
+function drawTurn(a){if(TT.o>0&&TT.o<1)return TT.mid?drawMid(a):drawOut(a);const F=TT.out?'o':'',M0=F?baseM(1):turnM(),B=frameBox(),c=TT.a/STEP,ci=Math.round(c),near0=Math.abs(c-ci)<.006,paint=(p,al)=>{if(al<=.003)return;g.globalAlpha=al;set(M0);g.drawImage(p,B[0],B[1],B[2],B[3]);flatM();};
   const k=sm(.36,.95,S.k),still=m=>F?null:Math.abs(TT.a-HOME)<.04?pic(openF(m,1)).img:null,bk=m=>bank(setName()+m+F),has=m=>bk(m).img.size||still(m)?1:0,dn=has('d'),nn=has('n'),D=dn&&(k<.995||!nn),N=nn&&(k>.005||!dn),top=m=>{if(TT.still>.14&&sharpF.img&&sharpF.k==m+wrapF(ci)+F&&near0)return sharpF.img;return null;};
   const U=[D&&bk('d'),N&&bk('n')].filter(Boolean);let L=null,H1=null;
   if(TT.t||!near0||!U.every(b=>b.img.has(wrapF(ci)))){const have=i=>U.length&&U.every(b=>b.img.has(wrapF(i)));const q=1,j0=Math.floor((c+1e-4)/q)*q;for(let j=j0,n=0;n<9;n++,j-=q)if(have(j)){L=j;break;}for(let j=j0+q,n=0;n<9;n++,j+=q)if(have(j)){H1=j;break;}if(L==null)L=H1;if(H1==null)H1=L;}
@@ -444,10 +446,9 @@ function wakeT(){if(!TT.ready||busy)return false;TT.moved=1;if(TT.mid)return tru
 const hintT=()=>{$('turn').hidden=!$('home').hidden||(S.v!='tower'&&!FT.ready())||(S.v=='tower'&&!!TT.ready&&narrow());};
 function openT(){TT.t=0;TT.gt=null;TT.seen=TT.want=TT.on=TT.out=TT.o=1;TT.a=OPEN;TT.z=1;TT.g=TT.gz=null;TT.moving=TT.away=0;$('home').hidden=$('turn').hidden=true;openO();dirty=true;}
 function homeT(){TT.t=0;TT.gt=null;TT.seen=1;TT.g=TT.gz=null;if(TT.out||TT.o){TT.out=TT.o=0;ui();}TT.want=TT.on=1;TT.a=HOME;TT.z=1;TT.moving=TT.away=0;$('home').hidden=true;hintT();dirty=true;}
-/* half way the building is only finished from this side: a drag first settles on the nearer end, then turns */
-function spinT(dx,dy=0){const me=TT.mid;if(me){if(!me.dx){TT.q=TT.o>.5?-ZL():0;TT.qr=15;}me.dx=(me.dx||0)+dx;return;}TT.g=(TT.g??TT.a)-dx*cl(330/W,.2,.62);TT.hold=1;TT.still=0;dirty=true;
+function spinT(dx,dy=0){TT.g=(TT.g??TT.a)-dx*cl(330/W,.2,.62);TT.hold=1;TT.still=0;dirty=true;
   if(!GEO.on)return;TT.sx=(TT.sx||0)+Math.abs(dx);TT.sy=(TT.sy||0)+dy;if(!TT.lift){if(Math.abs(TT.sy)<12||Math.abs(TT.sy)<TT.sx*.45)return;TT.lift=1;dy=Math.sign(TT.sy)*2;}
-  const o=TT.out?1:0,p=phiO(o,TT.a),t=TT.gt??TT.t,d=dy*cl(150/H,.12,.3);TT.gt=cl(t+d/(t+d*.01>0?86-p:Math.max(6,p-LV[0][0])),o||p<LV[0][0]+4?0:-1,1);}
+  const o=oNow(),p=phiO(o,TT.a),t=TT.gt??TT.t,d=dy*cl(150/H,.12,.3);TT.gt=cl(t+d/(t+d*.01>0?86-p:Math.max(6,p-LV[0][0])),o==1||phiO(0,TT.a)<LV[0][0]+4?0:-1,1);}
 /* ---- zoom that follows the hand: one scale from close up (above 0) through the building in full (0) out to the district (-ZL) ---- */
 const ZMAX=2.4,ZL=()=>{const s=o=>{const c=camO(o,0);return c.f/Math.hypot(c.p[0],c.p[1],c.p[2]-30);};return cl(Math.log(s(0)*heroFit()[0]/s(1)/baseM(1)[0]),.9,2.6);};
 const wheelK=e=>Math.exp(-cl(e.deltaY*(e.deltaMode==1?16:e.deltaMode==2?H:1),-240,240)*(e.ctrlKey?.01:.0018));
@@ -460,31 +461,24 @@ const zoomT=(k,x=W/2,y=H/2,hand,fine)=>{if(TT.fly)return;TT.qr=hand?28:fine?16:9
   if(q<0&&TT.z<=1.002){midOn(q);return;}
   TT.zo=Math.min(0,q);TT.gz=Math.exp(Math.max(0,q));if(q<0)soonT();dirty=true;};
 /* the steps for this side are fetched as soon as they are likely to be needed */
-const openN=async a=>{const st=await openOut(a);await midNear(st,Object.keys(st).filter(m=>st[m]&&st[m][10]));return st;};
-let PRE=null;const dropP=()=>{const q=PRE;PRE=null;if(q)q.p.then(freeO).catch(()=>{});};
-const preO=a=>{const k=setName()+wantM().join('')+a;if(PRE&&PRE.k==k)return;dropP();const q=PRE={k,p:openN(a)};q.p.catch(()=>{if(PRE==q)PRE=null;});};
-const takeP=a=>{const k=setName()+wantM().join('')+a;if(PRE&&PRE.k==k){const q=PRE.p;PRE=null;return q;}dropP();return openN(a);};
-const soonT=()=>{const a=outA(),d=((a-TT.a+180)%360+360)%360-180;preO(a);if(!TT.t&&Math.abs(d)>.05){TT.g=TT.a+d;TT.hold=0;TT.r=7;}};
+const preO=a=>{if(GEO.on)allS(a);};
+const soonT=()=>preO(outA());
 /* the point under the pointer stays under the pointer, and the picture always fills the screen */
 const panC=(m,c,p)=>{const x=cl(c[0],0,W),y=cl(c[1],0,H),s=Math.max(0,TT.z-1);TT.cx=x;TT.cy=y;return [m[0],0,0,m[3],m[4]+cl(p?TT.px||0:0,-s*(W-x),s*x),m[5]+cl(p?TT.py||0:0,-s*(H-y),s*y)];};
 function panT(r){turnM();const x=TT.cx,y=TT.cy,s=Math.max(0,TT.z-1);TT.px=cl(((TT.fx??x)-x)*(1-r)+(TT.px||0)*r,-s*(W-x),s*x);TT.py=cl(((TT.fy??y)-y)*(1-r)+(TT.py||0)*r,-s*(H-y),s*y);}
-/* leaving either end: the steps for the nearest finished side are fetched while the building turns those few degrees */
-function midOn(q){const me=TT.mid={s:setName(),a0:TT.a,t0:TT.t,A:outA(),k:0,from:TT.out?1:0,ok:0,p:TT.out?-ZL():0};me.d=((me.A-me.a0+180)%360+360)%360-180;me.T=Math.abs(me.d)<.05&&!me.t0?.001:Math.min(.75,.16+Math.abs(me.d)*.016+Math.abs(me.t0)*.5);
-  TT.q=q;TT.moving=1;TT.moved=1;TT.gt=TT.g=TT.gz=null;TT.hold=0;TT.z=1;TT.px=TT.py=0;T3.va=0;hover(null);$('home').hidden=$('turn').hidden=true;
-  me.w=setTimeout(()=>{if(TT.mid==me&&!me.ok)$('info').classList.add('wait');},400);
-  (async()=>{if(!GEO.on&&GEO.ready)await Promise.race([GEO.ready,new Promise(r=>setTimeout(r,9000))]);const st=await takeP(me.A);if(TT.mid!=me)return freeO(st);STEPS=st;me.ok=1;})().catch(e=>{console.warn('surroundings',e);if(TT.mid==me){TT.o=me.from;midOff(me.from);if(me.from==0)say('The surroundings did not load. Check the connection, then try again.');}}).finally(()=>{clearTimeout(me.w);$('info').classList.remove('wait');});}
-async function midNear(st,ms){for(const m of ms){const p=await nearF(m,st.a);if(p)st[m][0]={p,t:FLY.load(p)};const i=wrapF(Math.round(st.a/STEP)),b=bank(st.s+m),f=bank(st.s+m+'o');if(b.blob[i]&&!b.img.has(i))b.img.set(i,await createImageBitmap(b.blob[i]));if(!f.img.has(i))f.img.set(i,await createImageBitmap(st[m][10].p));}}
-const freeO=st=>{for(const m of 'dn')if(st[m])st[m].forEach((x,l)=>{if(!x)return;FLY.free(x.t);if(l>0&&x.p.close)x.p.close();});};
-function midOff(out){const me=TT.mid,st=STEPS;TT.mid=null;STEPS=null;TT.o=out;TT.out=out;TT.moving=0;TT.still=0;sharpF.k='';sharpF.img=null;TT.z=1;TT.zo=0;TT.px=TT.py=0;if(!out&&TT.q>.002){TT.z=cl(Math.exp(me.p),1,ZMAX);TT.gz=Math.exp(TT.q);TT.zr=TT.qr;TT.skip=1;}else TT.zv=0;if(me.ok)TT.a=me.A;
-  if(st){freeO(st);for(const m of 'dn')if(st[m])freeT(st.s+m+(out?'':'o'));}ui();if(!out){TT.away=TT.a==HOME?0:1;$('home').hidden=!TT.away;hintT();}dirty=true;if(me.dx&&TT.want&&S.v=='tower')spinT(cl(me.dx,-W/2,W/2));if(me.done)me.done.forEach(f=>f());}
+/* leaving either end: the building stays on the side and at the height it was, only the distance changes */
+function midOn(q){const me=TT.mid={s:setName(),from:TT.out?1:0,ok:0,p:TT.out?-ZL():0,T:performance.now()};
+  TT.q=q;TT.moving=1;TT.moved=1;TT.gz=null;TT.z=1;TT.px=TT.py=0;TT.nv=S.k>.5?1:0;T3.va=0;hover(null);$('home').hidden=$('turn').hidden=true;
+  me.w=setTimeout(()=>{if(TT.mid==me&&!me.ok)$('info').classList.add('wait');},400);}
+function midOff(out){const me=TT.mid;clearTimeout(me.w);$('info').classList.remove('wait');TT.mid=null;TT.o=out;TT.out=out;TT.moving=0;TT.still=0;sharpF.k='';sharpF.img=null;TT.z=1;TT.zo=0;TT.px=TT.py=0;if(out&&TT.t<0){TT.t=0;TT.gt=null;}if(!out&&TT.q>.002){TT.z=cl(Math.exp(me.p),1,ZMAX);TT.gz=Math.exp(TT.q);TT.zr=TT.qr;TT.skip=1;}else TT.zv=0;
+  for(const m of 'dn')freeT(me.s+m+(out?'':'o'));ui();if(!out){TT.away=TT.a==HOME?0:1;$('home').hidden=!TT.away;hintT();}dirty=true;if(me.done)me.done.forEach(f=>f());}
 const midEnd=(out,r)=>new Promise(ok=>{const me=TT.mid;if(!me)return ok();TT.q=out?-ZL():0;TT.qr=r*1.7;(me.done=me.done||[]).push(ok);});
 function tickZ(dt){const me=TT.mid;if(!me)return;const L=ZL();if(me.s!=setName()){TT.o=TT.out;TT.q=0;return midOff(TT.out);}
-  me.k=calm?1:Math.min(1,me.k+dt/me.T);const e=io(me.k);TT.a=me.a0+me.d*e;TT.t=me.t0*(1-e);
-  if(TT.t||me.k<1)for(const m of wantM())unpack(bank(me.s+m+(me.from&&!TT.o?'o':'')),wrapF(Math.round(TT.a/STEP)));dirty=true;
-  if(!me.ok||TT.t||Math.abs(me.A-TT.a)%360>2.5&&Math.abs(me.A-TT.a)%360<357.5){TT.zv=0;return;}
-  for(const m of wantM())if(!STEPS[m]&&me.more!=m){me.more=m;const st=STEPS;(async()=>{const d=await outPack(m,st.a),L=[];await Promise.all(Object.keys(d).map(async l=>{const p=await createImageBitmap(bytes(d[l]));L[l]={p,t:FLY.load(p)};}));const o={a:st.a,s:st.s,[m]:L};await midNear(o,[m]);if(STEPS==st)st[m]=L;else freeO(o);})().catch(()=>{});}
-  const to=cl(TT.q,-L,Math.log(ZMAX)),r=calm?[to,0]:springZ(me.p,to,TT.zv||0,TT.qr,dt,TT.qr>20?5:3.4);me.p=r[0];TT.zv=r[1];if(Math.abs(to-me.p)<.0008&&Math.abs(TT.zv)<.02){me.p=to;TT.zv=0;}
-  if(me.k<1){TT.o=cl(-me.p/L,.0001,.9999);return;}
+  const x=TT.a/STEP,w=wantM();for(const o of ['','o'])for(const m of w){const b=bank(me.s+m+o);fill(me.s,m+o);for(const j of [0,1,-1,2,-2])unpack(b,wrapF(Math.round(x)+j));}
+  turnK(dt);
+  if(!me.ok){if(GEO.on&&allS(outA())){me.ok=1;clearTimeout(me.w);$('info').classList.remove('wait');}else{dirty=true;if(performance.now()-me.T>15000){TT.o=me.from;TT.q=me.from?-L:0;midOff(me.from);say('The surroundings did not load. Check the connection, then try again.');}else TT.zv=0;return;}}
+  nextS();
+  const to=cl(TT.q,-L,Math.log(ZMAX)),p0=me.p,r=calm?[to,0]:springZ(me.p,to,TT.zv||0,TT.qr,dt,TT.qr>20?5:3.4);me.p=r[0];TT.zv=r[1];if(Math.abs(to-me.p)<.0008&&Math.abs(TT.zv)<.02){me.p=to;TT.zv=0;}if(me.p!=p0)dirty=true;
   if(me.p>=0&&TT.q>=0)return midOff(0);if(me.p<=-L)return midOff(1);
   TT.o=cl(-me.p/L,.0001,.9999);const out=TT.o>.5?1:0;if(out!=TT.out){TT.out=out;ui();}}
 /* an opened floor: the wheel glides, the fingers hold */
@@ -535,13 +529,13 @@ void main(){vec2 s=vec2((v.x-M.x)*M.z,((1.-v.y)-M.y)*M.w);vec3 r=normalize(cF+cX
 /* up and over: the same camera carried from near the street to straight above the roof. ph = its height as an angle, null = the usual path */
 const LV={0:[-7,22,42,64,86],1:[40,62,86]},LN={0:[30,30,24,18,8],1:[18,12,6]};
 function phiO(o,az,big=wide()){const [A,B]=RG[big?1:0],G=i=>A[i]*(B[i]/A[i])**o;return Math.atan2(G(1)-ZC,G(0))*180/Math.PI;}
-function camE(o,deg,ph,big=wide()){const B=camO(o,deg,big);if(ph==null)return B;const D=Math.PI/180,p0=phiO(o,deg,big),t=Math.min(1,Math.abs(ph-p0)/16),k=t*t*(3-2*t);if(k<1e-6)return B;const [R1,f1]=UPR[(o?'1':'0')+(big?'1':'0')],r0=Math.hypot(B.p[0]-CEN[0],B.p[1]-CEN[1],B.p[2]-ZC),R=lerp(r0,R1,k),f=B.f*(f1/B.f)**k;
+function camE(o,deg,ph,big=wide()){const B=camO(o,deg,big);if(ph==null)return B;const D=Math.PI/180,p0=phiO(o,deg,big),t=Math.min(1,Math.abs(ph-p0)/16),k=t*t*(3-2*t);if(k<1e-6)return B;const [R1,f1]=UPR['0'+(big?'1':'0')].map((x,i)=>x*(UPR['1'+(big?'1':'0')][i]/x)**o),r0=Math.hypot(B.p[0]-CEN[0],B.p[1]-CEN[1],B.p[2]-ZC),R=lerp(r0,R1,k),f=B.f*(f1/B.f)**k;
   const e0=Math.asin(B.F[2]),row0=B.cy-B.f*Math.tan(-p0*D-e0),row=lerp(row0,B.hh*(big?.5:.47),k),cy=lerp(B.cy,B.hh/2,k),e=Math.max(-1.5706,-ph*D+Math.atan((row-cy)/f)),th=deg*D,w=th+Math.PI,F=[Math.cos(w)*Math.cos(e),Math.sin(w)*Math.cos(e),Math.sin(e)],X=[Math.sin(w),-Math.cos(w),0];
   return {p:[CEN[0]+R*Math.cos(ph*D)*Math.cos(th),CEN[1]+R*Math.cos(ph*D)*Math.sin(th),ZC+R*Math.sin(ph*D)],F,X,U:cross(X,F),f,cx:B.cx,cy,hw:B.hw,hh:B.hh};}
 /* ---- the real shapes of the building and the district: every picture is laid back onto them, so a view between two pictures is true from any side ---- */
 const mkGEO=o=>{let gl,PZ,PF,PM,PG,vao,quad,ix,N1=0,ND=0,on=0;const Z=new Map(),fl=!!o.floor,NEAR=fl?20:2,FARZ=fl?260:12000;
   const H='#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n',CAM='uniform vec3 cp,cF,cX,cU,cl;uniform vec2 csz;uniform vec4 M;\n';
-  const COL=`uniform vec3 sp[4],sF[4],sX[4],sU[4],sl[4];uniform vec2 ssz;uniform float sw[4];uniform float night;uniform sampler2D D0,D1,D2,D3,N0,N1,N2,N3,Z0,Z1,Z2,Z3;out vec4 O;
+  const COL=`uniform vec3 sp[5],sF[5],sX[5],sU[5],sl[5];uniform vec2 ssz;uniform float sw[5];uniform float night;uniform sampler2D D0,D1,D2,D3,D4,N0,N1,N2,N3,N4,Z0,Z1,Z2,Z3,Z4;out vec4 O;
 float lin(float z){return z>.999999?1e9:${(2*FARZ*NEAR).toFixed(1)}/(${(FARZ+NEAR).toFixed(1)}-(z*2.-1.)*${(FARZ-NEAR).toFixed(1)});}
 float RR=1.;
 float seen(sampler2D z,vec2 t,float d){vec2 e=1./vec2(textureSize(z,0));float b=d-${fl?'.06-.0006':'.22-.004'}*d,s=0.;for(int i=0;i<4;i++)s+=step(b,lin(texture(z,t+e*vec2(float(i&1)*1.8-.9,float(i>>1)*1.8-.9)).r));s*=.25;if(s==0.)return 0.;
@@ -551,8 +545,8 @@ float seen(sampler2D z,vec2 t,float d){vec2 e=1./vec2(textureSize(z,0));float b=
 /* open sky: where a roof or a tree stands in that picture, take the sky just above it */
 int clear(sampler2D z,vec2 t){vec2 e=1./vec2(textureSize(z,0));for(int i=0;i<8;i++){float w=float(i)*.7854;if(lin(texture(z,t+e*(i%2==0?12.:6.)*vec2(cos(w),sin(w))).r)<300.)return 0;}for(int i=1;i<5;i++)if(lin(texture(z,t+e*vec2(0.,float(i)*11.)).r)<300.)return 0;for(int i=0;i<5;i++)if(lin(texture(z,t+e*2.5*vec2(i==1?1.:i==2?-1.:0.,i==3?1.:i==4?-1.:0.)).r)<1e8)return 1;return 2;}
 #define SKY(i,D,N,Z) if(sw[i]>0.){float d=dot(r,sF[i]);if(d>.02){vec2 t=vec2(sl[i].y+sl[i].x*dot(r,sX[i])/d,sl[i].z-sl[i].x*dot(r,sU[i])/d)/ssz;vec2 e=smoothstep(vec2(-.002),vec2(.04),t)*smoothstep(vec2(-.002),vec2(.04),1.-t);float w=sw[i]*(e.x*e.y+1e-4);float x0=t.x,n=0.;for(int k=0;k<18;k++){int h=clear(Z,t);if(h==2)break;w*=.7;if(h==0)t.y-=.022;else{n+=1.;t.x=x0+(mod(n,2.)<.5?-.011:.011)*n;}}if(t.y<.004){t.y=.004;w*=.1;}S+=vec4(mix(texture(D,t).rgb,texture(N,t).rgb,night),1.)*w;}}
-vec3 sky(vec3 r){vec4 S=vec4(0.);SKY(0,D0,N0,Z0) SKY(1,D1,N1,Z1) SKY(2,D2,N2,Z2) SKY(3,D3,N3,Z3) return S.rgb/max(S.a,1e-9);}
-vec3 look(vec3 q){vec4 S=vec4(0.);float sh;ADD(0,D0,N0,Z0) ADD(1,D1,N1,Z1) ADD(2,D2,N2,Z2) ADD(3,D3,N3,Z3) return S.rgb/max(S.a,1e-9);}
+vec3 sky(vec3 r){vec4 S=vec4(0.);SKY(0,D0,N0,Z0) SKY(1,D1,N1,Z1) SKY(2,D2,N2,Z2) SKY(3,D3,N3,Z3) SKY(4,D4,N4,Z4) return S.rgb/max(S.a,1e-9);}
+vec3 look(vec3 q){vec4 S=vec4(0.);float sh;ADD(0,D0,N0,Z0) ADD(1,D1,N1,Z1) ADD(2,D2,N2,Z2) ADD(3,D3,N3,Z3) ADD(4,D4,N4,Z4) return S.rgb/max(S.a,1e-9);}
 `;
   const mk=(v,f)=>{const P=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,H+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(P,h);}gl.bindAttribLocation(P,0,'a');gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));const U={};return {P,U:k=>k in U?U[k]:U[k]=gl.getUniformLocation(P,k)};};
   const PR=`vec4 pr(vec3 a){vec3 r=a-cp;float d=dot(r,cF);vec2 n=vec2(cl.y*d+cl.x*dot(r,cX),cl.z*d-cl.x*dot(r,cU))/M.zw+M.xy*d;return vec4((n*2.-d)FL,(d*${(FARZ+NEAR).toFixed(1)}-${(2*FARZ*NEAR).toFixed(1)})/${(FARZ-NEAR).toFixed(1)},d);}`;
@@ -568,7 +562,7 @@ vec3 look(vec3 q){vec4 S=vec4(0.);float sh;ADD(0,D0,N0,Z0) ADD(1,D1,N1,Z1) ADD(2
     PZ=mk(CAM+'in vec3 a;'+PR.replace('FL','')+'void main(){gl_Position=pr(a);}','void main(){}');PF=mk(CAM+'invariant gl_Position;in vec3 a;centroid out vec3 q;'+PR.replace('FL','*vec2(1.,-1.)')+'void main(){q=a;gl_Position=pr(a);}',`centroid in vec3 q;void main(){if(q.z<${fl?'-9.':'-.06'})discard;}`);
     PM=mk(CAM+'invariant gl_Position;in vec3 a;centroid out vec3 q;'+PR.replace('FL','*vec2(1.,-1.)')+'void main(){q=a;gl_Position=pr(a);}',COL+`centroid in vec3 q;uniform float al;void main(){if(q.z<${fl?'-9.':'-.06'})discard;O=vec4(look(q),al);}`);
     PG=mk('in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,1.,1.);}',fl?CAM+'in vec2 v;out vec4 O;void main(){O=vec4(.08627,.06667,.05098,1.);}':CAM+COL+'in vec2 v;void main(){RR=2.4;vec2 s=(vec2(v.x,1.-v.y)-M.xy)*M.zw;vec3 r=normalize(cF+cX*(s.x-cl.y)/cl.x-cU*(s.y-cl.z)/cl.x);O=vec4(r.z<-.0008?look(cp+r*min(-cp.z/r.z,3e5)):sky(r),1.);}');
-    for(const P of fl?[PM]:[PM,PG]){gl.useProgram(P.P);['D0','D1','D2','D3','N0','N1','N2','N3','Z0','Z1','Z2','Z3'].forEach((k,i)=>gl.uniform1i(P.U(k),i));}
+    for(const P of fl?[PM]:[PM,PG]){gl.useProgram(P.P);['D0','D1','D2','D3','D4','N0','N1','N2','N3','N4','Z0','Z1','Z2','Z3','Z4'].forEach((k,i)=>gl.uniform1i(P.U(k),i));}
     const buf=(T,d)=>{gl.bindBuffer(T,gl.createBuffer());gl.bufferData(T,d,gl.STATIC_DRAW);};
     vao=gl.createVertexArray();gl.bindVertexArray(vao);buf(gl.ARRAY_BUFFER,V);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);buf(gl.ELEMENT_ARRAY_BUFFER,I);
     quad=gl.createVertexArray();gl.bindVertexArray(quad);buf(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);on=1;}
@@ -581,13 +575,13 @@ vec3 look(vec3 q){vec4 S=vec4(0.);float sh;ADD(0,D0,N0,Z0) ADD(1,D1,N1,Z1) ADD(2
       gl.bindFramebuffer(gl.FRAMEBUFFER,z.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,z.t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);}
     gl.bindFramebuffer(gl.FRAMEBUFFER,z.f);gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(PZ.P);cam(PZ,s.c,[0,0,s.c.hw,s.c.hh]);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,N1+(s.drop?0:ND),gl.UNSIGNED_INT,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);Z.set(s.key,z);return z.t;}
   /* c: the view, M: where its picture lies on the screen, S: pictures with their cameras and shares, k: evening share, al: the house some pictures leave out */
-  function draw(cn,c,M,S,k,al){S=S.filter(s=>s.w>.0002).sort((a,b)=>b.w-a.w).slice(0,4);let nd=2;S=S.filter((s,i)=>Z.has(s.key)||(s.w>.2||nd==2)&&nd-->0||(dirty=true,!i));const zs=S.map(depth),any=S[0].d||S[0].n;gl.viewport(0,0,cn.width,cn.height);
-    for(let i=0;i<4;i++){const s=S[i]||S[0];[[i,s.d||s.n],[4+i,s.n||s.d],[8+i,zs[i]||zs[0]]].forEach(([u,t])=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t||any);});}
-    const f=(n,g)=>new Float32Array([0,1,2,3].flatMap(i=>g((S[i]||S[0]).c)));const use=P=>{gl.useProgram(P.P);cam(P,c,M);for(const [k2,g] of [['sp',a=>a.p],['sF',a=>a.F],['sX',a=>a.X],['sU',a=>a.U],['sl',a=>[a.f,a.cx,a.cy]]])gl.uniform3fv(P.U(k2+'[0]'),f(4,g));gl.uniform2f(P.U('ssz'),S[0].c.hw,S[0].c.hh);gl.uniform1fv(P.U('sw[0]'),[0,1,2,3].map(i=>S[i]?S[i].w:0));gl.uniform1f(P.U('night'),k);};
-    const nI=N1+(al>=1?ND:0);gl.disable(gl.BLEND);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.colorMask(false,false,false,false);gl.useProgram(PF.P);cam(PF,c,M);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,nI,gl.UNSIGNED_INT,0);
+  function draw(cn,c,M,S,k,al){S=S.filter(s=>s.w>.0002).sort((a,b)=>b.w-a.w).slice(0,5);let nd=2;S=S.filter((s,i)=>Z.has(s.key)||(s.w>.2||nd==2)&&nd-->0||(dirty=true,!i));const zs=S.map(depth),any=S[0].d||S[0].n;gl.viewport(0,0,cn.width,cn.height);
+    for(let i=0;i<5;i++){const s=S[i]||S[0];[[i,s.d||s.n],[5+i,s.n||s.d],[10+i,zs[i]||zs[0]]].forEach(([u,t])=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t||any);});}
+    const f=(n,g)=>new Float32Array([0,1,2,3,4].flatMap(i=>g((S[i]||S[0]).c)));const use=P=>{gl.useProgram(P.P);cam(P,c,M);for(const [k2,g] of [['sp',a=>a.p],['sF',a=>a.F],['sX',a=>a.X],['sU',a=>a.U],['sl',a=>[a.f,a.cx,a.cy]]])gl.uniform3fv(P.U(k2+'[0]'),f(4,g));gl.uniform2f(P.U('ssz'),S[0].c.hw,S[0].c.hh);gl.uniform1fv(P.U('sw[0]'),[0,1,2,3,4].map(i=>S[i]?S[i].w:0));gl.uniform1f(P.U('night'),k);};
+    const dr=S.some(s=>s.drop),nI=N1+(al>=1&&!dr?ND:0);gl.disable(gl.BLEND);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.colorMask(false,false,false,false);gl.useProgram(PF.P);cam(PF,c,M);gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,nI,gl.UNSIGNED_INT,0);
     gl.colorMask(true,true,true,true);gl.depthMask(false);use(PM);gl.uniform1f(PM.U('al'),1);gl.drawElements(gl.TRIANGLES,nI,gl.UNSIGNED_INT,0);
     use(PG);gl.bindVertexArray(quad);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.bindVertexArray(vao);
-    if(al>0&&al<1){use(PM);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.uniform1f(PM.U('al'),al);gl.drawElements(gl.TRIANGLES,ND,gl.UNSIGNED_INT,N1*4);gl.disable(gl.BLEND);}
+    if(al>0&&(al<1||dr)&&S.some(s=>!s.drop)){use(PM);gl.uniform1fv(PM.U('sw[0]'),[0,1,2,3,4].map(i=>S[i]&&!S[i].drop?Math.max(S[i].w,.01):0));gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);gl.uniform1f(PM.U('al'),al);gl.drawElements(gl.TRIANGLES,ND,gl.UNSIGNED_INT,N1*4);gl.disable(gl.BLEND);}
     gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);return cn;}
   return {load,draw,get on(){return on;},off(){on=0;}};};
 const GEO=mkGEO({file:'turn/shape.json'});
@@ -597,26 +591,28 @@ function upBank(m,o,l){const k=setName()+m+'-'+o+l;return UPS[k]=UPS[k]||{k,blob
 function upLoad(m,o,l){const b=upBank(m,o,l);if(b.run||!GEO.on)return b;b.run=1;fetch(`turn/up/${b.k}.json`).then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{b.blob=[];for(const i in d)b.blob[i]=d[i];dirty=true;}).catch(()=>{setTimeout(()=>b.run=0,3000);});return b;}
 const UPT=[];
 function upTex(b,i){const t=b.tex.get(i);if(t){const j=UPT.findIndex(e=>e[0]==b&&e[1]==i);if(j>=0)UPT.push(...UPT.splice(j,1));return t;}if(!b.blob||!b.blob[i]||b.wait.has(i)||b.wait.size>3)return null;b.wait.add(i);
-  createImageBitmap(bytes(b.blob[i])).then(p=>{const t=FLY.load(p);p.close();b.tex.set(i,t);UPT.push([b,i]);while(UPT.length>(wide()?16:14)){const [c,j]=UPT.shift();FLY.free(c.tex.get(j));c.tex.delete(j);}dirty=true;}).catch(()=>{b.blob[i]=null;}).finally(()=>b.wait.delete(i));return null;}
+  createImageBitmap(bytes(b.blob[i])).then(p=>{const t=FLY.load(p);p.close();b.tex.set(i,t);UPT.push([b,i]);while(UPT.length>(TT.mid?28:wide()?16:14)){const [c,j]=UPT.shift();FLY.free(c.tex.get(j));c.tex.delete(j);}dirty=true;}).catch(()=>{b.blob[i]=null;}).finally(()=>b.wait.delete(i));return null;}
 const DROP=a=>{a=((a%360)+360)%360;return a>=148&&a<=192;};
 /* the height the visitor has chosen, as an angle; null on the usual path */
-const phT=(t=TT.t)=>{if(!t)return null;const p=phiO(TT.out,TT.a);return t>0?lerp(p,86,t):lerp(p,Math.min(p,LV[0][0]),-t);};
-const viewC=()=>camE(TT.out?1:0,TT.a,GEO.on?phT():null);
-const cast=p=>{const c=viewC(),r=p.map((v,i)=>v-c.p[i]),d=dot3(r,c.F),B=frameBox();return d<1?null:at(TT.out?baseM(1):turnM(),B[0]+c.cx+c.f*dot3(r,c.X)/d,B[1]+c.cy-c.f*dot3(r,c.U)/d);};
+const oNow=()=>TT.o>0&&TT.o<1?TT.o:TT.out?1:0,phO=(o,t)=>{const p=phiO(o,TT.a);return t>0?lerp(p,86,t):lerp(p,lerp(Math.min(p,LV[0][0]),p,o),-t);};
+const phT=(t=TT.t)=>t?phO(oNow(),t):null,mapM=()=>{const o=oNow();if(o==0||o==1)return o?baseM(1):turnM();const h=sm(0,.6,o),n=baseM(o);return turnM().map((x,i)=>lerp(x,n[i],h));};
+const viewC=()=>camE(oNow(),TT.a,GEO.on?phT():null);
+const cast=p=>{const c=viewC(),r=p.map((v,i)=>v-c.p[i]),d=dot3(r,c.F),B=frameBox();return d<1?null:at(mapM(),B[0]+c.cx+c.f*dot3(r,c.X)/d,B[1]+c.cy-c.f*dot3(r,c.U)/d);};
 /* which finished pictures a view is made of, and how much of each */
 const wideB=ms=>ms.map(m=>{const b=bank(setName()+m+'o'),q=Math.round(8/STEP),k=Math.round(TT.a/STEP/q);for(const d of [0,1,-1]){const i=wrapF((k+d)*q);if(b.blob[i])unpack(b,i);}return b;});
-function picsT(ms,L,H1,f){const o=TT.out?1:0,F=o?'o':'',c=TT.a,ph=phT(),R=[],s8=x=>.03+.94*sm(.28,.72,x);const base=w=>{if(L==null||w<=0)return;for(const [i,q] of L==H1?[[L,1]]:[[L,1-s8(f)],[H1,s8(f)]])if(q>0){const j=wrapF(i),e={key:setName()+o+'b'+j,c:camO(o,i*STEP),drop:!o&&DROP(j*STEP),w:w*q};for(const m of ms)e[m]=texT(bank(setName()+m+F),j);R.push(e);}};
+function picsT(ms,L,H1,f,o=TT.out?1:0,ph=phT(),MR,MW=1){const F=o?'o':'',c=TT.a,R=MR||[];let bs=0;const s8=x=>.03+.94*sm(.28,.72,x);const base=w=>{if(MR){bs+=w;return;}if(L==null||w<=0)return;for(const [i,q] of L==H1?[[L,1]]:[[L,1-s8(f)],[H1,s8(f)]])if(q>0){const j=wrapF(i),e={key:setName()+o+'b'+j,c:camO(o,i*STEP),drop:!o&&DROP(j*STEP),w:w*q};for(const m of ms)e[m]=texT(bank(setName()+m+F),j);R.push(e);}};
   /* what stands behind the house in all of them: from the wide picture taken over it */
-  const wideP=()=>{if(o)return R;R.sort((a,b)=>b.w-a.w);const B=wideB(ms);let j=null;for(let n=0;n<=16&&j==null;n++){const z=wrapF(Math.round(c/STEP)+(n&1?1:-1)*((n+1)>>1));if(B.every(b=>b.img.has(z)))j=z;}if(j==null)return R;R.length=Math.min(3,R.length);const e={key:setName()+'1b'+j,c:camO(1,j*STEP),w:.004};ms.forEach((m,i)=>e[m]=texT(B[i],j));R.push(e);return R;};
+  const wideP=()=>{if(MR)return bs;if(o)return R;R.sort((a,b)=>b.w-a.w);const B=wideB(ms);let j=null;for(let n=0;n<=16&&j==null;n++){const z=wrapF(Math.round(c/STEP)+(n&1?1:-1)*((n+1)>>1));if(B.every(b=>b.img.has(z)))j=z;}if(j==null)return R;R.length=Math.min(3,R.length);const e={key:setName()+'1b'+j,c:camO(1,j*STEP),w:.004};ms.forEach((m,i)=>e[m]=texT(B[i],j));R.push(e);return R;};
   if(ph==null){base(1);return wideP();}
   const p0=phiO(o,c),lv=[[p0,-1],...LV[o].map((p,l)=>[p,l]).filter(e=>e[0]>p0+5||(e[0]<p0-2&&!o&&e[1]==0))].sort((a,b)=>a[0]-b[0]);let a=lv[0],b=lv.at(-1);for(const e of lv){if(e[0]<=ph&&e[0]>=a[0])a=e;}for(const e of [...lv].reverse())if(e[0]>=ph&&e[0]<=b[0])b=e;
-  const t=a==b?0:s8((ph-a[0])/(b[0]-a[0]));let miss=0;const ring=(l,w)=>{if(l<0)return base(w);const n=LN[o][l],x=((c%360)+360)%360/360*n,i=Math.floor(x),g=s8(x-i);let got=0;for(const [j,q] of [[i%n,1-g],[(i+1)%n,g]]){for(const m of ms)upTex(upLoad(m,o,l),j);
+  const t=a==b?0:s8((ph-a[0])/(b[0]-a[0]));let miss=0;const n0=R.length,ring=(l,w)=>{if(l<0)return base(w);const n=LN[o][l],x=((c%360)+360)%360/360*n,i=Math.floor(x),g=s8(x-i);let got=0;for(const [j,q] of [[i%n,1-g],[(i+1)%n,g]]){for(const m of ms)upTex(upLoad(m,o,l),j);
       /* not unpacked yet: the closest one that is */
-      let u=null;for(const k of [0,1,-1,2,-2,3,-3]){const z=(j+k+n)%n;if(ms.every(m=>upBank(m,o,l).tex.has(z))){u=z;break;}}if(u==null)continue;got+=q;if(q<=0)continue;const key=setName()+o+l+'_'+u,h=R.find(e=>e.key==key);if(h){h.w+=w*q;continue;}const e={key,c:camE(o,u*360/n,LV[o][l]),drop:!o&&l==0&&DROP(u*360/n),w:w*q};for(const m of ms)e[m]=upTex(upBank(m,o,l),u);R.push(e);}if(got<.999)miss+=w*(1-got);};
-  ring(a[1],1-t);if(b!=a)ring(b[1],t);if(!R.length||miss>.02)base(R.length?miss*.6:1);return wideP();}
-const LVD=o=>true,houseA=()=>{if(TT.out)return 1;const a=((TT.a%360)+360)%360,d=Math.max(0,148-a,a-192),x=sm(0,4,d);return TT.t>0?Math.max(x,sm(.1,.4,TT.t)):x;};
+      let u=null;for(const k of [0,1,-1,2,-2,3,-3]){const z=(j+k+n)%n;if(ms.every(m=>upBank(m,o,l).tex.has(z))){u=z;break;}}if(u==null)continue;got+=q;if(q<=0)continue;const key=setName()+o+l+'_'+u,h=R.find(e=>e.key==key);if(h){h.w+=w*q*MW;continue;}const e={key,c:camE(o,u*360/n,LV[o][l]),drop:!o&&l==0&&DROP(u*360/n),w:w*q*MW};for(const m of ms)e[m]=upTex(upBank(m,o,l),u);R.push(e);}if(got<.999)miss+=w*(1-got);};
+  ring(a[1],1-t);if(b!=a)ring(b[1],t);if(R.length==n0||miss>.02)base(R.length>n0?miss*(MR?1:.6):1);return wideP();}
+const LVD=o=>true,houseA=()=>HA,houseN=()=>HA;let HA=0,HT=0;
+function tickH(dt){const a=((TT.a%360)+360)%360,o=oNow();HT=o>0.3+(HT?-.02:.02)||TT.t>(HT?.2:.26)||Math.max(148-a,a-192)-(o>.01&&o<0.3?9:0)>(HT?1:3)?1:0;if(HA!=HT){HA=calm?HT:cl(HA+Math.sign(HT-HA)*dt*4);dirty=true;}}
 /* the camera goes only where its pictures have arrived */
-function reachT(t){if(!t)return t;const o=TT.out?1:0,p=phiO(o,TT.a),ms=['d','n'].filter(m=>m=='d'?S.k<.995:S.k>.005),ok=l=>ms.every(m=>{const b=upLoad(m,o,l),n=LN[o][l],i=Math.round(((TT.a%360)+360)%360/360*n)%n;if(!b.blob)return false;upTex(b,i);for(const k of [0,1,-1,2,-2])if(b.tex.has((i+k+n)%n))return true;return false;});if(t<0)return ok(0)?t:Math.max(t,Math.min(TT.t,-.25));let top=p+6,all=1;for(let l=0;l<LV[o].length;l++){const q=LV[o][l];if(q<=p+5)continue;if(!ok(l)){top=Math.max(p+6,l&&LV[o][l-1]>p+5?LV[o][l-1]+3:p+6);all=0;break;}}return all?t:Math.min(t,Math.max(TT.t,(top-p)/(86-p)));}
+function reachT(t,o=TT.out?1:0){if(!t)return t;const p=phiO(o,TT.a),ms=['d','n'].filter(m=>m=='d'?S.k<.995:S.k>.005),ok=l=>ms.every(m=>{const b=upLoad(m,o,l),n=LN[o][l],i=Math.round(((TT.a%360)+360)%360/360*n)%n;if(!b.blob)return false;upTex(b,i);for(const k of [0,1,-1,2,-2])if(b.tex.has((i+k+n)%n))return true;return false;});if(t<0)return ok(0)?t:Math.max(t,Math.min(TT.t,-.25));let top=p+6,all=1;for(let l=0;l<LV[o].length;l++){const q=LV[o][l];if(q<=p+5)continue;if(!ok(l)){top=Math.max(p+6,l&&LV[o][l-1]>p+5?LV[o][l-1]+3:p+6);all=0;break;}}return all?t:Math.min(t,Math.max(TT.t,(top-p)/(86-p)));}
 /* pictures for the heights around the present one arrive before they are needed */
 function tiltP(){for(const m of ['d','n'])if((m=='d'?S.k<.97:S.k>.33)&&TT.t)for(const l of [1,2,3]){const n=LN[0][l],i=Math.round(((TT.a%360)+360)%360/360*n);for(const j of [0,1,-1])upTex(upBank(m,0,l),(i+j+n)%n);}}
 function tiltT(){if(!GEO.on||!TT.ready||TT.moving)return;const o=TT.out?1:0,ms=['d','n'].filter(m=>m=='d'?S.k<.97||S.kt<.97:S.k>.33||S.kt>.33);if(!o)wideB(ms);if(TT.still>1||TT.t)for(const m of ms){const q=LV[o].map((p,l)=>l).sort((a,b)=>Math.abs(LV[o][a]-(phT()??30))-Math.abs(LV[o][b]-(phT()??30)));for(const l of q){const b=upLoad(m,o,l);if(!b.blob)break;}}
@@ -630,6 +626,34 @@ function drawOut(al){if(!STEPS)return;const o=TT.o,A=STEPS.a,h=sm(0,.6,o),M=turn
   if(FLY.ok&&[d,n].every(L=>!L||L[lv(i)]&&L[lv(i+1)])){g.globalAlpha=al;g.drawImage(FLY.draw(o,A,TT.a,M,d,n,d&&n?k:n?1:0),0,0,W,H);g.globalAlpha=1;return;}
   /* without WebGL the steps simply follow each other */
   const B=frameBox(),q=M[0],f=o*NS-i;for(const [L,a] of [[d,al],[n,d?al*k:al]])if(L)for(const [j,b] of [[i,1],[i+1,sm(.3,.7,f)]])if(L[lv(j)]&&b>0){g.globalAlpha=a*b;g.drawImage(L[lv(j)].p,M[4]+B[0]*q,M[5]+B[1]*q,B[2]*q,B[3]*q);}g.globalAlpha=1;}
+/* ---- any zoom, any side, any height: finished pictures from the two nearest sides at the two nearest distances, laid onto the real shapes ---- */
+const SD=new Map(),capS=()=>wide()?48:32;
+function sideT(m,a,l){a=((a%360)+360)%360;const k=setName()+m+a+'_'+l;let e=SD.get(k);if(e){SD.delete(k);SD.set(k,e);return e.t?e:null;}e={t:null,at:0};SD.set(k,e);
+  outPack(m,a).then(d=>createImageBitmap(bytes(d[l]))).then(async p=>{await turnL();if(SD.get(k)==e){e.t=FLY.load(p);e.at=performance.now();dirty=true;}p.close();}).catch(()=>{if(SD.get(k)==e)SD.delete(k);});
+  while(SD.size>capS()){const [j,x]=SD.entries().next().value;SD.delete(j);if(x.t)FLY.free(x.t);}return null;}
+const lvS=Array.from({length:NS},(_,j)=>(j+1)*10/NS),allS=a=>wantM().map(m=>lvS.map(l=>sideT(m,a,l)).every(Boolean)).every(Boolean);
+/* the sides next to the present one get ready while the building turns */
+function nextS(){const x=TT.a/24,i=Math.min(NS-1,Math.floor(TT.o*NS)),v=Math.sign((TT.g??TT.a)-TT.a),A=[Math.floor(x),Math.floor(x)+1];if(v&&Math.abs((TT.g??TT.a)-TT.a)>4)A.push(v>0?A[1]+1:A[0]-1);for(const m of wantM())for(const a of A)for(const j of [i,i+1,i+2,i-1])if(j>0&&j<=NS)sideT(m,a*24,j*10/NS);}
+function midR(ms){const o=TT.o,c=TT.a,t=TT.t,s=setName(),R=[],hn=houseN(),T=performance.now(),s8=x=>.03+.94*sm(.28,.72,x);
+  const add=(e,w)=>{if(w<=.0004)return;const h=R.find(q=>q.key==e.key);if(h)h.w+=w;else{e=e.f();e.w=w;R.push(e);}};
+  const have=(oo,i)=>ms.every(m=>bank(s+m+(oo?'o':'')).img.has(wrapF(i)));
+  const br=(oo,w)=>{const x=c/STEP,q=1,j0=Math.floor((x+1e-4)/q)*q;let L=null,U=null;for(let j=j0,n=0;n<9;n++,j-=q)if(have(oo,j)){L=j;break;}for(let j=j0+q,n=0;n<9;n++,j+=q)if(have(oo,j)){U=j;break;}if(L==null)L=U;if(U==null)U=L;if(L==null)return false;
+    const f=L==U?0:cl((x-L)/(U-L));for(const [i,p] of [[L,1-s8(f)],[U,s8(f)]]){const j=wrapF(i),key=s+oo+'b'+j;add({key,f:()=>{const e={key,c:camO(oo,i*STEP),drop:!oo&&DROP(j*STEP)};for(const m of ms)e[m]=texT(bank(s+m+(oo?'o':'')),j);return e;}},w*p);}return true;};
+  const side=(j,w)=>{if(w<=.0004)return;if(!j&&br(0,w))return;if(j==NS&&br(1,w))return;j=Math.max(1,j);const l=j*10/NS,x=c/24,i=Math.floor(x),g=s8(x-i);let left=0;
+    const V=[[i*24,1-g],[i*24+24,g]].map(([a,q])=>{a=((a%360)+360)%360;const E=ms.map(m=>sideT(m,a,l));let v=E.every(Boolean)?calm?1:sm(0,240,T-Math.max(...E.map(e=>e.at))):0;if(v>0&&v<1)dirty=true;const drop=j<=1&&DROP(a),u=drop?1-hn:1;return {a,q,E,v,u,drop};});
+    const put=(z,w)=>{const key=s+'x'+z.a+'_'+j;add({key,f:()=>{const e={key,c:camO(j/NS,z.a),drop:z.drop};ms.forEach((m,n)=>e[m]=z.E[n].t);return e;}},w);};let near=0;
+    for(const z of V){if(z.v)put(z,w*z.q*z.v*z.u);near+=w*z.q*(1-z.u);left+=w*z.q*z.u*(1-z.v);}
+    if(near>.0004&&!br(0,near))left+=near;
+    if(left>.0004){const z=V[0].v*V[0].u>=V[1].v*V[1].u?V[0]:V[1],y=z.v*z.u;if(y)put(z,left*y);left*=1-y;if(left>.0004){const n=br(0,left*(1-o)),f=br(1,left*o);if(!n&&!f&&z.v)put(z,left);}}};
+  let b=1;if(t){const q=sm(.15,.85,o);b=0;for(const [oo,w] of [[0,1-q],[1,q]])if(w>.001)b+=w*picsT(ms,null,null,0,oo,oo&&t<0?null:phO(oo,t),R,w);}
+  const i=Math.min(NS-1,Math.floor(o*NS)),f=sm(.1,.9,o*NS-i);side(i,(1-f)*b);side(i+1,f*b);
+  R.sort((a,b)=>b.w-a.w);if(R.length>4){const w=R[4].w;R.length=4;if(R[0].w>w*1.02)for(const e of R)e.w-=w;}
+  const B=wideB(ms);let u=null;for(let n=0;n<=16&&u==null;n++){const z=wrapF(Math.round(c/STEP)+(n&1?1:-1)*((n+1)>>1));if(B.every(b=>b.img.has(z)))u=z;}if(u!=null&&R.length&&!R.some(e=>e.key==s+'1b'+u)){const e={key:s+'1b'+u,c:camO(1,u*STEP),w:.004};ms.forEach((m,i)=>e[m]=texT(B[i],u));R.push(e);}return R;}
+function drawMid(al){const k0=sm(.36,.95,S.k),s=setName(),a=((Math.round(TT.a/24)*24%360)+360)%360,j=cl(Math.round(TT.o*NS),1,NS)*10/NS,ok=m=>!!sideT(m,a,j)||bank(s+m).img.size>0||bank(s+m+'o').img.size>0;
+  const dn=(k0<.995||!TT.nv)&&ok('d'),nn=k0>.005&&ok('n');TT.nv=calm||!dn?+nn:cl((TT.nv||0)+(nn?.06:-1));if(dn&&nn&&TT.nv<1)dirty=true;const N=nn&&TT.nv>0,D=dn&&!(N&&k0*TT.nv>=.995),ms=[D&&'d',N&&'n'].filter(Boolean),R=ms.length&&GEO.on?midR(ms):[],o=TT.o;if(!R.length)return drawOld(al);
+  g.globalAlpha=al;g.drawImage(FLY.geo(viewC(),mapM(),R,D&&N?k0*TT.nv:N?1:0,houseN()),0,0,W,H);g.globalAlpha=1;}
+/* without the shapes: the nearest finished ring picture, at the right size */
+function drawOld(al){const o=TT.o>.5?1:0,m=S.k>.5?'n':'d',b=bank(setName()+m+(o?'o':'')),n=nearest(b,TT.a/STEP);if(n==null)return;const B=frameBox(),q=mapM();flatM();g.globalAlpha=al;g.drawImage(b.img.get(n),q[4]+B[0]*q[0],q[5]+B[1]*q[0],B[2]*q[0],B[3]*q[0]);g.globalAlpha=1;}
 /* the near picture the move starts from (or ends on) */
 async function nearF(m,a){const b=bank(setName()+m),i=wrapF(Math.round(a/STEP));if(a==HOME){const p=pic(openF(m,1));await p.done;if(p.img)return p.img;}
   for(let t=0;t<60&&!b.blob[i];t++){fill(setName(),m);await new Promise(r=>setTimeout(r,50));}if(b.blob[i])return createImageBitmap(b.blob[i]);const n=nearest(b,i);return n==null?null:b.img.get(n);}
@@ -650,13 +674,14 @@ const LAND=[["Al Huda Tower Lusail",[-8,-3,100]],["Lusail Stadium",[-2296.7,972,
 $('lands').innerHTML=LAND.map(l=>`<span>${l[0]}</span>`).join('');
 const castF=p=>cast(p);
 const onBliss=(x,y)=>!!floorT(x,y)||(p=>p&&Math.hypot(x-p[0],y-p[1])<44)(castF([-8,-3,50]));
-const landC=()=>{const o=TT.o>0&&TT.o<1?TT.o:TT.out?1:0;if(o>0&&o<1){const h=sm(0,.6,o);return {o,c:camO(o,TT.a),M:turnM().map((x,i)=>lerp(x,baseM(o)[i],h))};}return {o,c:viewC(),M:o?baseM(1):turnM()};};
+const landC=()=>({o:oNow(),c:viewC(),M:mapM()});
 const landP=(v,p)=>{const c=v.c,r=p.map((q,i)=>q-c.p[i]),d=dot3(r,c.F),B=frameBox();return d<1?null:at(v.M,B[0]+c.cx+c.f*dot3(r,c.X)/d,B[1]+c.cy-c.f*dot3(r,c.U)/d);};
 /* what is in sight from here: worked out beforehand, against the shapes of the whole district */
 function landV(o){const ph=o==0||o==1?(GEO.on?phT():null):null;let r=Math.round(o*5);if(ph!=null){let b=Math.abs(phiO(o,TT.a)-ph);SEE.r.forEach((q,i)=>{if(q[0]==o&&q[1]!=null&&Math.abs(q[1]-ph)<b){b=Math.abs(q[1]-ph);r=i;}});}const n=SEE.n,i=((Math.round(TT.a/360*n)%n)+n)%n;const b=SEE.s[((wide()?SEE.r.length:0)+r)*n+i];return j=>b[j/30|0]>>j%30&1||o>.9&&j<SEE.far;}
 let uiR=[],uiT=0;const landN={};
-function uiB(){const t=performance.now();if(t-uiT<300)return uiR;uiT=t;uiR=[...document.querySelectorAll('#bar a,#bar button,#bar img,#bar svg,#bar span,#views,#info,#time,#home,#turn,#src')].filter(e=>!e.hidden).map(e=>[e.getBoundingClientRect(),e.id=='info'||e.id=='time']).filter(([r,k])=>r.width>2&&r.height>2&&(k||r.width<W*.9)).map(q=>q[0]);return uiR;}
-function landT(){const L=$('lands'),show=S.v=='tower'&&!S.l&&TT.want&&TT.on>=1&&!(A.t>0);if(L.classList.contains('on')!=show)L.classList.toggle('on',show);if(!show)return;
+function uiB(){const t=performance.now();if(t-uiT<300)return uiR;uiT=t;uiR=[...document.querySelectorAll('#bar a,#bar button,#bar img,#bar svg,#bar span,#views,#info,#time,#tags,#home,#turn,#src')].filter(e=>!e.hidden).map(e=>[e.getBoundingClientRect(),e.id=='info'||e.id=='time'||e.id=='tags']).filter(([r,k])=>r.width>2&&r.height>2&&(k||r.width<W*.9)).map(q=>q[0]);return uiR;}
+let LB=1;$('tags').onclick=()=>{LB=!LB;$('tags').setAttribute('aria-checked',!!LB);dirty=true;};
+function landT(){const L=$('lands'),show=LB&&S.v=='tower'&&!S.l&&TT.want&&TT.on>=1&&!(A.t>0);if(L.classList.contains('on')!=show)L.classList.toggle('on',show);if(!show)return;
   const v=landC(),bits=landV(v.o),U=uiB(),b=L.children,put=[],top=narrow()?64:12,low=H-14;let X0=1e9,X1=-1e9,Y0=1e9,Y1=-1e9;
   for(const x of SEE.b[0])for(const y of SEE.b[1])for(const z of SEE.b[2]){const p=landP(v,[x,y,z]);if(p){X0=Math.min(X0,p[0]);X1=Math.max(X1,p[0]);Y0=Math.min(Y0,p[1]);Y1=Math.max(Y1,p[1]);}}
   /* a place for one name: over its landmark, beside the building, clear of the menus and of the names already there */
@@ -687,7 +712,7 @@ const openSpot=(i,x,y)=>TOUR.open('OUT',1,i,{x,y,label:j=>SPOT.some(p=>p[3]==j)?
 $('spots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(performance.now()-spotT.g<300)return;const r=b.getBoundingClientRect();openSpot(+b.dataset.i,r.x+20,r.y+20);});
 /* is the building in the way */
 const behind=(a,p)=>SBOX.some(b=>{let t0=0,t1=.985;for(let k=0;k<3;k++){const d=p[k]-a[k];if(Math.abs(d)<1e-6){if(a[k]<b[k]||a[k]>b[k+3])return false;continue;}let u=(b[k]-a[k])/d,v=(b[k+3]-a[k])/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>=t1)return false;}return true;});
-function spotT(){const el=$('spots'),on=S.v=='tower'&&TT.ready&&!TT.out&&!TT.mid&&!TT.moving&&!busy&&TT.want;el.classList.toggle('on',!!on);if(!on)return;const c=viewC(),put=[],ub=['info','time','mark'].map(i=>$(i).getBoundingClientRect());
+function spotT(){const el=$('spots'),on=S.v=='tower'&&TT.ready&&!TT.out&&!TT.mid&&!TT.moving&&!busy&&TT.want;el.classList.toggle('on',!!on);if(!on)return;const c=viewC(),put=[],ub=['info','time','tags','mark'].map(i=>$(i).getBoundingClientRect());
   SPOT.forEach((p,i)=>{const e=el.children[i],q=cast(p);let ok=q&&q[0]>24&&q[0]<W-24&&q[1]>74&&q[1]<H-24&&!behind(c.p,p)&&!ub.some(r=>r.width&&q[0]>r.left-22&&q[0]<r.right+22&&q[1]>r.top-22&&q[1]<r.bottom+22)&&!put.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<44);e.classList.toggle('in',!!ok);if(ok){put.push(q);e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px)`;}});}
 spotT.g=0;
 /* turn to an angle the short way round, unpacking the pictures ahead */
@@ -700,13 +725,15 @@ function tickT(dt){sizeT();
   const c=TT.a/STEP,v=Math.sign((TT.g??TT.a)-TT.a);for(const m of ['d','n'])if(m=='d'?S.k<.97:S.k>.33){const b=bank(s+m+F),q2=1,i=Math.round(c/q2)*q2;for(const j of [0,1,-1,2*v,3*v,4*v,5*v,2,-2,3,-3])unpack(b,wrapF(i+j*q2));if(b.n<FN&&!b.img.size)unpack(b,b.blob.findIndex(Boolean));if(b.img.size&&gapF(nearest(b,c),c)>3){let q=null,d=99;b.blob.forEach((x,j)=>{const e=gapF(j,c);if(x&&e<d){d=e;q=j;}});if(q!=null)unpack(b,q);}}
   if(!TT.want||TT.moving)return;if(!TT.warm&&TT.ready)warmT();if(TT.ready&&TT.still>.4&&bank(s+(S.k>.5?'n':'d')+F).n>=FN){outPack(S.k>.5?'n':'d',outA()).catch(()=>{});if(wide()&&TT.still>.9&&S.k==S.kt&&!S.l&&S.v=='tower')preO(outA());if(F)fill(s,S.k>.5?'n':'d');}const z=cover();if(TT.z<z){TT.z=Math.min(z,TT.z+(z-1)*dt*5+.0004);dirty=true;}
   if(TT.skip)TT.skip=0;else if(TT.gz!=null&&!TT.mid){const z0=TT.z,to=Math.log(TT.gz)+(TT.zo||0),r=calm?[to,0]:springZ(Math.log(z0),to,TT.zv||0,TT.zr||9.5,dt,TT.zr>20?5:3.4);let l=r[0];TT.zv=r[1];if(Math.abs(l-to)<.0006&&Math.abs(TT.zv)<.012){l=to;TT.zv=0;}TT.z=cl(Math.exp(l),1,ZMAX);panT(TT.z/z0);dirty=true;if(l<=0&&TT.zo<0){TT.gz=null;TT.zo=0;const v=TT.zv;midOn(to);TT.zv=v;if(TT.mid)TT.mid.p=l;}else if(l==to){TT.gz=null;TT.zo=0;}}
-  tiltT();const R=TT.t?.01:wide()?4:STEP;T3.va=0;
-  if(TT.gt!=null){const d=reachT(TT.gt)-TT.t;TT.t=calm||Math.abs(d)<.0006?TT.t+d:TT.t+d*(1-Math.exp(-dt*(TT.hold?15:5)));if(TT.t==TT.gt&&!TT.hold)TT.gt=null;if(Math.abs(d)>1e-6){TT.still=0;dirty=true;}}
-  if(TT.hold&&!down.size){if(TT.gt!=null){const t=cl(TT.gt+(calm?0:(TT.vy||0)*.012),TT.out?0:-1,1);TT.gt=Math.abs(t)<.05?0:t;}TT.vy=0;TT.sx=TT.sy=TT.lift=0;TT.hold=0;const q=(TT.g??TT.a)-TT.a;TT.g=Math.round((TT.a+cl(calm?q:q+TT.v/4.2,-75,75))/R)*R;TT.r=4.2;}
+  tiltT();turnK(dt);}
+const reachM=t=>{if(!TT.mid)return reachT(t);const q=sm(.15,.85,oNow());let r=t;if(q<1)r=reachT(t,0);if(q>0&&t>0)r=Math.min(r,reachT(t,1));return r;};
+function turnK(dt){const R=TT.t||TT.mid?.01:wide()?4:STEP;T3.va=0;
+  if(TT.gt!=null){const d=reachM(TT.gt)-TT.t;TT.t=calm||Math.abs(d)<.0006?TT.t+d:TT.t+d*(1-Math.exp(-dt*(TT.hold?15:5)));if(TT.t==TT.gt&&!TT.hold)TT.gt=null;if(Math.abs(d)>1e-6){TT.still=0;dirty=true;}}
+  if(TT.hold&&!down.size){if(TT.gt!=null){const t=cl(TT.gt+(calm?0:(TT.vy||0)*.012),TT.out&&!TT.mid?0:-1,1);TT.gt=Math.abs(t)<.05?0:t;}TT.vy=0;TT.sx=TT.sy=TT.lift=0;TT.hold=0;const q=(TT.g??TT.a)-TT.a;TT.g=Math.round((TT.a+cl(calm?q:q+TT.v/4.2,-75,75))/R)*R;TT.r=4.2;}
   else if(TT.hold)TT.r=17;
   if(TT.g==null)TT.g=Math.round(TT.a/R)*R;
   const e=TT.g-TT.a,a0=TT.a;TT.r=lerp(TT.r||9,TT.hold?17:Math.abs(e)<1?7:TT.r||9,1-Math.exp(-dt*6));
-  if(Math.abs(e)>.012){TT.a=calm?TT.g:TT.a+e*(1-Math.exp(-dt*TT.r));TT.still=0;dirty=true;}else{if(!TT.hold)TT.a=TT.g;TT.still+=dt;if(!TT.hold&&!TT.t)crisp();}
+  if(Math.abs(e)>.012){TT.a=calm?TT.g:TT.a+e*(1-Math.exp(-dt*TT.r));TT.still=0;dirty=true;}else{if(!TT.hold)TT.a=TT.g;TT.still+=dt;if(!TT.hold&&!TT.t&&!TT.mid)crisp();}
   TT.v=lerp(TT.v||0,dt?(TT.a-a0)/dt:0,.5);
   if(sharpF.img&&sharpF.al<1&&TT.still>.14){sharpF.al=calm?1:Math.min(1,sharpF.al+dt*3.5);dirty=true;}}
 /* which floor is under the pointer: outlines worked out from the same camera */
@@ -767,7 +794,7 @@ const label=(f,n,l)=>i=>{if(!f)return '1st floor';const k=nums(f,n).indexOf(i),F
 
 /* ---- pointing ---- */
 const inside=(x,y,P)=>P.reduce((o,p,i)=>{const a=P.at(i-1);return (p[1]>y)!=(a[1]>y)&&x<(a[0]-p[0])*(y-p[1])/(a[1]-p[1])+p[0]?!o:o;},false);
-function under(x,y){if(busy||TT.out||TT.mid)return null;if(TT.want){T3.mx=x;T3.my=y;const l=floorT(x,y);return l?{l}:null;}
+function under(x,y){if(busy||TT.out)return null;if(TT.want){T3.mx=x;T3.my=y;const l=floorT(x,y);return l?{l}:null;}
   if(T3.want){T3.mx=x;T3.my=y;if(S.v=='tower'){const l=T3.api.floorAt(x,y);return l?{l}:null;}if(S.v=='floor'&&S.l!='LR'){const h=hgt();for(const z of [1.6,.1]){const q=T3.api.onFloor(x,y,h+z),f=q&&cutOf(S.l).f.find(f=>[f.p,...f.b].some(P=>inside(q[0],q[1],P)));if(f)return {n:f.n};}}return null;}
   if(S.v=='tower'){const q=at(inv(heroFit()),x,y);for(const l of [...M.L].reverse())if(l.face&&inside(q[0],q[1],l.face))return {l:l.id};return null;}
   if(S.v=='floor'&&S.l!='L1'){const [X,Y]=at(inv(now()),x,y),c=M.cam;for(const z of [2.2,1,0]){const d=[0,1,2].map(i=>c.f[i]+c.r[i]*X+c.u[i]*Y),k=(z-c.e[2])/d[2],bx=c.e[0]+d[0]*k,by=c.e[1]+d[1]*k;for(const f of cutOf(S.l).f)if(z>1.5?inside(bx,by,f.p):[f.p,...f.b].some(P=>inside(bx,by,P)))return {n:f.n};}}
@@ -796,7 +823,7 @@ cv.addEventListener('pointermove',e=>{const d=down.get(e.pointerId);touch=e.poin
     if(!S.l||A.t<1)return;
     if(down.size==2){const [a,b]=[...down.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoomAt((a[0]+b[0])/2,(a[1]+b[1])/2,q/gap);gap=q;}else{A.cam={...A.cam,x:A.cam.x+dx,y:A.cam.y+dy};keep();}return;}
   if(!touch)hover(under(e.clientX,e.clientY));});
-const lift=e=>{if(!down.delete(e.pointerId))return;if(performance.now()-(T3.at||0)>60)T3.va=T3.ve=0;gap=0;if(e.type=='pointerup'&&moved<6){shutList();if(TT.mid)return;if(TT.out)return void(onBliss(e.clientX,e.clientY)&&pull(0));const h=under(e.clientX,e.clientY);if(touch&&!same(h,hot))hover(h);else act(h);}};
+const lift=e=>{if(!down.delete(e.pointerId))return;if(performance.now()-(T3.at||0)>60)T3.va=T3.ve=0;gap=0;if(e.type=='pointerup'&&moved<6){shutList();if(TT.out)return void(onBliss(e.clientX,e.clientY)&&pull(0));const h=under(e.clientX,e.clientY);if(touch&&!same(h,hot))hover(h);else act(h);}};
 cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);cv.addEventListener('pointerleave',()=>{if(!down.size&&!touch)hover(null);});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(busy)return;const k=wheelK(e);if(S.v=='tower'&&wake()){hover(null);near3(k,e.clientX,e.clientY,e.ctrlKey,!e.deltaMode&&Math.abs(e.deltaY)<50);}else if(S.l&&A.t>=1){hover(null);zoomF(e.clientX,e.clientY,k);}},{passive:false});
 /* a trackpad pinch in Safari */
