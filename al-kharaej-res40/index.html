@@ -586,11 +586,11 @@ async function pullRun(out,q=1){TT.gt=null;if(TT.t){const t0=TT.t;$('lands').cla
   if(out)TT.z=cover();else{TT.away=TT.a==HOME?0:1;$('home').hidden=!TT.away;hintT();}}
 async function pull(out){if(busy||!TT.ready||S.v!='tower'||!TT.want||!!TT.out==!!out)return;busy=true;TT.fly=1;try{await pullRun(out?1:0);}catch(e){console.warn('surroundings',e);TT.moving=0;STEPS=null;TT.o=TT.out;if(!out)homeT();else{say('The surroundings did not load. Check the connection, then try again.',1);setTimeout(()=>{if(S.v=='tower'&&!busy)ui();},3500);}}finally{TT.fly=0;busy=false;dirty=true;if(next){const q=next;next=null;to(...q);}}}
 /* names of real places, at their real positions, seen from the far camera */
-const LAND=[['Al Huda Tower Lusail',[-8,-3,100]],['Lusail Stadium',[-2296.7,972,82]],['Lusail Plaza Towers',[-1574,-482,305]],['Lusail Boulevard',[-2060,-60,4]]];
+const LAND=[['Al Huda Tower Lusail',[-8,-3,100]],['Lusail Stadium',[-2296.7,972,82]],['Lusail Plaza Towers',[-1574,-482,305]],['Lusail Boulevard',[-2060,-60,4]],['Lusail Expressway',[-520,-75,2]],['Lusail Expressway',[-165,-72,2]],['Lusail Expressway',[165,-62,2]],['Seef Lusail',[-413,-406,8]],['Waterfront District',[-1250,-420,8]],['Qetaifan Island',[-321,-1033,4]],['Qetaifan Island',[1002,-1408,4]],['Qetaifan Island',[-860,-1467,4]],['Qetaifan Island',[-680,-2204,4]]];
 $('lands').innerHTML=LAND.map(l=>`<span>${l[0]}</span>`).join('');
 const castF=p=>cast(p);
 const onBliss=(x,y)=>!!floorT(x,y)||(p=>p&&Math.hypot(x-p[0],y-p[1])<44)(castF([-8,-3,50]));
-function landT(){if(!TT.out||TT.o<1)return;const b=$('lands').children,put=[];LAND.forEach((l,i)=>{const p=castF(l[1]),e=b[i],w=e.offsetWidth/2,top=narrow()?176:86,on=p&&p[0]>w+8&&p[0]<W-w-8&&p[1]>(TT.t?70:-H*.1)&&p[1]<H-(narrow()?230:150);e.style.opacity=on?1:0;if(!on){e.up=null;return;}
+function landT(){if(!TT.out||TT.o<1)return;const tA=castF([-8,-3,100]),tB=castF([-8,-3,0]),b=$('lands').children,put=[],seen={};LAND.forEach((l,i)=>{const p=castF(l[1]),e=b[i],w=e.offsetWidth/2,top=narrow()?176:86,on=p&&!seen[l[0]]&&(narrow()||p[0]-w>350||p[1]>180)&&!(i&&tA&&tB&&Math.abs(p[0]-tA[0])<w+26&&p[1]-48>tA[1]-34&&p[1]-48<tB[1])&&p[0]>w+8&&p[0]<W-w-8&&p[1]>(TT.t?70:-H*.1)&&p[1]<H-(narrow()?230:150);e.style.opacity=on?1:0;if(!on){e.up=null;return;}seen[l[0]]=1;
   /* two names never lie on top of each other: the later one steps up */
   const y=Math.max(top,p[1]-48);let up=0;for(let n=0;n<3;n++)for(const q of put)if(Math.abs(q.x-p[0])<q.w+w+6&&Math.abs(q.y-(y-up))<36)up=y-q.y+36;put.push({x:p[0],y:y-up,w});
   e.up=e.up==null||calm?up:Math.abs(up-e.up)<.4?up:e.up+(up-e.up)*.16;if(e.up!=up)dirty=true;e.style.setProperty('--h',18+e.up+'px');e.style.transform=`translate(${(p[0]-w).toFixed(1)}px,${(y-e.up).toFixed(1)}px)`;});}
