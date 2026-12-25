@@ -93,11 +93,16 @@ body.street #shade::after{content:'';position:absolute;inset:auto 0 0 0;height:6
 #src{bottom:30px}
 @media(max-width:1180px){#mark{gap:14px}}
 @media(max-width:760px){#cap svg{height:30px}#mark img{height:12px}#mark{grid-column:2;min-height:44px}#pick{position:fixed;right:16px;bottom:20px;min-height:44px;padding:0 16px;z-index:5}#time{width:calc(100vw - 176px)}#src{bottom:1px}}
+/* the opening flight : everything but the picture waits until the drone has arrived */
+body.flying #load.off{transition:opacity .35s,visibility .35s}#fly{position:fixed;left:0;top:0;transform-origin:0 0;pointer-events:none;display:none;transition:opacity .45s linear}
+body.flying>:not(#live,#scene,#fly,#load,#say){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important;animation:none!important}
+body.landed>#shade{animation:arrive .9s ease-out backwards}body.landed>#bar{animation:arrive .9s .1s ease-out backwards}body.landed>#info,body.landed>#time{animation:arrive .9s .35s ease-out backwards}body.landed>#lands,body.landed>#views,body.landed>#spots,body.landed>#turn,body.landed>#src,body.landed>#home{animation:arrive .9s .6s ease-out backwards}@keyframes arrive{from{opacity:0}}
 </style>
 </head>
 <body data-v="tower">
 <div id="live" aria-hidden="true"><i id="w1"></i><i id="w2"></i></div>
 <canvas id="scene" tabindex="0" role="group" aria-label="Al Huda Tower Lusail in 3D. Use the arrow keys to turn it, plus and minus to zoom, and Choose a unit to open a floor or a unit."></canvas>
+<video id="fly" muted playsinline preload="none" tabindex="-1" aria-hidden="true" disableremoteplayback></video>
 <div id="shade"></div>
 <svg id="wire" aria-hidden="true"></svg>
 <div id="marks"></div>
@@ -774,17 +779,29 @@ async function plan(b){if(!$('plan').hidden)return shutPlan();const f=flat(S.l,S
   $('plan').innerHTML=`<header><h2>Unit ${no(n)}</h2><button class="x" aria-label="Close the plan"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>${J?`<svg class="fp" role="img" aria-label="Plan of unit ${no(n)}" viewBox="${x0} ${y0} ${Math.max(...x)-x0} ${Math.max(...y)-y0}"><clipPath id="pc">${f.c.map(c=>`<path d="${D(c)}"/>`).join('')}</clipPath><g clip-path="url(#pc)">${['fix','door','glass','para'].map(k=>`<path class="soft" d="${ln(k)}"/>`).join('')}<path d="${ln('wall')}"/></g></svg>`:'<p>The plan did not load. Close this and open it again.</p>'}<dl>${f.r.map(r=>`<dt>${r[0]}</dt><dd>${r[1]} m</dd>`).join('')}</dl>${d=='TYP'?`<dl>${[...new Set(VIEWS[n].map(v=>v[2]))].map(v=>`<dt>View</dt><dd>${v.replace(' View','')}</dd>`).join('')}</dl>`:''}<small>Room sizes and areas are from the approval drawings.</small>`;
   $('plan').hidden=false;$('plan').querySelector('button').onclick=()=>{shutPlan();document.querySelector('[data-go=plan]')?.focus();};$('plan').querySelector('button').focus({preventScroll:true});}
 
+/* ---- the opening: a short drone flight that ends exactly on the picture the page works with ---- */
+const FILM=(()=>{const v=$('fly'),b=document.body;let on=0,done=null;
+  const place=()=>{if(!on)return;const M=TT.out?baseM(1):turnM(),B=frameBox();v.style.width=B[2]+'px';v.style.height=B[3]+'px';v.style.transform=`matrix(${M[0]},0,0,${M[3]},${M[4]+M[0]*B[0]},${M[5]+M[3]*B[1]})`;};
+  const end=()=>{if(!on)return;on=0;b.classList.add('landed');b.classList.remove('flying');v.style.opacity=0;setTimeout(()=>{v.style.display='none';v.pause();v.removeAttribute('src');v.load();},520);setTimeout(()=>b.classList.remove('landed'),2200);['pointerdown','keydown','wheel'].forEach(e=>removeEventListener(e,end,true));done&&done();};
+  return {place,end,get on(){return on;},
+    want:()=>!calm&&!HASH0.slice(1)&&!document.hidden&&!!v.canPlayType('video/mp4'),
+    get:()=>{b.classList.add('flying');v.muted=true;v.src=wide()?'intro/w.mp4':'intro/p.mp4';v.load();return new Promise(ok=>{v.addEventListener('canplaythrough',()=>ok(true),{once:true});v.addEventListener('error',()=>ok(false),{once:true});setTimeout(()=>ok(v.readyState>=4),7000);});},
+    /* a sign-in in front of the page is waited for, so that the flight is seen */
+    clear:async()=>{const h=document.documentElement;while(h.classList.contains('cl-locked')||document.hidden)await new Promise(r=>setTimeout(r,150));},
+    skip:()=>b.classList.remove('flying'),
+    play:()=>new Promise(ok=>{done=ok;on=1;v.style.display='block';place();['pointerdown','keydown','wheel'].forEach(e=>addEventListener(e,end,true));v.addEventListener('ended',end,{once:true});const last=v.duration||3;setTimeout(end,last*1000+2500);v.play().catch(end);})};})();
+
 /* ---- start ---- */
-addEventListener('resize',size);
+addEventListener('resize',()=>{size();FILM.place();});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).split('-');if(M.L.some(l=>l.id==h[0]&&READY.includes(l.d)))+h[1]&&h[0]!='L1'&&flat(h[0],+h[1])?to('flat',h[0],+h[1]):to('floor',h[0]);});
-(async()=>{size();ui();time();const a=['d','n'].map(m=>pic(openF(m,1)).done);
+(async()=>{size();const film=FILM.want()?FILM.get():null;ui();time();const a=['d','n'].map(m=>pic(openF(m,1)).done);
   const ok=await a[0]||await a[1];dirty=true;
   if(!ok){$('load').innerHTML='<p>The building picture did not load. Check the connection, then reload the page.</p>';return;}
-  requestAnimationFrame(tick);$('load').classList.add('off');
+  requestAnimationFrame(tick);let up=null;if(film){if(await film){await FILM.clear();up=FILM.play();}else FILM.skip();}$('load').classList.add('off');
   ['d','n'].forEach(m=>pic(openF(m)));const h=HASH0.slice(1).split('-');if(h[0]&&M.L.some(l=>l.id==h[0]&&READY.includes(l.d)))drop();else if(h[0])homeT();if(M.L.some(l=>l.id==h[0]&&READY.includes(l.d)))+h[1]&&h[0]!='L1'&&flat(h[0],+h[1])?to('flat',h[0],+h[1]):to('floor',h[0]);
   fill(setName(),(S.k>.5?'n':'d')+(TT.out?'o':''));FLY.up();
   setTimeout(()=>READY.reduce((p,d)=>p.then(()=>small(d)),Promise.resolve()),1500);})();
-window.__b={GEO,UPS,phT,homeT,sharpF,FLY,turnM,TT,TS,floorT,T3,wake,spin,settle,S,A,M,to,hover,under,TOUR,enter,pull,camO,castF,get R(){return R;},get busy(){return busy;},best};
+window.__b={FILM,GEO,UPS,phT,homeT,sharpF,FLY,turnM,TT,TS,floorT,T3,wake,spin,settle,S,A,M,to,hover,under,TOUR,enter,pull,camO,castF,get R(){return R;},get busy(){return busy;},best};
 
 </script>
 </body>
