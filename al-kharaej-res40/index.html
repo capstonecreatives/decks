@@ -785,11 +785,17 @@ const FILM=(()=>{const v=$('fly'),b=document.body;let on=0,done=null;
   const end=()=>{if(!on)return;on=0;b.classList.add('landed');b.classList.remove('flying');v.style.opacity=0;setTimeout(()=>{v.style.display='none';v.pause();v.removeAttribute('src');v.load();},520);setTimeout(()=>b.classList.remove('landed'),2200);['pointerdown','keydown','wheel'].forEach(e=>removeEventListener(e,end,true));done&&done();};
   return {place,end,get on(){return on;},
     want:()=>!calm&&!HASH0.slice(1)&&!document.hidden&&!!v.canPlayType('video/mp4'),
-    get:()=>{b.classList.add('flying');v.muted=true;v.src=wide()?'intro/w.mp4':'intro/p.mp4';v.load();return new Promise(ok=>{v.addEventListener('canplaythrough',()=>ok(true),{once:true});v.addEventListener('error',()=>ok(false),{once:true});setTimeout(()=>ok(v.readyState>=4),7000);});},
+    get:()=>{b.classList.add('flying');v.muted=true;const u=wide()?'intro/w.mp4':'intro/p.mp4',lim=ms=>new Promise(r=>setTimeout(r,ms,0));
+      /* the whole film first, so that it never stops on the way ; phones load a film only once it is played : play it unseen, stop at the start */
+      return (async()=>{const got=await Promise.race([fetch(u).then(r=>r.ok?r.blob():0).catch(()=>0),lim(7000)]);if(!got)return false;
+        v.style.transition='none';v.style.opacity=0;v.style.display='block';let bad=0;const run=s=>new Promise(ok=>{v.onerror=()=>ok(0);v.src=s;v.load();v.play().then(()=>{v.pause();v.currentTime=0;ok(1);}).catch(()=>ok(0));setTimeout(ok,2500,0);});
+        if(!await run(URL.createObjectURL(got))&&!await run(u))bad=1;v.onerror=null;
+        const t0=Date.now();while(!bad&&Date.now()-t0<3000&&!(v.paused&&!v.seeking&&v.currentTime<.02&&v.readyState>=4))await lim(30);
+        const ok=!bad&&v.readyState>=3;if(!ok)v.pause();v.style.display='none';v.style.opacity=1;return ok;})();},
     /* a sign-in in front of the page is waited for, so that the flight is seen */
     clear:async()=>{const h=document.documentElement;while(h.classList.contains('cl-locked')||document.hidden)await new Promise(r=>setTimeout(r,150));},
     skip:()=>b.classList.remove('flying'),
-    play:()=>new Promise(ok=>{done=ok;on=1;v.style.display='block';place();['pointerdown','keydown','wheel'].forEach(e=>addEventListener(e,end,true));v.addEventListener('ended',end,{once:true});const last=v.duration||3;setTimeout(end,last*1000+2500);v.play().catch(end);})};})();
+    play:()=>new Promise(ok=>{done=ok;on=1;v.style.display='block';place();v.offsetWidth;v.style.transition='';['pointerdown','keydown','wheel'].forEach(e=>addEventListener(e,end,true));v.addEventListener('ended',end,{once:true});const last=v.duration||3;setTimeout(end,last*1000+2500);v.play().catch(end);})};})();
 
 /* ---- start ---- */
 addEventListener('resize',()=>{size();FILM.place();});
