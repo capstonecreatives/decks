@@ -461,7 +461,7 @@ const zoomT=(k,x=W/2,y=H/2,hand,fine)=>{if(TT.fly)return;TT.qr=hand?28:fine?16:9
   if(q<0&&TT.z<=1.002){midOn(q);return;}
   TT.zo=Math.min(0,q);TT.gz=Math.exp(Math.max(0,q));if(q<0)soonT();dirty=true;};
 /* the steps for this side are fetched as soon as they are likely to be needed */
-const preO=a=>{if(GEO.on)allS(a);};
+const preO=a=>{if(GEO.on&&allS(a)&&wantM().length<2){const d=((TT.a-a+180)%360+360)%360-180;if(Math.abs(d)>2)allS(a+24*Math.sign(d));}};
 const soonT=()=>preO(outA());
 /* the point under the pointer stays under the pointer, and the picture always fills the screen */
 const panC=(m,c,p)=>{const x=cl(c[0],0,W),y=cl(c[1],0,H),s=Math.max(0,TT.z-1);TT.cx=x;TT.cy=y;return [m[0],0,0,m[3],m[4]+cl(p?TT.px||0:0,-s*(W-x),s*x),m[5]+cl(p?TT.py||0:0,-s*(H-y),s*y)];};
@@ -474,11 +474,11 @@ function midOff(out){const me=TT.mid;clearTimeout(me.w);$('info').classList.remo
   for(const m of 'dn')freeT(me.s+m+(out?'':'o'));ui();if(!out){TT.away=TT.a==HOME?0:1;$('home').hidden=!TT.away;hintT();}dirty=true;if(me.done)me.done.forEach(f=>f());}
 const midEnd=(out,r)=>new Promise(ok=>{const me=TT.mid;if(!me)return ok();TT.q=out?-ZL():0;TT.qr=r*1.7;(me.done=me.done||[]).push(ok);});
 function tickZ(dt){const me=TT.mid;if(!me)return;const L=ZL();if(me.s!=setName()){TT.o=TT.out;TT.q=0;return midOff(TT.out);}
-  const x=TT.a/STEP,w=wantM();for(const o of ['','o'])for(const m of w){const b=bank(me.s+m+o);fill(me.s,m+o);for(const j of [0,1,-1,2,-2])unpack(b,wrapF(Math.round(x)+j));}
+  const x=TT.a/STEP,w=wantM();for(const o of ['','o'])for(const m of w){const b=bank(me.s+m+o);if(!o==(me.from==0)||PKN>4*w.length||TT.o>.7&&o||TT.o<.3&&!o)fill(me.s,m+o);for(const j of [0,1,-1,2,-2])unpack(b,wrapF(Math.round(x)+j));}
   turnK(dt);
-  if(!me.ok){if(GEO.on&&allS(outA())){me.ok=1;clearTimeout(me.w);$('info').classList.remove('wait');}else{dirty=true;if(performance.now()-me.T>15000){TT.o=me.from;TT.q=me.from?-L:0;midOff(me.from);say('The surroundings did not load. Check the connection, then try again.');}else TT.zv=0;return;}}
-  nextS();
-  const to=cl(TT.q,-L,Math.log(ZMAX)),p0=me.p,r=calm?[to,0]:springZ(me.p,to,TT.zv||0,TT.qr,dt,TT.qr>20?5:3.4);me.p=r[0];TT.zv=r[1];if(Math.abs(to-me.p)<.0008&&Math.abs(TT.zv)<.02){me.p=to;TT.zv=0;}if(me.p!=p0)dirty=true;
+  if(!me.ok){if(GEO.on&&rdy(me.from?NS-1:1)){me.ok=1;packAll();clearTimeout(me.w);$('info').classList.remove('wait');}else{dirty=true;if(performance.now()-me.T>15000){TT.o=me.from;TT.q=me.from?-L:0;midOff(me.from);say('The surroundings did not load. Check the connection, then try again.');}else TT.zv=0;return;}}
+  nextS();let hi=cl(Math.floor(TT.o*NS),0,NS),lo=hi;const i0=hi,re=wide()?3:2;while(hi<NS&&hi<i0+re+1&&rdy(hi+1))hi++;if(hi==lo)hi=Math.min(NS,TT.o*NS);while(lo>0&&lo>i0-re&&rdy(lo-1))lo--;
+  const to=cl(cl(TT.q,-hi/NS*L,lo<=0?Math.log(ZMAX):-lo/NS*L),-L,Math.log(ZMAX)),p0=me.p,r=calm?[to,0]:springZ(me.p,to,TT.zv||0,TT.qr,dt,TT.qr>20?5:3.4);me.p=r[0];TT.zv=r[1];if(Math.abs(to-me.p)<.0008&&Math.abs(TT.zv)<.02){me.p=to;TT.zv=0;}if(me.p!=p0)dirty=true;
   if(me.p>=0&&TT.q>=0)return midOff(0);if(me.p<=-L)return midOff(1);
   TT.o=cl(-me.p/L,.0001,.9999);const out=TT.o>.5?1:0;if(out!=TT.out){TT.out=out;ui();}}
 /* an opened floor: the wheel glides, the fingers hold */
@@ -491,7 +491,7 @@ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
 /* where a full picture lies on the screen when it is not zoomed */
 const baseM=o=>{const b=frameBox(),q=Math.max(W/b[2],H/b[3]);return [q,0,0,q,(W-b[2]*q)/2,(H-b[3]*q)*.35];};
 /* one angle's steps, each also with soft edges so that it can shrink away over the next one */
-function outPack(m,a){const k=setName()+m+'-'+a;return OUTS[k]=OUTS[k]||(async()=>{for(let t=0;;t++)try{const r=await fetch(`turn/out/${k}.json`);if(!r.ok)throw 0;return await r.json();}catch(e){if(t>2)throw e;await new Promise(r=>setTimeout(r,500*(t+1)));}})().catch(e=>{delete OUTS[k];throw e;});}
+function outPack(m,a){const k=setName()+m+'-'+a;return OUTS[k]=OUTS[k]||(async()=>{for(let t=0;;t++)try{const r=await fetch(`turn/out/${k}.json`,{priority:'high'});if(!r.ok)throw 0;return await r.json();}catch(e){if(t>2)throw e;await new Promise(r=>setTimeout(r,500*(t+1)));}})().catch(e=>{delete OUTS[k];throw e;});}
 /* the camera of the renders anywhere on the way out: 0 the usual ring, 1 high over the district */
 const CEN=[-5,-2.5],ZC=47,RG={1:[[180,60,-4.2,2573,835],[560,250,-15,2480,872],3100,1744],0:[[205,64,-4.6,5450,2030],[620,290,-17,3084,2225],2056,4450]},UPR={'01':[230,2573],'00':[230,5000],'11':[640,2480],'10':[660,3084]};
 function camO(o,deg,big=wide()){const [A,B,hw,hh]=RG[big?1:0],G=i=>A[i]*(B[i]/A[i])**o,D=Math.PI/180,R=deg*D,q=G(0),e=lerp(A[2],B[2],o)*D,w=R+Math.PI,F=[Math.cos(w)*Math.cos(e),Math.sin(w)*Math.cos(e),Math.sin(e)],X=[Math.sin(w),-Math.cos(w),0];return {p:[CEN[0]+q*Math.cos(R),CEN[1]+q*Math.sin(R),G(1)],F,X,U:cross(X,F),f:G(3),cx:hw/2,cy:lerp(A[4],B[4],o),hw,hh};}
@@ -627,13 +627,19 @@ function drawOut(al){if(!STEPS)return;const o=TT.o,A=STEPS.a,h=sm(0,.6,o),M=turn
   /* without WebGL the steps simply follow each other */
   const B=frameBox(),q=M[0],f=o*NS-i;for(const [L,a] of [[d,al],[n,d?al*k:al]])if(L)for(const [j,b] of [[i,1],[i+1,sm(.3,.7,f)]])if(L[lv(j)]&&b>0){g.globalAlpha=a*b;g.drawImage(L[lv(j)].p,M[4]+B[0]*q,M[5]+B[1]*q,B[2]*q,B[3]*q);}g.globalAlpha=1;}
 /* ---- any zoom, any side, any height: finished pictures from the two nearest sides at the two nearest distances, laid onto the real shapes ---- */
-const SD=new Map(),capS=()=>wide()?48:32;
+const SD=new Map(),capS=()=>wide()?60:40;
 function sideT(m,a,l){a=((a%360)+360)%360;const k=setName()+m+a+'_'+l;let e=SD.get(k);if(e){SD.delete(k);SD.set(k,e);return e.t?e:null;}e={t:null,at:0};SD.set(k,e);
   outPack(m,a).then(d=>createImageBitmap(bytes(d[l]))).then(async p=>{await turnL();if(SD.get(k)==e){e.t=FLY.load(p);e.at=performance.now();dirty=true;}p.close();}).catch(()=>{if(SD.get(k)==e)SD.delete(k);});
   while(SD.size>capS()){const [j,x]=SD.entries().next().value;SD.delete(j);if(x.t)FLY.free(x.t);}return null;}
 const lvS=Array.from({length:NS},(_,j)=>(j+1)*10/NS),allS=a=>wantM().map(m=>lvS.map(l=>sideT(m,a,l)).every(Boolean)).every(Boolean);
 /* the sides next to the present one get ready while the building turns */
 function nextS(){const x=TT.a/24,i=Math.min(NS-1,Math.floor(TT.o*NS)),v=Math.sign((TT.g??TT.a)-TT.a),A=[Math.floor(x),Math.floor(x)+1];if(v&&Math.abs((TT.g??TT.a)-TT.a)>4)A.push(v>0?A[1]+1:A[0]-1);for(const m of wantM())for(const a of A)for(const j of [i,i+1,i+2,i-1])if(j>0&&j<=NS)sideT(m,a*24,j*10/NS);}
+/* the camera only goes where the finished pictures of both neighbouring sides have arrived */
+const gotS=(a,j)=>j<=0||j==NS&&wantM().every(m=>[0,1,-1].some(d=>bank(setName()+m+'o').img.has(wrapF(Math.round(a/STEP)+d))))||wantM().map(m=>!!sideT(m,a,j*10/NS)).every(Boolean);
+const rdy=j=>{const x=TT.a/24,i=Math.floor(x+.001),f=x-i;return [f<.985&&i,f>.015&&i+1].filter(v=>v!==false).map(v=>gotS(v*24,j)).every(Boolean);};
+const limA=g=>{if(!TT.mid||!TT.mid.ok||!(TT.o>0&&TT.o<1))return g;const i=Math.min(NS-1,Math.floor(TT.o*NS)),d=g>TT.a?1:-1,ok=v=>gotS(v*24,i)&&gotS(v*24,i+1);let b=d>0?Math.ceil(TT.a/24-.001):Math.floor(TT.a/24+.001);while((g-b*24)*d>0&&ok(b+d))b+=d;return d>0?Math.min(g,Math.max(TT.a,b*24)):Math.max(g,Math.min(TT.a,b*24));};
+/* once somebody zooms, the other sides follow quietly, nearest first */
+let PKN=0;const PKD=new Set();async function packAll(){const ms=wantM(),s=setName(),k=s+ms;if(PKD.has(k))return;PKD.add(k);const n=Math.round(TT.a/24),q=[];for(let d=0;d<8;d++)for(const e of d?[d,-d]:[0])for(const m of ms)q.push([m,(((n+e)*24%360)+360)%360]);const go=async()=>{while(q.length){const [m,a]=q.shift();if(setName()!=s)return PKD.delete(k);await outPack(m,a).then(()=>PKN++,()=>PKD.delete(k));}};go();go();}
 function midR(ms){const o=TT.o,c=TT.a,t=TT.t,s=setName(),R=[],hn=houseN(),T=performance.now(),s8=x=>.03+.94*sm(.28,.72,x);
   const add=(e,w)=>{if(w<=.0004)return;const h=R.find(q=>q.key==e.key);if(h)h.w+=w;else{e=e.f();e.w=w;R.push(e);}};
   const have=(oo,i)=>ms.every(m=>bank(s+m+(oo?'o':'')).img.has(wrapF(i)));
@@ -648,7 +654,7 @@ function midR(ms){const o=TT.o,c=TT.a,t=TT.t,s=setName(),R=[],hn=houseN(),T=perf
   let b=1;if(t){const q=sm(.15,.85,o);b=0;for(const [oo,w] of [[0,1-q],[1,q]])if(w>.001)b+=w*picsT(ms,null,null,0,oo,oo&&t<0?null:phO(oo,t),R,w);}
   const i=Math.min(NS-1,Math.floor(o*NS)),f=sm(.1,.9,o*NS-i);side(i,(1-f)*b);side(i+1,f*b);
   R.sort((a,b)=>b.w-a.w);if(R.length>4){const w=R[4].w;R.length=4;if(R[0].w>w*1.02)for(const e of R)e.w-=w;}
-  const B=wideB(ms);let u=null;for(let n=0;n<=16&&u==null;n++){const z=wrapF(Math.round(c/STEP)+(n&1?1:-1)*((n+1)>>1));if(B.every(b=>b.img.has(z)))u=z;}if(u!=null&&R.length&&!R.some(e=>e.key==s+'1b'+u)){const e={key:s+'1b'+u,c:camO(1,u*STEP),w:.004};ms.forEach((m,i)=>e[m]=texT(B[i],u));R.push(e);}return R;}
+  const fil=(B,k,o1,w)=>{if(R.length>4||!R.length)return;let u=null;for(let n=0;n<=16&&u==null;n++){const z=wrapF(Math.round(c/STEP)+(n&1?1:-1)*((n+1)>>1));if(B.every(b=>b.img.has(z)))u=z;}if(u==null||R.some(e=>e.key==s+k+u))return;const e={key:s+k+u,c:camO(o1,u*STEP),drop:!o1&&DROP(u*STEP),w};ms.forEach((m,i)=>e[m]=texT(B[i],u));R.push(e);};fil(wideB(ms),'1b',1,.004);fil(ms.map(m=>bank(s+m)),'0b',0,.002);return R;}
 function drawMid(al){const k0=sm(.36,.95,S.k),s=setName(),a=((Math.round(TT.a/24)*24%360)+360)%360,j=cl(Math.round(TT.o*NS),1,NS)*10/NS,ok=m=>!!sideT(m,a,j)||bank(s+m).img.size>0||bank(s+m+'o').img.size>0;
   const dn=(k0<.995||!TT.nv)&&ok('d'),nn=k0>.005&&ok('n');TT.nv=calm||!dn?+nn:cl((TT.nv||0)+(nn?.06:-1));if(dn&&nn&&TT.nv<1)dirty=true;const N=nn&&TT.nv>0,D=dn&&!(N&&k0*TT.nv>=.995),ms=[D&&'d',N&&'n'].filter(Boolean),R=ms.length&&GEO.on?midR(ms):[],o=TT.o;if(!R.length)return drawOld(al);
   g.globalAlpha=al;g.drawImage(FLY.geo(viewC(),mapM(),R,D&&N?k0*TT.nv:N?1:0,houseN()),0,0,W,H);g.globalAlpha=1;}
@@ -723,7 +729,7 @@ function tickT(dt){sizeT();
   if(TT.on!=TT.want){TT.on=calm?TT.want:cl(TT.on+Math.sign(TT.want-TT.on)*dt*5);dirty=true;}
   const F=TT.out?'o':'';if(S.k>.3||S.kt>.3)fill(s,'n'+F);if(S.k<.98||S.kt<.98)fill(s,'d'+F);
   const c=TT.a/STEP,v=Math.sign((TT.g??TT.a)-TT.a);for(const m of ['d','n'])if(m=='d'?S.k<.97:S.k>.33){const b=bank(s+m+F),q2=1,i=Math.round(c/q2)*q2;for(const j of [0,1,-1,2*v,3*v,4*v,5*v,2,-2,3,-3])unpack(b,wrapF(i+j*q2));if(b.n<FN&&!b.img.size)unpack(b,b.blob.findIndex(Boolean));if(b.img.size&&gapF(nearest(b,c),c)>3){let q=null,d=99;b.blob.forEach((x,j)=>{const e=gapF(j,c);if(x&&e<d){d=e;q=j;}});if(q!=null)unpack(b,q);}}
-  if(!TT.want||TT.moving)return;if(!TT.warm&&TT.ready)warmT();if(TT.ready&&TT.still>.4&&bank(s+(S.k>.5?'n':'d')+F).n>=FN){outPack(S.k>.5?'n':'d',outA()).catch(()=>{});if(wide()&&TT.still>.9&&S.k==S.kt&&!S.l&&S.v=='tower')preO(outA());if(F)fill(s,S.k>.5?'n':'d');}const z=cover();if(TT.z<z){TT.z=Math.min(z,TT.z+(z-1)*dt*5+.0004);dirty=true;}
+  if(!TT.want||TT.moving)return;if(!TT.warm&&TT.ready)warmT();if(TT.ready&&!TT.pk&&!F&&S.v=='tower'){TT.pk=1;const n=Math.floor(TT.a/24);for(const m of wantM())for(const v of [n,n+1])outPack(m,((v*24%360)+360)%360).catch(()=>{TT.pk=0;});}if(TT.ready&&TT.still>.4&&bank(s+(S.k>.5?'n':'d')+F).n>=FN){outPack(S.k>.5?'n':'d',outA()).catch(()=>{});if(wide()&&TT.still>.9&&S.k==S.kt&&!S.l&&S.v=='tower')preO(outA());if(F)fill(s,S.k>.5?'n':'d');}const z=cover();if(TT.z<z){TT.z=Math.min(z,TT.z+(z-1)*dt*5+.0004);dirty=true;}
   if(TT.skip)TT.skip=0;else if(TT.gz!=null&&!TT.mid){const z0=TT.z,to=Math.log(TT.gz)+(TT.zo||0),r=calm?[to,0]:springZ(Math.log(z0),to,TT.zv||0,TT.zr||9.5,dt,TT.zr>20?5:3.4);let l=r[0];TT.zv=r[1];if(Math.abs(l-to)<.0006&&Math.abs(TT.zv)<.012){l=to;TT.zv=0;}TT.z=cl(Math.exp(l),1,ZMAX);panT(TT.z/z0);dirty=true;if(l<=0&&TT.zo<0){TT.gz=null;TT.zo=0;const v=TT.zv;midOn(to);TT.zv=v;if(TT.mid)TT.mid.p=l;}else if(l==to){TT.gz=null;TT.zo=0;}}
   tiltT();turnK(dt);}
 const reachM=t=>{if(!TT.mid)return reachT(t);const q=sm(.15,.85,oNow());let r=t;if(q<1)r=reachT(t,0);if(q>0&&t>0)r=Math.min(r,reachT(t,1));return r;};
@@ -732,8 +738,8 @@ function turnK(dt){const R=TT.t||TT.mid?.01:wide()?4:STEP;T3.va=0;
   if(TT.hold&&!down.size){if(TT.gt!=null){const t=cl(TT.gt+(calm?0:(TT.vy||0)*.012),TT.out&&!TT.mid?0:-1,1);TT.gt=Math.abs(t)<.05?0:t;}TT.vy=0;TT.sx=TT.sy=TT.lift=0;TT.hold=0;const q=(TT.g??TT.a)-TT.a;TT.g=Math.round((TT.a+cl(calm?q:q+TT.v/4.2,-75,75))/R)*R;TT.r=4.2;}
   else if(TT.hold)TT.r=17;
   if(TT.g==null)TT.g=Math.round(TT.a/R)*R;
-  const e=TT.g-TT.a,a0=TT.a;TT.r=lerp(TT.r||9,TT.hold?17:Math.abs(e)<1?7:TT.r||9,1-Math.exp(-dt*6));
-  if(Math.abs(e)>.012){TT.a=calm?TT.g:TT.a+e*(1-Math.exp(-dt*TT.r));TT.still=0;dirty=true;}else{if(!TT.hold)TT.a=TT.g;TT.still+=dt;if(!TT.hold&&!TT.t&&!TT.mid)crisp();}
+  const gl=limA(TT.g),e=gl-TT.a,a0=TT.a;TT.r=lerp(TT.r||9,TT.hold?17:Math.abs(e)<1?7:TT.r||9,1-Math.exp(-dt*6));
+  if(Math.abs(e)>.012){TT.a=calm?gl:TT.a+e*(1-Math.exp(-dt*TT.r));TT.still=0;dirty=true;}else{if(!TT.hold)TT.a=gl;if(gl!=TT.g)dirty=true;TT.still+=dt;if(!TT.hold&&!TT.t&&!TT.mid)crisp();}
   TT.v=lerp(TT.v||0,dt?(TT.a-a0)/dt:0,.5);
   if(sharpF.img&&sharpF.al<1&&TT.still>.14){sharpF.al=calm?1:Math.min(1,sharpF.al+dt*3.5);dirty=true;}}
 /* which floor is under the pointer: outlines worked out from the same camera */
