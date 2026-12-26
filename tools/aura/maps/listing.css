@@ -1,4 +1,4 @@
-/* Aura map: barwa-bay/listing.html (property listing). Its own light/dark vars are remapped to Aura tokens;
+/* Aura map: property listing page. Its own light/dark vars are remapped to Aura tokens;
    photos are never filtered. */
 html[data-aura="listing"][data-aura]{
   --bg:var(--aura-bg); --surface:var(--aura-card); --line:var(--aura-line2); --text:var(--aura-ink); --muted:var(--aura-ink2); --soft:var(--aura-muted);
