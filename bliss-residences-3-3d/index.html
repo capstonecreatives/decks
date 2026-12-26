@@ -93,7 +93,7 @@ body.street #shade::after{content:'';position:absolute;inset:auto 0 0 0;height:6
 #spots button{position:fixed;left:-20px;top:-20px;width:40px;height:40px;display:grid;place-items:center;z-index:3;opacity:0;visibility:hidden;transition:opacity .3s;cursor:pointer}#spots.on button.in{opacity:1;visibility:visible}#spots i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ivory);color:var(--ink);box-shadow:0 3px 12px rgba(0,0,0,.45);transition:transform .25s var(--out)}#spots svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#spots b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:600;font-size:15px;line-height:30px;padding:0 13px;border-radius:99px;background:rgba(22,17,13,.86);color:var(--ivory);opacity:0;pointer-events:none;transition:opacity .2s}#spots button:hover b,#spots button:focus-visible b{opacity:1}#spots button:hover i,#spots button:focus-visible i{transform:scale(1.18)}#spots button:focus-visible{outline:none}
 /* the opening flight : everything but the picture waits until the drone has arrived */
 body.flying #load.off{transition:opacity .35s,visibility .35s}#fly{position:fixed;left:0;top:0;transform-origin:0 0;pointer-events:none;display:none;transition:opacity .45s linear}
-body.flying>:not(#live,#scene,#fly,#load,#say){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important;animation:none!important}
+body.flying>:not(#live,#scene,#fly,#load,#say,#clGate){opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important;animation:none!important}
 body.landed>#shade{animation:arrive .9s ease-out backwards}body.landed>#bar{animation:arrive .9s .1s ease-out backwards}body.landed>#info,body.landed>#time{animation:arrive .9s .35s ease-out backwards}body.landed>#lands,body.landed>#views,body.landed>#spots,body.landed>#turn,body.landed>#src,body.landed>#home{animation:arrive .9s .6s ease-out backwards}@keyframes arrive{from{opacity:0}}
 #info,#info *{pointer-events:none}#info button,#info a,#info button *,#info input,#info select{pointer-events:auto}
 #sz{position:fixed;left:calc(50% + 162px);bottom:26px;height:48px;border-radius:99px;padding:0 14px 0 18px;display:flex;align-items:center;gap:10px;font-weight:600;z-index:3;white-space:nowrap;cursor:pointer}#sz i{width:34px;height:20px;border-radius:99px;background:rgba(241,233,219,.24);position:relative;transition:background .2s}#sz i:after{content:'';position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--ivory);transition:transform .2s,background .2s}#sz[aria-checked=true] i{background:var(--ivory)}#sz[aria-checked=true] i:after{transform:translateX(14px);background:var(--ink)}#sz:focus-visible{outline:2px solid var(--ivory);outline-offset:3px}body:not([data-v=flat]) #sz{display:none}
@@ -267,6 +267,8 @@ body[data-v=arrival] #shade{opacity:1!important;visibility:visible}
 @media(max-width:960px),(max-height:599px){body[data-v=arrival] #shade{background:linear-gradient(rgba(7,14,24,.78),rgba(7,14,24,.4) 80px,transparent 170px)}}
 @media(max-height:480px) and (min-width:761px){body[data-v=arrival] #info p{display:none}body[data-v=arrival] #shade{background:linear-gradient(rgba(7,14,24,.78),rgba(7,14,24,.35) 70px,transparent 130px),linear-gradient(transparent 35%,rgba(8,14,23,.62) 65%,rgba(8,14,23,.88))}}
 @media(max-width:374px){#info h2{font-size:21px}#info .back{font-size:13px}}
+#clGate .cl-go{text-align:center}
+@media(min-width:761px){#card{width:344px}#card dl{grid-template-columns:1fr auto}}
 </style>
 </head>
 <body data-v="tower">
@@ -1383,7 +1385,9 @@ function wakeT(){if(!TT.ready||busy)return false;TT.moved=1;if(TT.mid)return tru
 const hintT=()=>{$('turn').hidden=!$('home').hidden;};function hintW(){return matchMedia('(hover:none)').matches?'Drag to turn, tap a floor to open it':'Drag to turn, click a floor to open it';}
 function openT(){TT.t=0;TT.gt=null;TT.seen=TT.want=TT.on=TT.out=TT.o=1;TT.a=OPEN;TT.z=1;TT.g=TT.gz=null;TT.moving=TT.away=0;$('home').hidden=$('turn').hidden=true;openO();dirty=true;}
 function homeT(){TT.t=0;TT.gt=null;TT.seen=1;TT.g=TT.gz=null;if(TT.out||TT.o){TT.out=TT.o=0;ui();}TT.want=TT.on=1;TT.a=HOME;TT.z=1;TT.moving=TT.away=0;$('home').hidden=true;hintT();dirty=true;}
+const closeT=()=>TT.z>1.08&&!TT.mid&&!TT.out;
 function spinT(dx,dy=0){TT.g=(TT.g??TT.a)-dx*cl(330/W,.2,.62);TT.hold=1;TT.still=0;dirty=true;
+  if(closeT()){if(dy){TT.fx=W/2;TT.fy=H/2;TT.py=(TT.py||0)+dy;panT(1);}return;}
   if(!GEO.on)return;TT.sx=(TT.sx||0)+Math.abs(dx);TT.sy=(TT.sy||0)+dy;if(!TT.lift){if(Math.abs(TT.sy)<12||Math.abs(TT.sy)<TT.sx*.45)return;TT.lift=1;dy=Math.sign(TT.sy)*2;}
   const o=oNow(),p=phiO(o,TT.a),t=TT.gt??TT.t,d=dy*cl(150/H,.12,.3);TT.gt=cl(t+d/(t+d*.01>0?86-p:Math.max(6,p-LV[0][0])),o==1||phiO(0,TT.a)<LV[0][0]+4?0:-1,1);}
 /* ---- zoom that follows the hand: one scale from close up (above 0) through the building in full (0) out to the district (-ZL) ---- */
@@ -1693,13 +1697,15 @@ function tickT(dt){sizeT();
   tiltT();turnK(dt);}
 const reachM=t=>{if(!TT.mid)return reachT(t);const q=sm(.15,.85,oNow());let r=t;if(q<1)r=reachT(t,0);if(q>0&&t>0)r=Math.min(r,reachT(t,1));return r;};
 function turnK(dt){const R=TT.t||TT.mid?.01:wide()?4:STEP;T3.va=0;
+  if((TT.t||TT.gt)&&closeT()&&!TT.fly)TT.gt=0;
   if(TT.gt!=null){const d=reachM(TT.gt)-TT.t;TT.t=calm||Math.abs(d)<.0006?TT.t+d:TT.t+d*(1-Math.exp(-dt*(TT.hold?15:5)));if(TT.t==TT.gt&&!TT.hold)TT.gt=null;if(Math.abs(d)>1e-6){TT.still=0;dirty=true;}}
-  if(TT.hold&&!down.size){if(TT.gt!=null){const t=cl(TT.gt+(calm?0:(TT.vy||0)*.012),TT.out&&!TT.mid?0:-1,1);TT.gt=Math.abs(t)<.05?0:t;}TT.vy=0;TT.sx=TT.sy=TT.lift=0;TT.hold=0;const q=(TT.g??TT.a)-TT.a;TT.g=Math.round((TT.a+cl(calm?q:q+TT.v/4.2,-75,75))/R)*R;TT.r=4.2;}
+  if(TT.hold&&!down.size){if(TT.gt!=null){const t=cl(TT.gt+(calm?0:(TT.vy||0)*.012),TT.out&&!TT.mid?0:-1,1);TT.gt=Math.abs(t)<.1?0:t;}TT.vy=0;TT.sx=TT.sy=TT.lift=0;TT.hold=0;const q=(TT.g??TT.a)-TT.a;TT.g=Math.round((TT.a+cl(calm?q:q+TT.v/4.2,-75,75))/R)*R;TT.r=4.2;}
   else if(TT.hold)TT.r=17;
   if(TT.g==null)TT.g=Math.round(TT.a/R)*R;
   const gl=limA(TT.g),e=gl-TT.a,a0=TT.a;TT.r=lerp(TT.r||9,TT.hold?17:Math.abs(e)<1?7:TT.r||9,1-Math.exp(-dt*6));
   if(Math.abs(e)>.012){TT.a=calm?gl:TT.a+e*(1-Math.exp(-dt*TT.r));TT.still=0;dirty=true;}else{if(!TT.hold)TT.a=gl;if(gl!=TT.g)dirty=true;TT.still+=dt;if(!TT.hold&&!TT.t&&!TT.mid)crisp();}
   TT.v=lerp(TT.v||0,dt?(TT.a-a0)/dt:0,.5);
+  if(TT.still<.14)sharpF.al=0;
   if(sharpF.img&&sharpF.al<1&&TT.still>.14){sharpF.al=calm?1:Math.min(1,sharpF.al+dt*3.5);dirty=true;}}
 /* which floor is under the pointer: outlines worked out from the same camera */
 const castT=p=>cast(p)||[-9e3,-9e3];
@@ -1768,7 +1774,7 @@ function hover(h){if(same(h,hot))return;hot=h;dirty=true;const c=$('card');docum
   if(h.l){const l=lev(h.l);small(l.d);c.innerHTML=`<h3>${l.n}</h3>`+(l.id=='LR'?`<p>Pool, kids’ pool, cabana, bar and gym</p>`:`<dl>${count(l).map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}<dt>Total area</dt><dd>${span(l)}</dd></dl>`)+(READY.includes(l.d)?go('Open this floor'):'<p class="go">Pictures on the way</p>');p=T3.want||TT.want?[T3.mx,T3.my]:at(heroFit(),...l.anchor);}
   else if(h.n){const f=flat(S.l,h.n),l=lev(S.l);small(`${l.d}-${f.n}`);c.innerHTML=`<h3>Apartment ${no(f.n)}</h3><p>${f.t}</p><dl><dt>Inside</dt><dd>${m2(f.a[0])}</dd>${f.a[1]>0?`<dt>${porch(l,f)}</dt><dd>${m2(f.a[1])}</dd>`:''}<dt>Total</dt><dd>${m2(f.a[2])}</dd></dl>`+go('Step inside');p=T3.want?R.find(r=>r.flat==h.n).at:at(now(),...middle(f));}
   else{const r=R[h.m];c.innerHTML=`<div class="pic" style="${look(r.f,r.n,r.i,narrow()?W-54:260,narrow()?112:138)}"></div><h3>${r.t}</h3>${r.size?`<p>${r.size}</p>`:''}`+go('Open the 360 view');p=r.at;}
-  const w=276,q=c.offsetHeight,right=p[0]+90+w<W-(vert()?270:20);let x=right?p[0]+84:p[0]-84-w,y=cl(p[1]-q-34,84,Math.max(84,H-q-(vert()?40:204)));if(x<16)x=16;
+  const w=c.offsetWidth,q=c.offsetHeight,right=p[0]+90+w<W-(vert()?270:20);let x=right?p[0]+84:p[0]-84-w,y=cl(p[1]-q-34,84,Math.max(84,H-q-(vert()?40:204)));if(x<16)x=16;
   c.style.transform=`translate(${x.toFixed(0)}px,${y.toFixed(0)}px)`;c.classList.add('on');
   const cx=right?x:x+w,cy=cl(p[1]-30,y+24,y+q-24);$('wire').innerHTML=`<path d="M${p[0]} ${p[1]}L${cx} ${cy}"/><circle cx="${p[0]}" cy="${p[1]}" r="3.5"/>`;}
 const span=l=>{const a=cutOf(l.id).f.map(f=>f.a[2]);return `${Math.floor(Math.min(...a))} to ${Math.ceil(Math.max(...a))} m²`;};
