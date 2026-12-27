@@ -26,6 +26,7 @@ function moveTo(acc, to, what) {
 }
 
 export function runSetupTasks(env = process.env) {
+  if (env.AURA_SETUP_REPORT) for (const l of numberReport(env.AURA_SETUP_REPORT)) console.log('[setup] report', l);
   if (env.AURA_SETUP_TRACKER_LINK) for (const l of linkByPhone(env.AURA_SETUP_TRACKER_LINK)) console.log('[setup] tracker', l);
   if (env.AURA_SETUP_TRACKER_STATUS) for (const l of setStatuses(env.AURA_SETUP_TRACKER_STATUS)) console.log('[setup] tracker', l);
   if (env.AURA_SETUP_TRACKER_MATCH) {
@@ -93,4 +94,24 @@ export function runSetupTasks(env = process.env) {
       console.log(`[setup] moved +${p} (account=${acc.id}) from agent ${acc.agent_id} to ${email} (agent ${to.id})`);
     }
   }
+}
+
+// Read-only: per-day lead counts for the given numbers, plus any lead that
+// is not opened. Changes nothing. "97411111111,97422222222"
+export function numberReport(phones) {
+  const out = [];
+  for (const raw of String(phones).split(',')) {
+    const phone = raw.replace(/\D/g, '');
+    if (!phone) continue;
+    const acc = one('SELECT id, label, status FROM wa_accounts WHERE phone = ?', phone);
+    if (!acc) { out.push(`+${phone}: no such number`); continue; }
+    const days = all(`SELECT date(received_at / 1000, 'unixepoch', '+3 hours') AS day, COUNT(*) AS n,
+        SUM(status = 'opened') AS opened FROM leads WHERE wa_account_id = ? GROUP BY day ORDER BY day`, acc.id);
+    const t = days.reduce((a, d) => [a[0] + d.n, a[1] + d.opened], [0, 0]);
+    out.push(`+${phone} account=${acc.id} "${acc.label || ''}" ${acc.status}: ${t[0]} leads, ${t[1]} opened`);
+    for (const d of days) out.push(`+${phone} ${d.day}: ${d.n} received, ${d.opened} opened`);
+    for (const l of all(`SELECT ref, status, last_error FROM leads WHERE wa_account_id = ? AND status != 'opened'`, acc.id))
+      out.push(`+${phone} not opened: ${l.ref || '?'} ${l.status} ${l.last_error || ''}`);
+  }
+  return out;
 }
