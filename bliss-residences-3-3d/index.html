@@ -241,7 +241,7 @@ body.street #shade::after{background:linear-gradient(to top,rgba(10,16,26,.86),t
 @media(max-height:480px) and (min-width:761px){body #dock #full{display:none}body #dock .r1{gap:9px}body #dock #tabs button{width:40px}#thumbs i{height:46px}#thumbs span{padding:5px 8px 6px;font-size:12px;line-height:1.2}}
 @media(max-width:760px){#bar{padding:14px 20px 0}#cap svg{height:32px}#name{font-size:22px}#name small{font-size:8px;margin-bottom:5px}#name img{height:42px}body #dock #full{display:none}
 #home,body[data-v=tower] #home{left:50%;transform:translateX(-50%);top:66px;min-height:34px;font-size:13px;padding:0 14px 0 10px}#home svg{width:17px;height:17px}body #dock .r1{gap:16px}body #dock #tabs button{width:40px}}
-@media(max-width:374px){#bar{padding:14px 16px 0}#cap svg{height:29px}#name{font-size:20px}body #dock .r1{gap:12px}body #dock #tabs button{width:34px}}
+@media(max-width:374px){#bar{padding:14px 16px 0}#cap svg{height:29px}#name{font-size:17px}body #dock .r1{gap:12px}body #dock #tabs button{width:34px}}
 /* ==== wide screens : the menu is a column on the right, every line with its name ==== */
 #dock #tabs span,#dock .tx{display:none}
 @media(min-width:961px) and (min-height:600px){:root{--dw:196px;--db:44px}
@@ -1359,9 +1359,12 @@ const KEEP=()=>wide()?40:16;
 function unpack(b,i){if(b.img.has(i)||b.wait.has(i)||!b.blob[i]||b.wait.size>5)return;b.wait.add(i);createImageBitmap(b.blob[i]).then(p=>{b.img.set(i,p);if(b.img.size>KEEP()){const c=TT.a/STEP,far=[...b.img.keys()].sort((x,y)=>gapF(y,c)-gapF(x,c))[0];b.img.get(far).close();b.img.delete(far);}dirty=true;}).catch(()=>{b.blob[i]=null;}).finally(()=>b.wait.delete(i));}
 const gapF=(i,c)=>{const d=Math.abs(wrapF(i-c));return Math.min(d,FN-d);};
 const nearest=(b,c)=>{let r=null,d=99;for(const i of b.img.keys()){const q=gapF(i,c);if(q<d){d=q;r=i;}}return r;};
-const sharpF={k:'',img:null,al:0};
+const sharpF={k:'',img:null,al:0,bad:0},CL={x:435,y:58,w:1689,h:1382,W:2703,H:2211,l:441,r:442,t:64,bx:0};
+/* the strips left, right and above first, the close-up over them */
+const paintC=(p,al,M,B)=>{if(al<=.003)return;const s=B[2]/2560,d=(a,b,w,h,x,y,W=w,H=h)=>g.drawImage(p,a,b,w,h,B[0]+x*s,B[1]+y*s,W*s,H*s);g.globalAlpha=al;g.imageSmoothingQuality='high';set(M);
+  d(CL.W+16,0,CL.l,1440,0,0);d(CL.W+16+(CL.bx?0:CL.l+16),CL.bx?CL.H/2+16:0,CL.r,1440,2560-CL.r,0);if(CL.t)d(0,CL.H+16,CL.w,CL.t,CL.x,0);d(0,0,CL.W,CL.H,CL.x,CL.y,CL.w,CL.h);flatM();};
 function crisp(){ /* standing still on a large screen: the full size picture */
-  if(!wide()||TT.still<.14)return;const m=S.k>.5?'n':'d',i=wrapF(Math.round(TT.a/4)*4/STEP),k=m+i+(TT.out?'o':'');if(sharpF.k==k)return;sharpF.k=k;sharpF.img=null;sharpF.al=0;if(TT.out&&m=='n'&&i*STEP==OPEN&&openO().img){sharpF.img=openO().img;sharpF.al=TT.moved?0:1;dirty=true;return;}const p=new Image();p.src=`turn/${TT.out?'farfull':'full'}/${m}${nameF(i)}.webp`;new Promise((ok,no)=>{p.onload=ok;p.onerror=no;}).then(()=>ripe(p)).then(()=>{if(sharpF.k==k){sharpF.img=p;dirty=true;}}).catch(()=>{if(sharpF.k==k)sharpF.k='';});}
+  if(!wide()||TT.still<.14)return;const m=S.k>.5?'n':'d',i=wrapF(Math.round(TT.a/4)*4/STEP),k=m+i+(TT.out?'o':'');if(sharpF.k==k)return;sharpF.k=k;sharpF.img=null;sharpF.al=0;if(!TT.out){if(sharpF.bad<3){const q=new Image(),no=()=>{sharpF.bad=(sharpF.bad||0)+1;if(sharpF.k==k)sharpF.k='';};q.onload=()=>ripe(q).then(()=>{sharpF.bad=0;if(sharpF.k==k){q.cl=1;sharpF.img=q;dirty=true;}}).catch(no);q.onerror=no;q.src=`turn/close/${m}${nameF(i)}.avif`;return;}}if(TT.out&&m=='n'&&i*STEP==OPEN&&openO().img){sharpF.img=openO().img;sharpF.al=TT.moved?0:1;dirty=true;return;}const p=new Image();p.src=`turn/${TT.out?'farfull':'full'}/${m}${nameF(i)}.webp`;new Promise((ok,no)=>{p.onload=ok;p.onerror=no;}).then(()=>ripe(p)).then(()=>{if(sharpF.k==k){sharpF.img=p;dirty=true;}}).catch(()=>{if(sharpF.k==k)sharpF.k='';});}
 const cover=()=>wide()?.6:1;   /* below 1 the frame opens up to the whole picture; a phone already shows its full width */
 const turnM=()=>{let h=heroFit();
   if(wide()){const a=((TT.a%360)+360)%360,v=Math.min(1,Math.min(a,360-a)/90),w0=1-(1-.6*v*v*(3-2*v))*(1-pullT()),w=1-(1-w0)*Math.min(1,(TT.z-.6)/.4);
@@ -1375,7 +1378,7 @@ function drawTurn(a){if(TT.o>0&&TT.o<1)return TT.mid?drawMid(a):drawOut(a);const
   if(!st&&GEO.on&&(L!=null||TT.t)){const R=picsT([D&&'d',N&&'n'].filter(Boolean),L,H1,L==H1?0:cl((c-L)/(H1-L)));if(R.length){g.globalAlpha=a;g.drawImage(FLY.geo(viewC(),M0,R,D&&N?k:N?1:0,houseA()),0,0,W,H);g.globalAlpha=1;}}
   else if(L!=null&&!st&&FLY.up()){const T=m=>[texT(bk(m),wrapF(L)),texT(bk(m),wrapF(H1))],d=D?T('d'):null,n=N?T('n'):null;g.globalAlpha=a;g.drawImage(FLY.turn(F?1:0,TT.a,L*STEP,H1*STEP,M0,d,n,L==H1?0:cl((c-L)/(H1-L)),d&&n?k:n?1:0),0,0,W,H);g.globalAlpha=1;}
   else{const one=(m,al)=>{const b=bk(m),n=b.img.has(wrapF(ci))?wrapF(ci):nearest(b,c),o=near0&&still(m);if(o)paint(o,al);else if(n!=null)paint(b.img.get(n),al);};if(D)one('d',a);if(N)one('n',D?a*k:a);}
-  const t=D&&!N?top('d'):N&&!D?top('n'):k>.5?top('n'):top('d');if(t&&!TT.t&&(!(D&&N)||k>.9||k<.1))paint(t,a*sharpF.al);g.globalAlpha=1;}
+  const t=D&&!N?top('d'):N&&!D?top('n'):k>.5?top('n'):top('d');if(t&&!TT.t&&(!(D&&N)||k>.9||k<.1))(t.cl?paintC(t,a*sharpF.al,M0,B):paint(t,a*sharpF.al));g.globalAlpha=1;}
 /* the first use of the graphics card takes a moment, so it happens before the first drag */
 function warmT(){const b=Object.values(TS).find(b=>b.img.size>1);if(!b)return;if(!TT.warm&&FLY.up()){TT.warm=1;const t=[...b.img.keys()].slice(0,2).map(i=>texT(b,i));const c=FLY.turn(TT.out?1:0,TT.a,TT.a,TT.a+STEP,baseM(1),t,null,.5,0);g.globalAlpha=.004;g.drawImage(c,0,0,W,H);g.globalAlpha=1;dirty=true;}}
 /* pictures handed to the graphics card, only the few in use */
