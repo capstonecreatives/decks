@@ -102,6 +102,10 @@ h2{margin:0;font-size:16px;font-weight:700}
 .card label.f{margin-bottom:8px}
 .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;padding:4px}
 .x:hover{color:var(--bad)}
+.od{max-height:340px;overflow:auto;margin-bottom:8px}
+.od:empty{display:none}
+.odr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.odr b{font-weight:600;overflow-wrap:anywhere}.odr small{display:block;color:var(--muted);font-size:12.5px}
 @media (max-width:1240px){.top{grid-template-columns:minmax(0,1fr)}.preview{width:auto}.script{height:520px}}
 @media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}header p{margin-left:0}}
 @media (max-width:520px){.beat{grid-template-columns:44px minmax(0,1fr)}.adds{grid-column:2}}
@@ -232,6 +236,14 @@ html[data-aura="studios"][data-theme="dark"] .toast{background:var(--aura-soft)}
   <fieldset>
     <legend>1 · Video</legend>
     <label class="drop" id="drop"><input class="sr" type="file" id="file" accept="video/*,.json"><b>Choose a video</b><br><span id="fileInfo">MP4 or MOV. It stays on this computer.</span></label>
+    <form id="od" hidden>
+      <label class="f" style="margin-top:10px">Or paste a OneDrive link<input type="url" id="odUrl" placeholder="https://capstonepropertyit-my.sharepoint.com/…" autocomplete="off"></label>
+      <button type="submit" class="btn alt" id="odGo">Show the videos</button>
+      <div class="status" id="stO" role="status"></div>
+      <div class="bar" id="barO" hidden><i></i></div>
+      <button type="button" class="btn alt" id="odStop" hidden>Stop</button>
+      <div id="odList" class="od"></div>
+    </form>
     <div class="status" id="st0" role="status"></div>
     <label class="f">Shape
       <select id="shape"><option value="9:16">Reel · 1080×1920</option><option value="4:5">Post · 1080×1350</option><option value="1:1">Square · 1080×1080</option><option value="src">Same as the video</option></select></label>
@@ -309,6 +321,9 @@ html[data-aura="studios"][data-theme="dark"] .toast{background:var(--aura-soft)}
 const MB_URL = 'https://cdn.jsdelivr.net/npm/mediabunny@1.66.2/+esm';                 // reads the video, writes the MP4
 const HF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';         // speech to text inside the browser
 const MODEL = { en: 'onnx-community/whisper-base_timestamped', ar: 'onnx-community/whisper-small_timestamped' };
+/* OneDrive helper: a Google Apps Script (video-editor/onedrive-service.gs). Paste its web-app URL here after deploying it.
+   While this is empty, the OneDrive box stays hidden. */
+const ONEDRIVE_SERVICE = '';
 const END = 2.5, EPS = 1e-3, HOP = 0.01;
 
 const $ = id => document.getElementById(id);
@@ -467,6 +482,57 @@ async function openProject(f) {
     status('st0', 'Cuts loaded.' + ((p.items || []).some(i => i.kind === 'media') ? ' Add your photos and clips again.' : ''));
   } catch (err) { status('st0', err.message, 'bad'); }
 }
+
+/* ---------- OneDrive: the helper lists the videos, the browser downloads the one you pick ---------- */
+$('od').hidden = !ONEDRIVE_SERVICE;
+const mbs = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : Math.max(1, Math.round(n / 1e6)) + ' MB';
+let odCtl = null;
+async function odShow(folder = '') {
+  const url = $('odUrl').value.trim(); if (!url) { status('stO', 'Paste a link first.', 'warn'); return; }
+  $('odGo').disabled = true; $('odList').replaceChildren(); status('stO', 'Opening the link…');
+  try {
+    const token = (LS('cl-session-v2') || {}).token || '';
+    const r = await fetch(ONEDRIVE_SERVICE, { method: 'POST', body: JSON.stringify({ action: 'list', url, folder, token }) }).catch(() => null);
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (!j) throw new Error('The OneDrive helper did not answer. Try again in a minute.');
+    if (!j.ok) throw new Error(j.error || 'The OneDrive helper could not open this link.');
+    const row = (name, small, ...b) => el('div', { className: 'odr' }, el('div', {}, el('b', { textContent: name }), el('small', { textContent: small })), el('div', { className: 'adds' }, ...b));
+    const btn = (t, f) => el('button', { type: 'button', className: 'tb', textContent: t, onclick: f });
+    $('odList').replaceChildren(...(j.root ? [] : [row('Back', 'To the folder above', btn('Open', () => odShow(j.up === undefined ? '' : j.up)))]),
+      ...j.folders.map(f => row(f.name, `Folder · ${f.count} item${f.count === 1 ? '' : 's'}`, btn('Open', () => odShow(f.folder)))),
+      ...j.files.map(f => row(f.name, (f.seconds ? fmt(f.seconds).slice(0, -2) + ' · ' : '') + mbs(f.size), btn('Edit', () => odGet(f, false)), btn('Add as clip', () => odGet(f, true)))));
+    status('stO', j.files.length ? `${j.files.length} video${j.files.length > 1 ? 's' : ''} in “${j.name}”.` : j.folders.length ? 'No videos here. Open a folder.' : 'No videos in this folder.', j.files.length || j.folders.length ? '' : 'warn');
+  } catch (e) { status('stO', e.message, 'bad'); }
+  finally { $('odGo').disabled = false; }
+}
+async function odGet(f, clip) {                // a dropped connection carries on from where it stopped
+  if (odCtl) { status('stO', 'One video is already downloading.', 'warn'); return; }
+  if (S.busy) { status('stO', 'Wait for the current job to finish first.', 'warn'); return; }
+  if (clip && !S.dur) { status('stO', 'Open the main video first, then add clips to it.', 'warn'); return; }
+  const at = S.t, load = S.load; odCtl = new AbortController(); $('odStop').hidden = false; bar('barO', 0);
+  const parts = []; let got = 0, buf = [], n = 0, fails = 0; const t0 = performance.now(), flush = () => { if (n) { parts.push(new Blob(buf)); buf = []; n = 0; } };   // blobs can move to disk, so big files do not fill the memory
+  try {
+    while (got < f.size) {
+      try {
+        const r = await fetch(f.url, { signal: odCtl.signal, headers: got ? { Range: `bytes=${got}-` } : {} });
+        if (r.status === 401 || r.status === 403) throw Object.assign(new Error('This list is too old. Press “Show the videos” again.'), { stop: true });
+        if (!r.ok || (got && r.status !== 206)) throw new Error('OneDrive answered ' + r.status);
+        const rd = r.body.getReader();
+        for (;;) {
+          const { done, value } = await rd.read(); if (done) break;
+          buf.push(value); n += value.length; got += value.length; fails = 0; if (n > 32e6) flush();
+          const s = (performance.now() - t0) / 1000; bar('barO', got / f.size); status('stO', `Downloading ${f.name} · ${mbs(got)} of ${mbs(f.size)}${s > 3 ? ` · about ${Math.ceil(s / got * (f.size - got) / 60)} min left` : ''}`);
+        }
+        if (got < f.size) throw new Error('The download stopped early.');
+      } catch (e) { if (e.name === 'AbortError' || e.stop || ++fails > 4) throw e; await new Promise(r => setTimeout(r, 1000 * fails)); }
+    }
+    flush(); const type = /\.mov$/i.test(f.name) ? 'video/quicktime' : /\.webm$/i.test(f.name) ? 'video/webm' : 'video/mp4', file = new File(parts, f.name, { type });
+    status('stO', `${f.name} is ready.`); odCtl = null;
+    if (clip) { if (load !== S.load) throw new Error('You opened another video, so the clip was not added.'); mediaAt = at; await addMedia(file); } else await openFile(file);
+  } catch (e) { status('stO', e.name === 'AbortError' ? 'Stopped.' : /fetch|network/i.test(e.message) ? 'The connection dropped. Check your internet and try again.' : e.message, e.name === 'AbortError' ? '' : 'bad'); }
+  finally { odCtl = null; $('odStop').hidden = true; bar('barO', null); }
+}
+$('od').onsubmit = e => { e.preventDefault(); odShow(); }; $('odStop').onclick = () => odCtl?.abort();
 
 /* ---------- speech to text ---------- */
 function setLang(l) { setPref('lang', l); document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l))); }
@@ -833,11 +899,12 @@ const endDrag = () => { if (drag?.before) commit(drag.before); drag = null; }; t
 function addTitle(t) { edit(() => E.items.push({ id: uid(), kind: 'title', s: t, dur: 3, style: 'low', text: '', sub: '' })); goto(t); const n = $('items').querySelector('.card:last-child input'); n?.focus(); n?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
 let mediaAt = 0; function pickMedia(t) { mediaAt = t; $('bfile').click(); }
 $('addT').onclick = () => addTitle(S.t); $('addB').onclick = () => pickMedia(S.t);
-$('bfile').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return; const v = f.type.startsWith('video/');
+$('bfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) addMedia(f); };
+async function addMedia(f) {
+  const v = f.type.startsWith('video/');
   try { const n = await mediaEl(f, v), id = uid(); media.set(id, { video: v, el: n, file: f, w: v ? n.videoWidth : n.naturalWidth, h: v ? n.videoHeight : n.naturalHeight }); edit(() => E.items.push({ id, kind: 'media', s: mediaAt, dur: v ? Math.min(4, +n.duration.toFixed(1)) : 3, name: f.name })); goto(mediaAt); status('st0', `${f.name} added.`); }
   catch (err) { status('st0', err.message, 'bad'); }
-};
+}
 const field = (label, input) => el('label', { className: 'f' }, label, input);
 function renderCards() {
   $('checkP').hidden = !E.checks.length;
@@ -938,7 +1005,7 @@ $('export').onclick = async () => {
   catch (e) { if (e.message === 'stopped') status('st3', 'Stopped. Nothing was saved.'); else { console.error(e); status('st3', 'Could not save: ' + e.message, 'bad'); } }
   finally { lock?.release?.(); S.busy = false; $('cancel').hidden = true; bar('bar3', null); buttons(); goto(S.t); }
 };
-addEventListener('beforeunload', e => { if (S.busy) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (S.busy || odCtl) e.preventDefault(); });
 
 for (const f of ['400 40px PN', '700 76px PN', '500 40px Tajawal', '900 76px Tajawal']) document.fonts.load(f, f.includes('Taj') ? 'عربي' : 'Aa').catch(() => {});
 document.fonts.ready.then(drawPreview); setShape(); buttons(); drawTimeline();
