@@ -1,0 +1,207 @@
+<!doctype html><html lang="en"><head>
+<script src="/decks/auth/gate.js?v=7"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.ico?v=20260924" sizes="256x256" type="image/x-icon">
+<title>Carousel Creator · Capstone Creatives</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('deck-theme')||'light'}catch(e){}</script>
+<style>
+@font-face{font-family:"Proxima Nova";src:url("../brand/assets/fonts/ProximaNova/ProximaNova-Regular.otf") format("opentype");font-weight:400;font-display:swap}
+@font-face{font-family:"Proxima Nova";src:url("../brand/assets/fonts/ProximaNova/ProximaNova-Semibold.otf") format("opentype");font-weight:600;font-display:swap}
+@font-face{font-family:"Proxima Nova";src:url("../brand/assets/fonts/ProximaNova/ProximaNova-Bold.otf") format("opentype");font-weight:700;font-display:swap}
+@font-face{font-family:Tajawal;src:url("../brand/assets/fonts/Tajawal/Tajawal-Medium.ttf") format("truetype");font-display:swap}
+:root{--paper:#fff;--panel:#F3F5F6;--ink:#0B2531;--soft:#56676F;--hair:#D8DDE0;--field:#8A989E;--btn:#003850;--btn-ink:#fff;--bad:#A3281F}
+html[data-theme="dark"]{--paper:#0C161B;--panel:#15232A;--ink:#EEF2F3;--soft:#9DADB4;--hair:#2A3A42;--field:#6B7E87;--btn:#EEF2F3;--btn-ink:#0B2531;--bad:#F2A49C;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font:15px/1.45 "Proxima Nova",Tajawal,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:3px}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #45828C;outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 28px 72px}
+.back{font-size:14px;color:var(--soft)}
+h1{font-size:32px;line-height:1.15;margin:14px 0 6px}h2{font-size:18px;margin:0}
+.lead{margin:0 0 28px;color:var(--soft);max-width:62ch}
+.cols{display:grid;grid-template-columns:380px minmax(0,1fr);gap:40px;align-items:start}
+.side{display:grid;gap:16px}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--hair)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 0;color:var(--soft);cursor:pointer}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;border-color:#45828C}
+.pane{display:grid;gap:14px}
+.f{display:grid;gap:5px}.f>span,.f>label{font-size:14px;font-weight:600}
+.f small,.hint{font-size:13.5px;color:var(--soft);font-weight:400;margin:0}.f small.over{color:var(--bad)}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--paper);border:1px solid var(--field);border-radius:4px;padding:9px 11px;min-height:42px}
+textarea{resize:vertical;min-height:74px}[dir=rtl]{font-family:Tajawal,Arial,sans-serif;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{background:none;border:1px solid var(--field);border-radius:4px;padding:9px 16px;min-height:42px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--panel)}.btn.main{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}.btn.main:hover{opacity:.9}.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{margin:0;font-size:14px;min-height:20px}.msg.bad{color:var(--bad)}
+hr{border:0;border-top:1px solid var(--hair);margin:6px 0;width:100%}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}.head .sp{flex:1}
+.seg{display:flex;border:1px solid var(--field);border-radius:4px;overflow:hidden}.seg button{background:none;border:0;padding:9px 16px;min-height:40px;cursor:pointer}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.grid[dir=rtl]{font:inherit}
+.s{display:block;width:100%;padding:0;background:none;border:0;cursor:pointer;text-align:start}
+.s canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;border:1px solid var(--hair)}
+.s[aria-pressed=true] canvas{outline:3px solid #45828C;outline-offset:3px}
+.s span{display:block;text-align:left;margin-top:9px;font-size:14px;color:var(--soft)}
+.grid[dir=rtl] .s span{text-align:right}input{accent-color:#45828C}
+.pics{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.pics button{padding:0;border:1px solid var(--hair);background:none;aspect-ratio:4/5;cursor:pointer;overflow:hidden}.pics img{width:100%;height:100%;object-fit:cover;display:block}.pics button[aria-pressed=true]{outline:3px solid #45828C;outline-offset:1px}
+.cap{margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:20px}.cap textarea{min-height:190px}
+@media(max-width:940px){.cols{grid-template-columns:minmax(0,1fr)}.wrap{padding:18px 18px 56px}}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:14px}.cap{grid-template-columns:1fr}.head .sp{flex-basis:100%}}
+</style></head><body>
+<div class="wrap">
+<a class="back" href="../app/">Capstone App</a>
+<h1>Carousel Creator</h1>
+<p class="lead">Give Claude a topic, paste back what it writes, and download Instagram slides in Arabic and English.</p>
+<div class="cols">
+<div class="side">
+  <div class="tabs"><button id="tWrite" aria-pressed="true">Write with Claude</button><button id="tEdit" aria-pressed="false">Edit slide</button></div>
+  <div class="pane" id="pWrite">
+    <div class="f"><label for="topic">Topic</label><input type="text" id="topic" placeholder="5 mistakes first-time buyers make in Qatar"></div>
+    <div class="f"><label for="aud">Audience</label><input type="text" id="aud" placeholder="Tenants thinking about buying"></div>
+    <div class="two"><div class="f"><label for="count">Slides</label><input type="number" id="count" min="3" max="10" value="7"></div>
+      <div class="f"><label for="goal">Closing action</label><select id="goal"><option value="wa">WhatsApp us</option><option value="kw">Comment a keyword</option><option value="save">Save and follow</option></select></div></div>
+    <div class="f" id="waF"><label for="wa">WhatsApp number</label><input type="text" id="wa" inputmode="tel" value="3047 3333"></div>
+    <div class="two" id="kwF" hidden><div class="f"><label for="kw">Keyword</label><input type="text" id="kw" placeholder="LEASE"></div><div class="f"><label for="gift">What we send them</label><input type="text" id="gift" placeholder="Lease checklist"></div></div>
+    <div class="f"><label for="facts">Facts Claude may use</label><textarea id="facts" placeholder="Prices, dates, project details, sources"></textarea><small>Claude is told not to use any figure that isn't here.</small></div>
+    <button class="btn main" id="copyP">Copy prompt for Claude</button>
+    <hr>
+    <div class="f"><label for="reply">Claude's reply</label><textarea id="reply" rows="5" placeholder="Paste the whole reply here"></textarea></div>
+    <div class="row"><button class="btn main" id="build">Create slides</button></div>
+    <p class="msg" id="msg" role="status"></p>
+    <hr>
+    <div class="f"><label for="sets">Open a saved carousel</label><select id="sets"><option value="">Choose…</option></select></div>
+  </div>
+  <div class="pane" id="pEdit" hidden></div>
+</div>
+<div>
+  <div class="head"><h2 id="count2"></h2><span class="sp"></span>
+    <div class="seg" id="lang"><button data-v="ar">Arabic</button><button data-v="en">English</button></div>
+    <button class="btn" id="undo" disabled>Undo</button>
+    <button class="btn main" id="dl">Download slides</button></div>
+  <ul class="grid" id="grid"></ul>
+  <div class="cap">
+    <div class="f"><label for="cAr">Caption, Arabic</label><textarea id="cAr" dir="rtl"></textarea></div>
+    <div class="f"><label for="cEn">Caption, English</label><textarea id="cEn"></textarea></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="copyC">Copy caption</button><span class="msg" id="msg2" role="status"></span></div>
+</div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="draw.js?v=1"></script>
+<script>
+const $=id=>document.getElementById(id);
+const TYPES={cover:'Cover',point:'Point',stat:'Big number',list:'List',compare:'Compare two',cta:'Closing'};
+/* fields per layout: [path, label, multi-line, word limit] */
+const FIELDS={cover:[['kicker','Small line above',0,3],['title','Title',1,8],['body','Text',1,25]],point:[['title','Title',1,6],['body','Text',1,25]],
+  stat:[['number','Number',0,0],['label','Label',1,6],['body','Text',1,25]],list:[['title','Title',1,6],['items','Items, one per line',1,0]],
+  compare:[['a.title','Top title',0,6],['a.text','Top text',1,25],['b.title','Bottom title',0,6],['b.text','Bottom text',1,25]],
+  cta:[['title','Title',1,8],['body','Text',1,25],['action','Button text',0,5]]};
+const PICS=['35-west-bay/cover.jpg','marina-9/cover.jpg','bliss-gardens/cover.jpg','dyaralharam/cover.jpg','bliss-gardens-muraikh-2/cover.jpg','dari/cover.jpg','content-engine/img/2026-11-18.jpg','content-engine/img/2026-11-19.jpg','content-engine/img/2026-12-02.jpg','profile/cover.jpg'];
+let deck={title:'carousel',slides:[],caption:{en:'',ar:''}},cur=0,lang='ar',past=[],promptText='';
+const say=(t,bad,id='msg')=>{$(id).textContent=t;$(id).classList.toggle('bad',!!bad)};
+const get=(o,p)=>p.split('.').reduce((a,k)=>a&&a[k],o),set=(o,p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,q)=>a[q]=a[q]||{},o)[l]=v};
+
+/* work in progress stays in this browser (IndexedDB, because photos are too big for localStorage) */
+const db=new Promise(ok=>{try{const r=indexedDB.open('capstone-carousel',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}});
+let sT;function save(){clearTimeout(sT);sT=setTimeout(async()=>{const d=await db;if(d)d.transaction('s','readwrite').objectStore('s').put(deck,'deck')},400)}
+const restore=async()=>{const d=await db;return d?new Promise(ok=>{const r=d.transaction('s').objectStore('s').get('deck');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}):null};
+function keep(){past.push(JSON.stringify(deck));if(past.length>20)past.shift();$('undo').disabled=false}
+
+/* accept only the fields the layouts know, so a stray reply cannot break the page */
+function clean(d){const str=v=>typeof v==='string'||typeof v==='number'?String(v).slice(0,600):'';
+  if(!d||!Array.isArray(d.slides)||!d.slides.length)throw new Error('The reply has no slides in it. Ask Claude to answer with the JSON only, then paste again.');
+  return{title:str(d.title)||'carousel',caption:{en:str2(d.caption&&d.caption.en),ar:str2(d.caption&&d.caption.ar)},slides:d.slides.slice(0,20).map(s=>{s=s||{};const type=TYPES[s.type]?s.type:'point',o={type,tone:Carousel.tones.includes(s.tone)?s.tone:(type==='cover'||type==='cta'?'navy':'white')};
+    if(s.numbered)o.numbered=true;if(Carousel.photoOk(s.photo)){o.photo=s.photo;o.focus=Math.min(1,Math.max(0,s.focus==null||isNaN(s.focus)?.5:+s.focus))}
+    for(const l of['en','ar']){const q=s[l]||{};o[l]={};for(const k of['kicker','title','body','number','label','action'])if(q[k]!=null)o[l][k]=str(q[k]);
+      if(Array.isArray(q.items))o[l].items=q.items.slice(0,6).map(str);for(const k of['a','b'])if(q[k])o[l][k]={title:str(q[k].title),text:str(q[k].text)}}return o})}}
+const str2=v=>typeof v==='string'?v.slice(0,2200):'';
+function parse(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('No slides found. Paste the whole reply, from the first { to the last }.');
+  let j;try{j=JSON.parse(t.slice(a,b+1))}catch(e){throw new Error('The reply is cut off or has a typo. Ask Claude to send the JSON again.')}return clean(j)}
+
+/* ---- slides ---- */
+let job=0;
+async function drawAll(){const me=++job;$('grid').innerHTML='';$('grid').dir=lang==='ar'?'rtl':'ltr';$('count2').textContent=deck.slides.length+(deck.slides.length===1?' slide':' slides');
+  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lang));
+  deck.slides.forEach((s,i)=>{const li=document.createElement('li'),b=document.createElement('button'),c=document.createElement('canvas'),t=document.createElement('span');t.dir='ltr';c.width=1080;c.height=1350;
+    b.className='s';b.setAttribute('aria-pressed',i===cur&&!$('pEdit').hidden);t.textContent=`${i+1}. ${TYPES[s.type]}`;b.setAttribute('aria-label',`Edit slide ${i+1}, ${TYPES[s.type]}`);
+    b.onclick=()=>{cur=i;tab('edit')};b.append(c,t);li.append(b);$('grid').append(li)});
+  for(let i=0;i<deck.slides.length;i++){if(me!==job)return;await paint(i)}}
+/* draw off-screen first: a slower, older drawing must never land on top of a newer one */
+const ver=[];async function paint(i){const v=ver[i]=(ver[i]||0)+1,c=document.querySelectorAll('#grid canvas')[i],o=document.createElement('canvas');if(!c)return;
+  try{await Carousel.render(o,deck,i,lang);if(v===ver[i])c.getContext('2d').drawImage(o,0,0)}catch(e){say('Could not draw the slides: '+e.message,1,'msg2')}}
+function mark(){document.querySelectorAll('#grid .s').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur&&!$('pEdit').hidden))}
+function tab(t){const e=t==='edit';$('pEdit').hidden=!e;$('pWrite').hidden=e;$('tEdit').setAttribute('aria-pressed',e);$('tWrite').setAttribute('aria-pressed',!e);if(e)editor();mark()}
+$('tWrite').onclick=()=>tab('write');$('tEdit').onclick=()=>tab('edit');
+
+/* ---- editor ---- */
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+function field(label,ctl,note){const id='f'+Math.random().toString(36).slice(2);ctl.id=id;const l=el('label',{textContent:label});l.htmlFor=id;return el('div',{className:'f'},l,ctl,...(note?[note]:[]))}
+function pick(o,v,f){const s=el('select');Object.entries(o).forEach(([k,t])=>s.append(el('option',{value:k,textContent:t})));s.value=v;s.onchange=()=>f(s.value);return s}
+function change(f,all){keep();f();save();all?drawAll():paint(cur)}
+function editor(){const p=$('pEdit'),s=deck.slides[cur];p.innerHTML='';if(!s)return;
+  p.append(el('h2',{textContent:`Slide ${cur+1} of ${deck.slides.length}`}));
+  p.append(el('div',{className:'two'},field('Layout',pick(TYPES,s.type,v=>{change(()=>s.type=v,1);editor()})),field('Background',pick({white:'White',navy:'Navy',teal:'Teal'},s.tone,v=>change(()=>s.tone=v)))));
+  if(s.type==='point'){const c=el('input',{type:'checkbox',checked:!!s.numbered});c.onchange=()=>change(()=>s.numbered=c.checked,1);p.append(el('label',{className:'row'},c,'Show number'))}
+  const order=lang==='ar'?['ar','en']:['en','ar'];
+  order.forEach(l=>{p.append(el('hr'),el('h2',{textContent:l==='ar'?'Arabic':'English'}));s[l]=s[l]||{};
+    FIELDS[s.type].forEach(([k,label,multi,max])=>{const v=get(s[l],k),c=el(multi?'textarea':'input',{value:Array.isArray(v)?v.join('\n'):v||''});if(!multi)c.type='text';else c.rows=2;if(l==='ar')c.dir='rtl';
+      const n=el('small'),cnt=()=>{const w=c.value.trim().split(/\s+/).filter(Boolean).length;n.hidden=!max||w<=max;n.className='over';n.textContent=`${w} words. ${max} or fewer reads better.`};cnt();
+      c.onfocus=()=>c._k=0;c.oninput=()=>{if(!c._k){keep();c._k=1}set(s[l],k,k==='items'?c.value.split('\n').filter(x=>x.trim()):c.value);cnt();save();if(l===lang)paint(cur)};p.append(field(label,c,n))})});
+  p.append(el('p',{className:'hint',textContent:'Put *stars* around a phrase to give it the accent colour.'}));
+  if(s.type!=='compare'){p.append(el('hr'),el('h2',{textContent:'Photo'}));
+    const up=el('input',{type:'file',accept:'image/*',hidden:true});up.onchange=async()=>{try{const d=await shrink(up.files[0]);change(()=>{s.photo=d;s.focus=.5});editor()}catch(e){say('That photo could not be opened. Try a JPG or PNG.',1,'msg2')}};
+    const row=el('div',{className:'row'},el('button',{className:'btn',textContent:'Upload photo',onclick:()=>up.click()}),up);
+    if(s.photo)row.append(el('button',{className:'btn',textContent:'Remove photo',onclick:()=>{change(()=>{delete s.photo});editor()}}));p.append(row);
+    const g=el('div',{className:'pics'});PICS.forEach(f=>{const b=el('button',{title:f.split('/')[0].replace(/-/g,' ')},el('img',{src:'../'+f,alt:f.split('/')[0].replace(/-/g,' '),loading:'lazy'}));b.setAttribute('aria-pressed',s.photo===f);b.onclick=()=>{change(()=>{s.photo=f;s.focus=.5});editor()};g.append(b)});p.append(g);
+    if(s.photo){const r=el('input',{type:'range',min:0,max:1,step:.01,value:s.focus==null?.5:s.focus});r.style.width='100%';r.onpointerdown=()=>keep();r.oninput=()=>{s.focus=+r.value;save();paint(cur)};p.append(field('Move photo up or down',r))}}
+  const mv=d=>{change(()=>{const [x]=deck.slides.splice(cur,1);cur+=d;deck.slides.splice(cur,0,x)},1);editor()};
+  p.append(el('hr'),el('div',{className:'row'},
+    el('button',{className:'btn',textContent:'Move earlier',disabled:!cur,onclick:()=>mv(-1)}),el('button',{className:'btn',textContent:'Move later',disabled:cur===deck.slides.length-1,onclick:()=>mv(1)}),
+    el('button',{className:'btn',textContent:'Add slide after',onclick:()=>{change(()=>{deck.slides.splice(++cur,0,{type:'point',tone:'white',en:{title:'New slide',body:''},ar:{title:'شريحة جديدة',body:''}})},1);editor()}}),
+    el('button',{className:'btn',textContent:'Delete slide',disabled:deck.slides.length<2,onclick:()=>{change(()=>{deck.slides.splice(cur,1);cur=Math.min(cur,deck.slides.length-1)},1);editor()}})))}
+async function shrink(f){const u=URL.createObjectURL(f);try{const i=new Image();i.src=u;await i.decode();const k=Math.min(1,2160/Math.max(i.width,i.height)),c=el('canvas',{width:i.width*k|0,height:i.height*k|0});c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.9)}finally{URL.revokeObjectURL(u)}}
+
+/* ---- prompt and reply ---- */
+$('goal').onchange=()=>{$('waF').hidden=$('goal').value!=='wa';$('kwF').hidden=$('goal').value!=='kw'};
+function prompt(){const v=k=>$(k).value.trim(),g=v('goal');
+  const a=g==='wa'?`Message us on WhatsApp ${v('wa')}. Button text: "WhatsApp ${v('wa')}" / "واتساب ${v('wa')}".`:g==='kw'?`Comment "${v('kw')}" and we will send you: ${v('gift')}. Keep the keyword ${v('kw')} in English in both languages.`:'Save this post and follow @capstone.property.';
+  const m={topic:v('topic'),audience:v('aud')||'people buying, selling or renting property in Qatar',count:v('count')||'7',action:a,facts:v('facts')||'none supplied, so use no figures'};
+  return promptText.replace(/\{\{(\w+)\}\}/g,(_,k)=>m[k])}
+async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=el('textarea',{value:t});document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw e}}
+$('copyP').onclick=async()=>{if(!$('topic').value.trim()){say('Add a topic first.',1);return $('topic').focus()}
+  if($('goal').value==='kw'&&(!$('kw').value.trim()||!$('gift').value.trim())){say('Add the keyword and what you will send.',1);return $('kw').focus()}
+  if(!promptText)return say('The prompt did not load. Refresh the page and try again.',1);
+  try{await copy(prompt());say('Prompt copied. Paste it into a new Claude chat, then paste the reply below.')}catch(e){say('Copying was blocked by the browser.',1)}};
+function open(d){if(deck.slides.length)keep();deck=d;cur=0;captions();save();drawAll();if(!$('pEdit').hidden)editor()}
+$('build').onclick=()=>{try{const d=parse($('reply').value);open(d);$('reply').value='';say('Slides created. Select one to edit it or add a photo.')}catch(e){say(e.message,1)}};
+$('undo').onclick=()=>{if(!past.length)return;deck=JSON.parse(past.pop());$('undo').disabled=!past.length;cur=Math.min(cur,deck.slides.length-1);captions();save();drawAll();if(!$('pEdit').hidden)editor()};
+document.querySelectorAll('#lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.v;drawAll();if(!$('pEdit').hidden)editor()});
+function captions(){$('cAr').value=deck.caption.ar;$('cEn').value=deck.caption.en}
+[['cAr','ar'],['cEn','en']].forEach(([i,l])=>$(i).oninput=()=>{deck.caption[l]=$(i).value;save()});
+$('copyC').onclick=async()=>{try{await copy([deck.caption.ar,deck.caption.en].filter(Boolean).join('\n\n'));say('Caption copied, Arabic first.',0,'msg2')}catch(e){say('Copying was blocked by the browser.',1,'msg2')}};
+
+/* ---- download: phones get the share sheet (save to photos), computers get a zip with both languages ---- */
+const png=async(i,l)=>{const c=el('canvas');await Carousel.render(c,deck,i,l);return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('no image')),'image/png'))};
+const slug=()=>deck.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'carousel';
+const num=i=>String(i+1).padStart(2,'0');
+$('dl').onclick=async()=>{const b=$('dl');b.disabled=true;say('Preparing slides…',0,'msg2');b.textContent='Preparing…';
+  try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const files=[];for(let i=0;i<deck.slides.length;i++)files.push(new File([await png(i,lang)],`${slug()}-${lang}-${num(i)}.png`,{type:'image/png'}));
+      if(navigator.canShare({files})){try{await navigator.share({files});say(`${lang==='ar'?'Arabic':'English'} slides shared.`,0,'msg2');return}catch(e){if(e.name==='AbortError'){say('',0,'msg2');return}}}}
+    if(!window.JSZip)throw new Error('zip');const z=new JSZip();
+    for(const l of['ar','en'])for(let i=0;i<deck.slides.length;i++)z.file(`${l==='ar'?'arabic':'english'}/${slug()}-${l}-${num(i)}.png`,await png(i,l));
+    z.file('caption.txt',[deck.caption.ar,deck.caption.en].filter(Boolean).join('\n\n'));
+    const u=URL.createObjectURL(await z.generateAsync({type:'blob'})),a=el('a',{href:u,download:slug()+'.zip'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3e4);say('Downloaded: both languages and the caption.',0,'msg2')}
+  catch(e){say('The download did not finish. Refresh the page and try again.',1,'msg2')}finally{b.disabled=false;b.textContent='Download slides'}};
+
+/* ---- start ---- */
+const openSet=async f=>{const r=await fetch('sets/'+f);if(!r.ok)throw new Error('missing');return clean(await r.json())};
+$('sets').onchange=async()=>{const f=$('sets').value;if(!f)return;try{open(await openSet(f));say('')}catch(e){say('That carousel could not be opened.',1)}$('sets').value=''};
+(async()=>{fetch('prompt.txt').then(r=>r.ok?r.text():'').then(t=>promptText=t).catch(()=>{});
+  const list=await fetch('sets/index.json').then(r=>r.json()).catch(()=>[]);list.forEach(s=>$('sets').append(el('option',{value:s.file,textContent:s.title})));
+  const want=new URLSearchParams(location.search).get('set'),hit=list.find(s=>s.file===want+'.json');
+  try{const old=hit?null:await restore();deck=old?clean(old):await openSet((hit||list[0]).file)}catch(e){say('The example could not be opened.',1)}
+  captions();drawAll()})();
+</script></body></html>
