@@ -780,7 +780,16 @@ html[data-aura="decks"] #pinGate svg{stroke:var(--aura-accent)}
 }
 </style>
 <!-- aura:end -->
-<style>.viewonly .fb-share,.viewonly .sf-share{display:none!important}</style>
+<style>.viewonly .fb-share,.viewonly .sf-share{display:none!important}
+/* the interactive experience fills the whole window; the X goes back to the deck */
+.slide.viewonly.on{padding:0!important;overflow:hidden;transform:none!important;animation:none!important}
+.viewonly .bmeta,.viewonly .doc-bar{display:none!important}
+.slide.viewonly .flipdoc{position:fixed;inset:0;z-index:2147483000;max-width:none;width:auto;margin:0;border:0;border-radius:0;box-shadow:none;background:#0b1522;transform:none}
+.slide.viewonly .flipdoc .doc-stage{position:absolute;inset:0;height:auto!important;max-height:none!important;border-radius:0}
+html.flipfull,html.flipfull body{overflow:hidden!important}
+html.flipfull body>*:not(:has(.slide.viewonly.on)):not(#clGate):not(script):not(style){visibility:hidden!important}
+.flipx{position:absolute;z-index:3;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(10,20,32,.72);color:#fff;display:grid;place-items:center;cursor:pointer}
+.flipx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.flipx[hidden]{display:none}</style>
 </head>
 <body>
 <div class="rail">
@@ -1793,6 +1802,26 @@ function flipbookSlide(c){
   meta.querySelector('.gofull').addEventListener('click', ()=>toggleViewerFullscreen(s));
   meta.appendChild(feedbackSection(c));
   s.classList.add('viewonly');
+  const XI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const fx = el(`<button class="flipx" type="button" aria-label="Close and go back" title="Close">${XI}</button>`);
+  const frame = wrap.querySelector('iframe');
+  s.closeFull = async ()=>{ try{ if(frame.contentDocument.fullscreenElement) await frame.contentDocument.exitFullscreen(); }catch(e){}
+    try{ if(document.fullscreenElement) await document.exitFullscreen(); }catch(e){} goHome(); };
+  fx.addEventListener('click', s.closeFull);
+  wrap.appendChild(fx);
+  /* same X, placed inside the experience's own header, so its pop-up rooms (with their own X) cover it; the outer X stays if that is not possible */
+  frame.addEventListener('load', ()=>{ try{
+    const d=frame.contentDocument, bar=d.getElementById('bar'); if(!bar || d.getElementById('deckx')) return;
+    const st=d.createElement('style'); st.textContent=`#bar{padding-right:calc(max(16px,env(safe-area-inset-right)) + 60px)!important}
+#deckx{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));width:44px;height:44px;padding:0;border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(10,20,32,.72);color:#fff;display:grid;place-items:center;cursor:pointer;pointer-events:auto}
+#deckx svg{width:20px!important;height:20px!important;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#deckx:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(min-width:761px){#deckx{top:34px;right:28px}#bar{padding-right:92px!important}}
+@media(max-width:760px){#logo{zoom:.84}#deckx{width:40px;height:40px;right:12px;top:13px}#bar{padding-right:60px!important}}`;
+    d.head.appendChild(st);
+    const b=d.createElement('button'); b.id='deckx'; b.type='button'; b.title='Close'; b.setAttribute('aria-label','Close and go back'); b.innerHTML=XI;
+    b.addEventListener('click', s.closeFull); bar.appendChild(b); fx.hidden=true;
+  }catch(e){} });
   s.append(wrap, meta);
   s.dataset.title = `${c.id} — ${c.name||''}`;
   s.dataset.type  = c.type;
@@ -2386,6 +2415,8 @@ function go(i){
   cur=Math.max(0,Math.min(slides.length-1,i));
   slides.forEach((s,n)=>s.classList.toggle('on',n===cur));
   slides[cur].scrollTop=0;
+  const ff=slides[cur].classList.contains('viewonly'); document.documentElement.classList.toggle('flipfull',ff);
+  if(ff && !document.fullscreenElement && navigator.userActivation && navigator.userActivation.isActive){ const fd=slides[cur].querySelector('.flipdoc'); if(fd.requestFullscreen) fd.requestFullscreen({navigationUI:'hide'}).catch(()=>{}); }
   slides.forEach(s=>{ if(!s.classList.contains('on')) s.querySelectorAll('video').forEach(v=>v.pause()); });
   ensureVideo(slides[cur]);
   cNow.textContent=cur+1;
